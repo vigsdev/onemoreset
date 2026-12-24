@@ -1,0 +1,146 @@
+[
+  {
+    "id": "arun_ta_customer",
+    "lang": "ta-IN",
+    "gender": "male",
+    "style": "customer",
+    "text": "இன்னும் மூணு தான்! நெஞ்ச நிமிர்த்துங்க! செட் முடிஞ்சது! சூப்பர்! உங்களால இன்னும் ஒரு செட் பண்ண முடியும். கமான்!",
+    "file": "/voice-samples/arun_ta_customer.mp3"
+  },
+  {
+    "id": "ilango_ta_customer",
+    "lang": "ta-IN",
+    "gender": "male",
+    "style": "customer",
+    "text": "இன்னும் மூணு தான்! நெஞ்ச நிமிர்த்துங்க! செட் முடிஞ்சது! சூப்பர்! உங்களால இன்னும் ஒரு செட் பண்ண முடியும். கமான்!",
+    "file": "/voice-samples/ilango_ta_customer.mp3"
+  },
+  {
+    "id": "aravind_ta_ads",
+    "lang": "ta-IN",
+    "gender": "male",
+    "style": "ads",
+    "text": "இன்னும் மூணு தான்! நெஞ்ச நிமிர்த்துங்க! செட் முடிஞ்சது! சூப்பர்! உங்களால இன்னும் ஒரு செட் பண்ண முடியும். கமான்!",
+    "file": "/voice-samples/aravind_ta_ads.mp3"
+  },
+  {
+    "id": "vijay_ta_narration",
+    "lang": "ta-IN",
+    "gender": "male",
+    "style": "narration",
+    "text": "இன்னும் மூணு தான்! நெஞ்ச நிமிர்த்துங்க! செட் முடிஞ்சது! சூப்பர்! உங்களால இன்னும் ஒரு செட் பண்ண முடியும். கமான்!",
+    "file": "/voice-samples/vijay_ta_narration.mp3"
+  },
+  {
+    "id": "gokul_ta_narration",
+    "lang": "ta-IN",
+    "gender": "male",
+    "style": "narration",
+    "text": "இன்னும் மூணு தான்! நெஞ்ச நிமிர்த்துங்க! செட் முடிஞ்சது! சூப்பர்! உங்களால இன்னும் ஒரு செட் பண்ண முடியும். கமான்!",
+    "file": "/voice-samples/gokul_ta_narration.mp3"
+  },
+  {
+    "id": "senthil_ta_documentary",
+    "lang": "ta-IN",
+    "gender": "male",
+    "style": "documentary",
+    "text": "இன்னும் மூணு தான்! நெஞ்ச நிமிர்த்துங்க! செட் முடிஞ்சது! சூப்பர்! உங்களால இன்னும் ஒரு செட் பண்ண முடியும். கமான்!",
+    "file": "/voice-samples/senthil_ta_documentary.mp3"
+  },
+  {
+    "id": "nila_ta_customer",
+    "lang": "ta-IN",
+    "gender": "female",
+    "style": "customer",
+    "text": "இன்னும் மூணு தான்! நெஞ்ச நிமிர்த்துங்க! செட் முடிஞ்சது! சூப்பர்! உங்களால இன்னும் ஒரு செட் பண்ண முடியும். கமான்!",
+    "file": "/voice-samples/nila_ta_customer.mp3"
+  },
+  {
+    "id": "thenmozhi_ta_customer",
+    "lang": "ta-IN",
+    "gender": "female",
+    "style": "customer",
+    "text": "இன்னும் மூணு தான்! நெஞ்ச நிமிர்த்துங்க! செட் முடிஞ்சது! சூப்பர்! உங்களால இன்னும் ஒரு செட் பண்ண முடியும். கமான்!",
+    "file": "/voice-samples/thenmozhi_ta_customer.mp3"
+  },
+  {
+    "id": "ratan_hi_sports",
+    "lang": "hi-IN",
+    "gender": "male",
+    "style": "sports",
+    "text": "बस तीन और! छाती ऊपर रखिए! सेट पूरा हुआ! बहुत बढ़िया! आप एक और सेट कर सकते हैं। चलिए!",
+    "file": "/voice-samples/ratan_hi_sports.mp3"
+  },
+  {
+    "id": "ratan_hi_latenight_warm",
+    "lang": "hi-IN",
+    "gender": "male",
+    "style": "late night, warm",
+    "text": "बस तीन और! छाती ऊपर रखिए! सेट पूरा हुआ! बहुत बढ़िया! आप एक और सेट कर सकते हैं। चलिए!",
+    "file": "/voice-samples/ratan_hi_latenight_warm.mp3"
+  },
+  {
+    "id": "shubh_hi_customer",
+    "lang": "hi-IN",
+    "gender": "male",
+    "style": "customer",
+    "text": "बस तीन और! छाती ऊपर रखिए! सेट पूरा हुआ! बहुत बढ़िया! आप एक और सेट कर सकते हैं। चलिए!",
+    "file": "/voice-samples/shubh_hi_customer.mp3"
+  },
+  {
+    "id": "tarun_hi_conversational",
+    "lang": "hi-IN",
+    "gender": "male",
+    "style": "conversational",
+    "text": "बस तीन और! छाती ऊपर रखिए! सेट पूरा हुआ! बहुत बढ़िया! आप एक और सेट कर सकते हैं। चलिए!",
+    "file": "/voice-samples/tarun_hi_conversational.mp3"
+  },
+  {
+    "id": "aditya_hi_conversational",
+    "lang": "hi-IN",
+    "gender": "male",
+    "style": "conversational",
+    "text": "बस तीन और! छाती ऊपर रखिए! सेट पूरा हुआ! बहुत बढ़िया! आप एक और सेट कर सकते हैं। चलिए!",
+    "file": "/voice-samples/aditya_hi_conversational.mp3"
+  },
+  {
+    "id": "ritu_hi_customer_warm",
+    "lang": "hi-IN",
+    "gender": "female",
+    "style": "customer, warm",
+    "text": "बस तीन और! छाती ऊपर रखिए! सेट पूरा हुआ! बहुत बढ़िया! आप एक और सेट कर सकते हैं। चलिए!",
+    "file": "/voice-samples/ritu_hi_customer_warm.mp3"
+  },
+  {
+    "id": "ashwin_en_sports_energetic",
+    "lang": "en-IN",
+    "gender": "male",
+    "style": "sports, energetic",
+    "text": "Only three more! Chest up! Set done! Super! You've got one more set in you. Come on!",
+    "file": "/voice-samples/ashwin_en_sports_energetic.mp3"
+  },
+  {
+    "id": "shubh_en_sports",
+    "lang": "en-IN",
+    "gender": "male",
+    "style": "sports",
+    "text": "Only three more! Chest up! Set done! Super! You've got one more set in you. Come on!",
+    "file": "/voice-samples/shubh_en_sports.mp3"
+  },
+  {
+    "id": "dev_en_conversational",
+    "lang": "en-IN",
+    "gender": "male",
+    "style": "conversational",
+    "text": "Only three more! Chest up! Set done! Super! You've got one more set in you. Come on!",
+    "file": "/voice-samples/dev_en_conversational.mp3"
+  },
+  {
+    "id": "simran_en_conversation",
+    "lang": "en-IN",
+    "gender": "female",
+    "style": "conversation",
+    "text": "Only three more! Chest up! Set done! Super! You've got one more set in you. Come on!",
+    "file": "/voice-samples/simran_en_conversation.mp3"
+  }
+]

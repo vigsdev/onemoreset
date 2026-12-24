@@ -1,0 +1,92 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { LangCode } from "../sarvam/languages";
+import type { Utterance } from "./brain";
+import { LINES, MAX_COUNT, type LineId } from "./lines";
+import { SpeechQueue } from "./queue";
+import { clipUrl } from "./voice-config";
+
+/**
+ * Plays the coach's pre-made clips through one speech queue, so lines never overlap.
+ * Call `unlock()` from a tap first: browsers block audio until the user interacts.
+ */
+export function useCoachVoice(lang: LangCode) {
+  const queue = useRef(new SpeechQueue());
+  const cache = useRef(new Map<string, HTMLAudioElement>());
+  const playing = useRef<HTMLAudioElement | null>(null);
+  const [speaking, setSpeaking] = useState(false);
+
+  const clip = useCallback(
+    (u: Utterance) => {
+      const url = clipUrl(u, lang);
+      let el = cache.current.get(url);
+      if (!el) {
+        el = new Audio(url);
+        el.preload = "auto";
+        cache.current.set(url, el);
+      }
+      return el;
+    },
+    [lang],
+  );
+
+  // Preload every clip for this language so the first count plays instantly.
+  useEffect(() => {
+    queue.current.clear();
+    for (let n = 1; n <= MAX_COUNT; n++) clip({ kind: "count", n, priority: 0 });
+    for (const id of Object.keys(LINES) as LineId[]) clip({ kind: "line", id, priority: 2 });
+  }, [clip]);
+
+  const pumpRef = useRef<() => void>(() => {});
+  const pump = useCallback(() => {
+    if (playing.current) return;
+    const next = queue.current.next(performance.now());
+    if (!next) return setSpeaking(false);
+    const el = clip(next);
+    playing.current = el;
+    setSpeaking(true);
+    const done = () => {
+      el.onended = el.onerror = null;
+      playing.current = null;
+      pumpRef.current();
+    };
+    el.onended = done;
+    el.onerror = done;
+    el.currentTime = 0;
+    el.play().catch(done);
+  }, [clip]);
+  useEffect(() => {
+    pumpRef.current = pump;
+  }, [pump]);
+
+  const say = useCallback(
+    (utterances: Utterance[]) => {
+      const now = performance.now();
+      for (const u of utterances) queue.current.push(u, now);
+      pump();
+    },
+    [pump],
+  );
+
+  const unlock = useCallback(() => {
+    const el = clip({ kind: "count", n: 1, priority: 0 });
+    el.muted = true;
+    el.play()
+      .then(() => {
+        el.pause();
+        el.currentTime = 0;
+      })
+      .catch(() => {})
+      .finally(() => (el.muted = false));
+  }, [clip]);
+
+  const stop = useCallback(() => {
+    queue.current.clear();
+    playing.current?.pause();
+    playing.current = null;
+    setSpeaking(false);
+  }, []);
+
+  return { say, unlock, stop, speaking };
+}

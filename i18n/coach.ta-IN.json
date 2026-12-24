@@ -1,0 +1,254 @@
+{
+  "greet": {
+    "en": "Vanakkam! I'm your anna. Let's get you moving.",
+    "mayura": "வணக்கம்! நான் உங்க Anna. சரி, நீங்க move பண்ண ஆரம்பிங்க.",
+    "anna": "வணக்கம்! நான் உங்க அண்ணா. வாங்க, மூவ் பண்ண ஆரம்பிக்கலாம்!",
+    "chosen": "anna"
+  },
+  "turn_phone": {
+    "en": "Turn your phone sideways and lean it against the wall.",
+    "mayura": "உங்க phone-அ sideways-ல turn பண்ணி wall-ல வச்சுக்கோங்க.",
+    "anna": "போனை சைடுல திருப்பி, சுவத்துல சாத்தி வைங்க.",
+    "chosen": "anna"
+  },
+  "step_back": {
+    "en": "Step back a little. I need to see you from head to toe.",
+    "mayura": "கொஞ்சம் back போங்க. உங்கள head to toe-ஆ பாக்கணும்.",
+    "anna": "கொஞ்சம் பின்னாடி போங்க. நான் உங்களை தலைல இருந்து கால் வரைக்கும் பார்க்கணும்.",
+    "chosen": "anna"
+  },
+  "move_left": {
+    "en": "Move a little to your left.",
+    "mayura": "கொஞ்சம் left-க்கு move பண்ணுங்க.",
+    "anna": "கொஞ்சம் உங்க இடது பக்கம் நகருங்க.",
+    "chosen": "anna"
+  },
+  "move_right": {
+    "en": "Move a little to your right.",
+    "mayura": "கொஞ்சம் right-க்கு move பண்ணுங்க.",
+    "anna": "கொஞ்சம் உங்க வலது பக்கம் நகருங்க.",
+    "chosen": "anna"
+  },
+  "perfect_spot": {
+    "en": "Perfect! Stay right there.",
+    "mayura": "Perfect! அங்கயே இருங்க.",
+    "anna": "பெர்ஃபெக்ட்! அப்படியே இருங்க.",
+    "chosen": "anna"
+  },
+  "countdown": {
+    "en": "Three, two, one, go!",
+    "mayura": "மூணு, ரெண்டு, ஒரு, go!",
+    "anna": "மூணு, ரெண்டு, ஒன்னு, கோ!",
+    "chosen": "anna"
+  },
+  "lets_go": {
+    "en": "Let's go!",
+    "mayura": "வாங்க!",
+    "anna": "வாங்க ஆரம்பிக்கலாம்!",
+    "chosen": "anna"
+  },
+  "halfway": {
+    "en": "Halfway there!",
+    "mayura": "பாதி தூரம் வந்துடுச்சு!",
+    "anna": "பாதி வந்துட்டீங்க!",
+    "chosen": "anna"
+  },
+  "three_more": {
+    "en": "Only three more!",
+    "mayura": "இன்னும் மூணு மட்டும் தான்!",
+    "anna": "இன்னும் மூணு தான்!",
+    "chosen": "anna"
+  },
+  "two_more": {
+    "en": "Two more!",
+    "mayura": "இன்னும் ரெண்டு!",
+    "anna": "இன்னும் ரெண்டு!",
+    "chosen": "anna"
+  },
+  "last_one": {
+    "en": "Last one! Make it count!",
+    "mayura": "கடைசி ஒண்ணு! இத நல்லா பண்ணுங்க!",
+    "anna": "கடைசி ஒன்னு! நல்லா பண்ணுங்க!",
+    "chosen": "anna"
+  },
+  "keep_going": {
+    "en": "Nice, keep going!",
+    "mayura": "சூப்பர், continue பண்ணுங்க!",
+    "anna": "சூப்பர், அப்படியே கன்டினியூ பண்ணுங்க!",
+    "chosen": "anna"
+  },
+  "slow_steady": {
+    "en": "Slow and steady.",
+    "mayura": "Slow and steady-ஆ.",
+    "anna": "மெதுவா, சீரா பண்ணுங்க.",
+    "chosen": "anna"
+  },
+  "chest_up": {
+    "en": "Chest up!",
+    "mayura": "மார்பு மேல தூங்கு!",
+    "anna": "நெஞ்ச நிமிர்த்துங்க!",
+    "chosen": "anna"
+  },
+  "go_lower": {
+    "en": "Go a little lower.",
+    "mayura": "கொஞ்சம் கீழ போங்க.",
+    "anna": "இன்னும் கொஞ்சம் கீழ போங்க.",
+    "chosen": "anna"
+  },
+  "back_straight": {
+    "en": "Keep your back straight.",
+    "mayura": "உங்க back straight-ஆ வச்சுக்கோங்க.",
+    "anna": "முதுக நேரா வச்சுக்கோங்க.",
+    "chosen": "anna"
+  },
+  "cant_see_legs": {
+    "en": "I can't see your legs. Step back a bit.",
+    "mayura": "உங்க legs எனக்குப் தெரியல. கொஞ்சம் back போங்க.",
+    "anna": "உங்க கால்கள் எனக்கு தெரியல. கொஞ்சம் பின்னாடி போங்க.",
+    "chosen": "anna"
+  },
+  "more_light": {
+    "en": "It's a bit dark. Turn on a light so I can see you.",
+    "mayura": "கொஞ்சம் dark-ஆ இருக்கு. உங்கள பாக்கறதுக்காக ஒரு light போடுங்க.",
+    "anna": "கொஞ்சம் இருட்டா இருக்கு. வெளிச்சம் போட்டா நான் உங்களை பார்க்க முடியும்.",
+    "chosen": "anna"
+  },
+  "set_done": {
+    "en": "Set done! Super!",
+    "mayura": "Done! சூப்பர்!",
+    "anna": "செட் முடிஞ்சது! சூப்பர்!",
+    "chosen": "anna"
+  },
+  "great_set": {
+    "en": "That was a great set!",
+    "mayura": "Super set-ஆ இருந்துச்சு!",
+    "anna": "அது ஒரு சூப்பரான செட்!",
+    "chosen": "anna"
+  },
+  "rest_now": {
+    "en": "Rest now. Take a deep breath.",
+    "mayura": "இப்ப rest எடுங்க. ஒரு deep breath விடுங்க.",
+    "anna": "இப்போ ரெஸ்ட் எடுங்க. ஒரு பெருமூச்சு விடுங்க.",
+    "chosen": "anna"
+  },
+  "ten_seconds": {
+    "en": "Ten seconds left.",
+    "mayura": "இன்னும் ten seconds இருக்கு.",
+    "anna": "பத்து செகண்ட்ஸ் இருக்கு.",
+    "chosen": "anna"
+  },
+  "get_ready": {
+    "en": "Get ready.",
+    "mayura": "Ready ஆகுங்க.",
+    "anna": "ரெடி ஆகிக்கோங்க.",
+    "chosen": "anna"
+  },
+  "one_more_set": {
+    "en": "One more set?",
+    "mayura": "இன்னொரு set-ஆ?",
+    "anna": "இன்னும் ஒரு செட்?",
+    "chosen": "anna"
+  },
+  "one_more_strong": {
+    "en": "You've got one more set in you. Come on!",
+    "mayura": "உங்ககிட்ட இன்னும் ஒரு set இருக்கு. சரி வாங்க!",
+    "anna": "உங்களால இன்னும் ஒரு செட் பண்ண முடியும். கமான்!",
+    "chosen": "anna"
+  },
+  "one_more_ask": {
+    "en": "One more set? Your choice.",
+    "mayura": "இன்னொரு set-ஆ? உங்களுக்கு எந்த choice-ம்.",
+    "anna": "இன்னும் ஒரு செட்? உங்க இஷ்டம்.",
+    "chosen": "anna"
+  },
+  "enough_today": {
+    "en": "Great work today. That's enough, rest now.",
+    "mayura": "இன்னைக்கு super work. இவ்ளோ போதும், இப்ப rest எடுத்துக்குங்க.",
+    "anna": "இன்னைக்கு சூப்பரா பண்ணீங்க. போதும், இப்போ ரெஸ்ட் எடுங்க.",
+    "chosen": "anna"
+  },
+  "safety_stop": {
+    "en": "Let's stop here. Never push through pain.",
+    "mayura": "இங்கயே நிறுத்திக்கலாம். Pain-அ தாண்டி pressure கொடுக்கவே கூடாது.",
+    "anna": "இங்கயே நிறுத்துவோம். வலி வந்தா கட்டாயப்படுத்த வேண்டாம்.",
+    "chosen": "anna"
+  },
+  "workout_done": {
+    "en": "Workout complete! I'm proud of you.",
+    "mayura": "Workout complete! உங்களப் பத்தி எனக்குப் பெருமையா இருக்கு.",
+    "anna": "வொர்க்அவுட் முடிஞ்சது! உங்களை நினைச்சு பெருமைப்படுறேன்.",
+    "chosen": "anna"
+  },
+  "ask_meal_today": {
+    "en": "What did you eat today?",
+    "mayura": "இன்னைக்கு நீங்க என்ன சாப்பிட்டீங்க?",
+    "anna": "இன்னைக்கு என்ன சாப்பிட்டீங்க?",
+    "chosen": "anna"
+  },
+  "ask_meal_last_night": {
+    "en": "What did you eat last night?",
+    "mayura": "நீங்க நேத்து night என்ன சாப்பிட்டீங்க?",
+    "anna": "நேத்து நைட் என்ன சாப்பிட்டீங்க?",
+    "chosen": "anna"
+  },
+  "see_you_tomorrow": {
+    "en": "See you tomorrow. Same time?",
+    "mayura": "நாளைக்கு பாக்கலாம். Same time-ஆ?",
+    "anna": "நாளைக்கு பாக்கலாம். அதே டைம்க்கு வருவீங்களா?",
+    "chosen": "anna"
+  },
+  "ok_pause": {
+    "en": "Okay, pausing.",
+    "mayura": "சரி, pause பண்றேன்.",
+    "anna": "ஓகே, பாஸ் பண்றேன்.",
+    "chosen": "anna"
+  },
+  "ok_resume": {
+    "en": "Back to it!",
+    "mayura": "சரி, மறுபடியும் start பண்ணலாம்!",
+    "anna": "திரும்பவும் ஆரம்பிக்கலாம்!",
+    "chosen": "anna"
+  },
+  "ok_next": {
+    "en": "Okay, next exercise.",
+    "mayura": "சரி, next exercise.",
+    "anna": "ஓகே, அடுத்த எக்சர்சைஸ்.",
+    "chosen": "anna"
+  },
+  "ok_repeat": {
+    "en": "Let me say that again.",
+    "mayura": "நான் அத திரும்ப சொல்றேன்.",
+    "anna": "நான் மறுபடியும் சொல்றேன்.",
+    "chosen": "anna"
+  },
+  "didnt_catch": {
+    "en": "Sorry, I didn't catch that. Say it again?",
+    "mayura": "Sorry, எனக்குப் புரியல. திரும்ப சொல்லுங்க?",
+    "anna": "சாரி, எனக்கு சரியா கேக்கல. மறுபடியும் சொல்றீங்களா?",
+    "chosen": "anna"
+  },
+  "tired_ok": {
+    "en": "No problem. Take a breather, then we'll see.",
+    "mayura": "பரவாயில்ல. கொஞ்சம் breather எடுத்துட்டு அப்பறமா பாப்போம்.",
+    "anna": "நோ ப்ராப்ளம். கொஞ்சம் மூச்சு வாங்கிட்டு அப்புறம் பாப்போம்.",
+    "chosen": "anna"
+  },
+  "meal_logged": {
+    "en": "Got it. Meal logged.",
+    "mayura": "சரி. Meal log out ஆகிடுச்சு.",
+    "anna": "புரிஞ்சது. மீல் லாக் ஆயிடுச்சு.",
+    "chosen": "anna"
+  },
+  "protein_good": {
+    "en": "Good protein today!",
+    "mayura": "இன்னைக்கு நல்ல protein!",
+    "anna": "இன்னைக்கு நல்ல புரோட்டீன் எடுத்திருக்கீங்க!",
+    "chosen": "anna"
+  },
+  "protein_low": {
+    "en": "Add a little more protein tomorrow. Dal, curd or eggs.",
+    "mayura": "நாளைக்கு கொஞ்சம் extra protein add பண்ணுங்க. Dal, curd இல்ல eggs.",
+    "anna": "நாளைக்கு இன்னும் கொஞ்சம் புரோட்டீன் சேர்த்துக்கோங்க. பருப்பு, தயிர் இல்லனா முட்டை.",
+    "chosen": "anna"
+  }
+}
