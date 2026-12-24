@@ -1,0 +1,64 @@
+import { LM, type Landmark } from "@/lib/pose/landmarks";
+
+const rad = (d: number) => (d * Math.PI) / 180;
+
+/**
+ * Builds a 33-landmark frame (side view) where the knee angle is exactly `kneeDeg`
+ * and the torso leans `leanDeg` from vertical. Image coords: y grows downward.
+ */
+export function squatFrame(kneeDeg: number, leanDeg = 20, visibility = 0.99): Landmark[] {
+  const L = 0.2, T = 0.25;
+  const knee = { x: 0.5, y: 0.7 };
+  const ankle = { x: 0.5, y: knee.y + L };
+  const hip = { x: knee.x + L * Math.sin(rad(kneeDeg)), y: knee.y + L * Math.cos(rad(kneeDeg)) };
+  const shoulder = { x: hip.x + T * Math.sin(rad(leanDeg)), y: hip.y - T * Math.cos(rad(leanDeg)) };
+  const frame: Landmark[] = Array.from({ length: 33 }, () => ({ x: 0, y: 0, visibility: 0 }));
+  const set = (i: number, p: { x: number; y: number }) => (frame[i] = { ...p, visibility });
+  for (const [s, h, k, a] of [
+    [LM.leftShoulder, LM.leftHip, LM.leftKnee, LM.leftAnkle],
+    [LM.rightShoulder, LM.rightHip, LM.rightKnee, LM.rightAnkle],
+  ]) {
+    set(s, shoulder); set(h, hip); set(k, knee); set(a, ankle);
+  }
+  return frame;
+}
+
+/** Linear sweep of knee angles, one frame every `stepMs` (30 fps by default). */
+export function sweep(from: number, to: number, ms: number, stepMs = 33): number[] {
+  const n = Math.max(1, Math.round(ms / stepMs));
+  return Array.from({ length: n }, (_, i) => from + ((to - from) * (i + 1)) / n);
+}
+
+/** One full squat: stand → down → hold → up → stand. */
+export function squatRep(bottom = 85, downMs = 700, holdMs = 200, upMs = 700): number[] {
+  return [...sweep(175, bottom, downMs), ...sweep(bottom, bottom, holdMs), ...sweep(bottom, 175, upMs), ...sweep(175, 175, 300)];
+}
+
+/**
+ * Push-up frame (side view): elbow angle exactly `elbowDeg`; the body line bends `bendDeg`
+ * at the hip (0 = straight plank, positive = hips sagging).
+ */
+export function pushupFrame(elbowDeg: number, bendDeg = 0, visibility = 0.99): Landmark[] {
+  const U = 0.12; // upper arm and forearm length
+  const shoulder = { x: 0.3, y: 0.5 };
+  const elbow = { x: shoulder.x, y: shoulder.y + U }; // upper arm straight down
+  // Forearm at elbowDeg from the upper arm (which points up from the elbow).
+  const wrist = { x: elbow.x + U * Math.sin(rad(elbowDeg)), y: elbow.y - U * Math.cos(rad(elbowDeg)) };
+  const B = 0.25;
+  const hip = { x: shoulder.x + B, y: shoulder.y };
+  const ankle = { x: hip.x + B * Math.cos(rad(bendDeg)), y: hip.y - B * Math.sin(rad(bendDeg)) };
+  const frame: Landmark[] = Array.from({ length: 33 }, () => ({ x: 0, y: 0, visibility: 0 }));
+  const set = (i: number, p: { x: number; y: number }) => (frame[i] = { ...p, visibility });
+  for (const [s, e, w, h, a] of [
+    [LM.leftShoulder, LM.leftElbow, LM.leftWrist, LM.leftHip, LM.leftAnkle],
+    [LM.rightShoulder, LM.rightElbow, LM.rightWrist, LM.rightHip, LM.rightAnkle],
+  ]) {
+    set(s, shoulder); set(e, elbow); set(w, wrist); set(h, hip); set(a, ankle);
+  }
+  return frame;
+}
+
+/** One full push-up: top → down → hold → up → top. */
+export function pushupRep(bottom = 75, downMs = 600, holdMs = 150, upMs = 600): number[] {
+  return [...sweep(170, bottom, downMs), ...sweep(bottom, bottom, holdMs), ...sweep(bottom, 170, upMs), ...sweep(170, 170, 300)];
+}

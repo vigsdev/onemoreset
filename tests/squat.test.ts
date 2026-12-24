@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { angle } from "@/lib/pose/angles";
+import { LM } from "@/lib/pose/landmarks";
+import { SquatEngine } from "@/lib/pose/engines/squat";
+import type { EngineEvent } from "@/lib/pose/engines/types";
+import { squatFrame, squatRep, sweep } from "./pose-fixtures";
+
+const clocks = new WeakMap<SquatEngine, number>();
+
+function run(angles: number[], opts: { lean?: number; visibility?: number } = {}, engine = new SquatEngine()) {
+  const events: EngineEvent[] = [];
+  let t = clocks.get(engine) ?? 1000;
+  for (const a of angles) {
+    t += 33;
+    clocks.set(engine, t);
+    events.push(...engine.update(squatFrame(a, opts.lean ?? 20, opts.visibility), t).events);
+  }
+  return { engine, events };
+}
+
+describe("fixtures", () => {
+  it("builds frames with the requested knee angle", () => {
+    for (const deg of [175, 120, 90]) {
+      const f = squatFrame(deg);
+      expect(angle(f[LM.leftHip], f[LM.leftKnee], f[LM.leftAnkle])).toBeCloseTo(deg, 5);
+    }
+  });
+});
+
+describe("SquatEngine", () => {
+  it("counts one clean squat", () => {
+    const { engine, events } = run(squatRep());
+    expect(engine.count).toBe(1);
+    expect(events.filter(e => e.type === "form")).toHaveLength(0);
+  });
+
+  it("counts 10 squats in a row", () => {
+    const angles = Array.from({ length: 10 }, () => squatRep()).flat();
+    expect(run(angles).engine.count).toBe(10);
+  });
+
+  it("does not count a shallow squat and says go lower", () => {
+    const { engine, events } = run(squatRep(125));
+    expect(engine.count).toBe(0);
+    expect(events).toContainEqual({ type: "form", flag: "go_lower" });
+  });
+
+  it("does not double-count jitter around the bottom", () => {
+    const jitter = Array.from({ length: 30 }, (_, i) => (i % 2 ? 95 : 112));
+    const angles = [...sweep(175, 95, 600), ...jitter, ...sweep(95, 175, 600), ...sweep(175, 175, 300)];
+    expect(run(angles).engine.count).toBe(1);
+  });
+
+  it("flags too much forward lean as chest up", () => {
+    const { engine, events } = run(squatRep(), { lean: 65 });
+    expect(engine.count).toBe(1);
+    expect(events).toContainEqual({ type: "form", flag: "chest_up" });
+  });
+
+  it("ignores a too-fast bounce", () => {
+    const angles = [...sweep(175, 90, 100), ...sweep(90, 90, 120), ...sweep(90, 175, 100), ...sweep(175, 175, 200)];
+    expect(run(angles).engine.count).toBe(0);
+  });
+
+  it("reports when the body goes out of view and comes back", () => {
+    const engine = new SquatEngine();
+    run(sweep(175, 175, 300), {}, engine);
+    const hidden = run(sweep(175, 175, 900), { visibility: 0.1 }, engine);
+    expect(hidden.events).toContainEqual({ type: "visibility", visible: false });
+    const back = run(sweep(175, 175, 100), {}, engine);
+    expect(back.events).toContainEqual({ type: "visibility", visible: true });
+  });
+});
