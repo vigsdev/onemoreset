@@ -230,6 +230,27 @@ const UI = {
   unit_cup: { "en-IN": "cup", "ta-IN": "கப்", "hi-IN": "कप" },
   unit_plate: { "en-IN": "plate", "ta-IN": "தட்டு", "hi-IN": "प्लेट" },
   unit_tbsp: { "en-IN": "tbsp", "ta-IN": "ஸ்பூன்", "hi-IN": "चम्मच" },
+  // Daily check-in
+  checkin_q: { "en-IN": "How are you feeling today?", "ta-IN": "இன்னைக்கு எப்படி இருக்கீங்க?", "hi-IN": "आज कैसा लग रहा है?" },
+  checkin_sub: { "en-IN": "Tell anna. Today’s workout changes with your answer.", "ta-IN": "அண்ணா கிட்ட சொல்லுங்க. உங்க பதிலை வச்சு இன்னைக்கு workout மாறும்.", "hi-IN": "भैया को बताइए। आपके जवाब से आज की कसरत बदलेगी।" },
+  checkin_or_tap: { "en-IN": "Or tap one", "ta-IN": "இல்லனா ஒன்னை தொடுங்க", "hi-IN": "या एक चुनिए" },
+  feel_great: { "en-IN": "💪 Great", "ta-IN": "💪 சூப்பரா இருக்கேன்", "hi-IN": "💪 बढ़िया" },
+  feel_okay: { "en-IN": "🙂 Okay", "ta-IN": "🙂 பரவாயில்ல", "hi-IN": "🙂 ठीक-ठाक" },
+  feel_tired: { "en-IN": "😮‍💨 Tired", "ta-IN": "😮‍💨 களைப்பா இருக்கு", "hi-IN": "😮‍💨 थकान है" },
+  feel_sore: { "en-IN": "🦵 A bit sore", "ta-IN": "🦵 கொஞ்சம் வலி", "hi-IN": "🦵 हल्का दर्द" },
+  feel_busy: { "en-IN": "⏱ Short on time", "ta-IN": "⏱ நேரம் இல்ல", "hi-IN": "⏱ समय कम है" },
+  feel_pain: { "en-IN": "🤕 Pain or unwell", "ta-IN": "🤕 வலி / உடம்பு சரியில்ல", "hi-IN": "🤕 दर्द / तबीयत ठीक नहीं" },
+  why_same: { "en-IN": "Same as the plan.", "ta-IN": "பிளான் படியே.", "hi-IN": "प्लान जैसा ही।" },
+  why_up: { "en-IN": "A little more than planned.", "ta-IN": "பிளானை விட கொஞ்சம் அதிகம்.", "hi-IN": "प्लान से थोड़ा ज़्यादा।" },
+  why_easy: { "en-IN": "Lighter today, so your body can recover.", "ta-IN": "உடம்பு தேறணும், அதனால இன்னைக்கு லேசா.", "hi-IN": "आज हल्का, ताकि शरीर ठीक हो सके।" },
+  why_back_easy: { "en-IN": "Easing back in after a few days off.", "ta-IN": "சில நாள் கழிச்சு வர்றீங்க, அதனால கொஞ்சம் லேசா.", "hi-IN": "कुछ दिन बाद लौटे हैं, इसलिए थोड़ा हल्का।" },
+  why_quick: { "en-IN": "One quick set today.", "ta-IN": "இன்னைக்கு ஒரு சின்ன செட் மட்டும்.", "hi-IN": "आज बस एक छोटा सेट।" },
+  why_rest: { "en-IN": "A short easy walk is fine if it feels okay. If the pain stays, see a doctor.", "ta-IN": "முடிஞ்சா ஒரு சின்ன நடை போதும். வலி தொடர்ந்தா டாக்டரை பாருங்க.", "hi-IN": "ठीक लगे तो थोड़ा टहल लीजिए। दर्द बना रहे तो डॉक्टर को दिखाइए।" },
+  plan_said: { "en-IN": "Plan said {n}", "ta-IN": "பிளான்ல {n}", "hi-IN": "प्लान में {n}" },
+  change_answer: { "en-IN": "Change my answer", "ta-IN": "பதிலை மாத்து", "hi-IN": "जवाब बदलें" },
+  rest_day: { "en-IN": "Rest day today 🙏", "ta-IN": "இன்னைக்கு ஓய்வு 🙏", "hi-IN": "आज आराम 🙏" },
+  rest_anyway: { "en-IN": "Feeling better? Work out anyway", "ta-IN": "சரியாயிடுச்சா? அப்போ பண்ணலாம்", "hi-IN": "अब ठीक लग रहा है? कसरत कर लें" },
+  anna_says: { "en-IN": "Anna", "ta-IN": "அண்ணா", "hi-IN": "भैया" },
 } as const satisfies Record<string, Entry>;
 
 export type UiKey = keyof typeof UI;

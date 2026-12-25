@@ -38,6 +38,17 @@ function facts(r: GreetRequest) {
   if (s.yesterday) f.push(`Yesterday they did ${s.yesterday} ${name}.`);
   else if (s.daysSinceLast !== null && s.daysSinceLast >= 2) f.push(`Their last ${name} workout was ${s.daysSinceLast} days ago.`);
   if (s.streak >= 2) f.push(`They are on a ${s.streak}-day streak.`);
+  if (s.checkin && r.moment === "start") {
+    const how: Record<string, string> = {
+      great: "they feel great",
+      okay: "they feel okay",
+      tired: "they are tired, so today is lighter",
+      sore: "their muscles are a bit sore, so today is lighter",
+      busy: "they are short on time, so today is one quick set",
+      pain: "they had some pain, but chose to work out anyway: keep it gentle",
+    };
+    f.push(`Earlier today they told you ${how[s.checkin.feeling]}.`);
+  }
   if (s.promisedToday && r.moment === "start") f.push("Yesterday they promised you they would come back today, and they kept the promise.");
   if (s.challenge) {
     const c = s.challenge;

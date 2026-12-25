@@ -9,6 +9,9 @@ import { loadProgress, setChallenge } from "@/lib/progress/store";
 import { MealLog } from "./meal-log";
 import { suggestPlan } from "@/lib/progress/profile";
 import { ui } from "@/lib/i18n/ui";
+import { CheckInCard, CheckInReply } from "./checkin";
+import { saveCheckIn } from "@/lib/progress/store";
+import type { CheckInResponse } from "@/app/api/checkin/route";
 
 type T = ReturnType<typeof ui>;
 const exName = (t: T, e: Exercise) => t(e === "squat" ? "squats" : "pushups");
@@ -37,6 +40,8 @@ function HomeScreen() {
   const refresh = () => setProgress(loadProgress());
   const [mealOpen, setMealOpen] = useState(false);
   const [pickOwn, setPickOwn] = useState(false);
+  const [reply, setReply] = useState<CheckInResponse | null>(null);
+  const [redo, setRedo] = useState(false);
   const profile = progress.profile;
   const proteinGoal = profile ? suggestPlan(profile).proteinG : null;
   const todayMeals = (progress.meals ?? []).filter(m => m.day === dayKey(now));
@@ -61,8 +66,27 @@ function HomeScreen() {
         </p>
       )}
 
+      {c && s.challenge && (!s.checkin || redo) && (
+        <CheckInCard
+          t={t}
+          lang={lang}
+          s={s}
+          proteinGoal={proteinGoal}
+          onDone={r => (setReply(r), setRedo(false), refresh())}
+        />
+      )}
+      {c && s.challenge && s.checkin && !redo && (reply?.text || s.checkin.reply) && (
+        <CheckInReply t={t} text={reply?.text || s.checkin.reply!} audio={reply?.audio ?? null} onRedo={() => setRedo(true)} />
+      )}
+
       {c && s.challenge ? (
-        <TodayCard t={t} c={c} s={s} lang={lang} now={now} progress={progress} onReset={() => (setChallenge(undefined), refresh())} />
+        <TodayCard t={t} c={c} s={s} lang={lang} now={now} progress={progress} onReset={() => (setChallenge(undefined), refresh())}
+          onRestAnyway={() => {
+            if (s.checkin) saveCheckIn(s.checkin.day, { ...s.checkin, feeling: "okay", reply: undefined });
+            setReply(null);
+            refresh();
+          }}
+        />
       ) : !pickOwn ? (
         <section className="flex flex-col gap-5 rounded-3xl bg-white/5 p-7">
           <div>
@@ -163,6 +187,7 @@ function TodayCard({
   now,
   progress,
   onReset,
+  onRestAnyway,
 }: {
   t: T;
   c: Challenge;
@@ -171,13 +196,14 @@ function TodayCard({
   now: Date;
   progress: ReturnType<typeof loadProgress>;
   onReset: () => void;
+  onRestAnyway: () => void;
 }) {
   const ch = s.challenge!;
   const plan = basePlan(c);
   const byDay = repsByDay(progress.workouts, c.exercise);
   const left = Math.max(0, ch.target - s.doneToday);
   const next = left > 0 ? splitTarget(left) : { sets: 1, reps: Math.max(5, Math.round(ch.target / 4)) };
-  const pct = Math.min(100, Math.round((s.doneToday / ch.target) * 100));
+  const pct = ch.target ? Math.min(100, Math.round((s.doneToday / ch.target) * 100)) : 100;
   const start = new Date(`${c.startedOn}T12:00:00`);
 
   return (
@@ -191,6 +217,16 @@ function TodayCard({
         </button>
       </div>
 
+      {ch.rest ? (
+        <div className="flex flex-col gap-3">
+          <p className="text-4xl font-bold">{t("rest_day")}</p>
+          <p className="text-lg text-white/65">{t("why_rest")}</p>
+          <button onClick={onRestAnyway} className="self-start text-white/50 underline-offset-4 hover:underline">
+            {t("rest_anyway")}
+          </button>
+        </div>
+      ) : (
+      <>
       <div className="flex items-end gap-4">
         <span className="text-[120px] font-bold leading-none tabular-nums" style={{ color: "var(--accent)" }}>
           {s.doneToday}
@@ -198,9 +234,17 @@ function TodayCard({
         <span className="pb-4 text-4xl font-bold text-white/80">/ {ch.target}</span>
         <span className="pb-5 text-lg text-white/60">{t("ex_today", { ex: exName(t, c.exercise) })}</span>
       </div>
+      {ch.why && ch.why !== "same" && (
+        <p className="-mt-3 text-white/60">
+          {t(`why_${ch.why}`)}
+          {ch.target !== ch.base && <span className="text-white/40"> · {t("plan_said", { n: ch.base })}</span>}
+        </p>
+      )}
       <div className="h-3 overflow-hidden rounded-full bg-white/10">
         <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: "var(--accent)" }} />
       </div>
+      </>
+      )}
 
       <div className="grid grid-cols-5 gap-2" style={{ gridTemplateColumns: `repeat(${c.days}, minmax(0, 1fr))` }}>
         {plan.map((target, i) => {
@@ -221,6 +265,7 @@ function TodayCard({
         })}
       </div>
 
+      {!ch.rest && (
       <Link
         href={`/workout?ex=${c.exercise}&sets=${next.sets}&reps=${next.reps}&lang=${lang}`}
         className="rounded-full px-8 py-4 text-center text-xl font-semibold text-black"
@@ -228,6 +273,7 @@ function TodayCard({
       >
         {left > 0 ? t("start_today", { sets: next.sets, reps: next.reps }) : t("target_hit")}
       </Link>
+      )}
     </section>
   );
 }

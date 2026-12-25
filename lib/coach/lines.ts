@@ -20,6 +20,9 @@ export const LINES = {
   test_go: { en: "I can see you. Thirty seconds, go!", note: "check clock starts" },
   test_done: { en: "Time's up! Nicely done. Let me make your plan.", note: "check ends, plan comes next" },
 
+  // Daily check-in on home
+  checkin_ask: { en: "Hi! How are you feeling today? Tell me, and I'll set today's workout.", note: "daily check-in question, warm, on the home screen" },
+
   // During a set
   lets_go: { en: "Let's go!", note: "start" },
   halfway: { en: "Halfway there!", note: "mid set" },

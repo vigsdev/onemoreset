@@ -1,6 +1,7 @@
 "use client";
 
 import type { Profile } from "./profile";
+import type { CheckIn } from "./checkin";
 import { EMPTY, type Challenge, type MealRecord, type Progress, type WorkoutRecord } from "./plan";
 
 const KEY = "oms:progress";
@@ -48,4 +49,11 @@ export function saveMeal(m: MealRecord) {
 
 export function saveProfile(profile: Profile) {
   saveProgress({ ...loadProgress(), profile });
+}
+
+/** One check-in per day: a new answer replaces today's. `undefined` removes today's. */
+export function saveCheckIn(day: string, c: CheckIn | undefined) {
+  const p = loadProgress();
+  const rest = (p.checkins ?? []).filter(x => x.day !== day);
+  saveProgress({ ...p, checkins: (c ? [...rest, c] : rest).slice(-60) });
 }
