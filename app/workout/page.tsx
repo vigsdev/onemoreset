@@ -1,5 +1,6 @@
 "use client";
 
+import { TextShimmer } from "@/components/arc/text-shimmer/text-shimmer";
 import { MicIcon } from "@/components/oms/icons";
 import { Logo } from "@/components/oms/logo";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -675,7 +676,7 @@ function WorkoutPage() {
                   ]}
                 />
               ) : (
-                <p className="t-body">{t("checking_set")}</p>
+                <TextShimmer as="p" className="t-body">{t("checking_set")}</TextShimmer>
               )}
             </div>
             <div className="flex flex-col items-center gap-5 text-center">
@@ -747,7 +748,7 @@ function WorkoutPage() {
             {nextUp && <NextBlock t={t} block={nextUp} lang={lang} onStop={() => (voice.stop(), setNextUp(null))} />}
 
             {/* Prism bonus offer */}
-            {bonus === "pending" && <p className="mt-4 text-white/50">{t("checking_more")}</p>}
+            {bonus === "pending" && <TextShimmer as="p" className="t-body mt-4">{t("checking_more")}</TextShimmer>}
             {bonus && bonus !== "pending" && bonus.safety < 0.5 && bonus.push >= 0.4 && (
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -821,7 +822,7 @@ function WorkoutPage() {
         <div className="absolute inset-0 grid place-items-center bg-black/80 p-8 text-center">
           <div>
             <p className="text-2xl font-semibold">
-              {status === "loading" && t("cam_loading")}
+              {status === "loading" && <TextShimmer>{t("cam_loading")}</TextShimmer>}
               {status === "denied" && t("cam_denied")}
               {status === "error" && t("cam_error")}
             </p>
@@ -925,7 +926,7 @@ function VoiceReply({
           </div>
         </div>
       )}
-      {state === "thinking" && <p className="text-lg text-white/70">{t("thinking")}</p>}
+      {state === "thinking" && <TextShimmer as="p" className="text-lg">{t("thinking")}</TextShimmer>}
       {state === "idle" && canListen && available && (
         <button onClick={onListen} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-black/50 px-5 py-2.5 text-base font-semibold backdrop-blur hover:bg-white/10">
           <MicIcon className="text-[var(--accent)]" />

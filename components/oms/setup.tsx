@@ -1,5 +1,7 @@
 "use client";
 
+import { InViewTitle } from "@/components/arc/in-view-title/in-view-title";
+import { TextShimmer } from "@/components/arc/text-shimmer/text-shimmer";
 import { ActionButton, EditIcon, HomeIcon, ReplayIcon } from "./icons";
 import { NavBar, PAGE } from "./nav";
 import { SessionList } from "./session";
@@ -70,7 +72,7 @@ function SetupScreen() {
         <div className="h-full rounded-full transition-all" style={{ width: `${((i + 1) / ORDER.length) * 100}%`, background: "var(--accent)" }} />
       </div>
 
-      <h1 className="t-heading">{step === "lang" ? "மொழி · भाषा · Language" : t(ASK[step])}</h1>
+      <InViewTitle key={step} as="h1" className="t-heading" text={step === "lang" ? "மொழி · भाषा · Language" : t(ASK[step])} />
 
       {step === "lang" && (
         <Grid>
@@ -238,11 +240,9 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
     <main className={`${PAGE} grid gap-8 lg:grid-cols-2 lg:items-start`}>
       <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-2">
-        <p className="t-label">{saved.name ? t("plan_for", { name: saved.name }) : t("plan_for_anon")}</p>
-        <h1 className="t-heading">
-          {t("plan_goal", { goal, ex: exName(t, exercise) })}
-          <span className="block text-white/55">{t("plan_by", { days })}</span>
-        </h1>
+        <p className="t-label normal-case tracking-normal">{saved.name ? t("plan_for", { name: saved.name }) : t("plan_for_anon")}</p>
+        <InViewTitle as="h1" className="t-heading" text={t("plan_goal", { goal, ex: exName(t, exercise) })} />
+        <p className="t-heading text-white/55">{t("plan_by", { days })}</p>
       </div>
 
       <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${days}, minmax(0, 1fr))` }}>
@@ -256,6 +256,12 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
         ))}
       </div>
 
+      {!line && (
+        <div className="flex items-center gap-4 rounded-2xl px-5 py-4" style={{ background: "var(--accent-subtle)" }}>
+          <span aria-hidden className="h-11 w-11 shrink-0 animate-pulse rounded-full" style={{ background: "var(--accent)", opacity: 0.6 }} />
+          <TextShimmer className="t-body">{t("plan_thinking", { name: saved.name || "" }).trim()}</TextShimmer>
+        </div>
+      )}
       {line && (
         <button
           onClick={() => audio.current && ((audio.current.currentTime = 0), audio.current.play())}

@@ -1,5 +1,6 @@
 "use client";
 
+import { InViewTitle } from "@/components/arc/in-view-title/in-view-title";
 import { PlayIcon, SpeakerIcon } from "./icons";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -72,7 +73,7 @@ export function Welcome({ t, lang }: { t: T; lang: LangCode }) {
       </section>
 
       <section className="flex flex-col gap-5">
-        <p className="t-label">{t("how_title")}</p>
+        <InViewTitle as="h2" className="t-title text-2xl" text={t("how_title")} />
         <ol className="grid gap-3 md:grid-cols-3">
           {([1, 2, 3] as const).map(n => (
             <li key={n} className="flex flex-col gap-3 rounded-3xl bg-white/5 p-6">

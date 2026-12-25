@@ -1,5 +1,6 @@
 "use client";
 
+import { TextShimmer } from "@/components/arc/text-shimmer/text-shimmer";
 import { MicIcon } from "./icons";
 import { useState } from "react";
 import { useVoiceReply } from "@/lib/coach/use-voice-reply";
@@ -131,7 +132,7 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
             <p className="text-center text-lg font-semibold" style={{ color: listening ? "var(--accent)" : undefined }} aria-live="polite">
               {step === "idle" && t("meal_idle")}
               {listening && t("meal_listening")}
-              {step === "thinking" && t("meal_thinking")}
+              {step === "thinking" && <TextShimmer>{t("meal_thinking")}</TextShimmer>}
               {step === "error" && error}
             </p>
 

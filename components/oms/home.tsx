@@ -1,5 +1,6 @@
 "use client";
 
+import { InViewTitle } from "@/components/arc/in-view-title/in-view-title";
 import { ActionButton, EditIcon } from "./icons";
 import { NavBar, PAGE } from "./nav";
 import { LangPicker } from "./lang-picker";
@@ -87,7 +88,7 @@ function HomeScreen() {
     ) : (
     <main className={`${PAGE} grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start`}>
       <div className="flex flex-col gap-6">
-      {profile?.name && <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-3xl">{t("hi_name", { name: profile.name })}</h1>}
+      {profile?.name && <InViewTitle as="h1" className="text-[1.75rem] font-semibold leading-tight sm:text-3xl" text={t("hi_name", { name: profile.name })} />}
 
       {s.promisedToday && s.doneToday === 0 && (
         <p className="rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent-subtle)] px-5 py-3 text-lg">

@@ -1,5 +1,6 @@
 "use client";
 
+import { TextShimmer } from "@/components/arc/text-shimmer/text-shimmer";
 import { ActionButton, ArrowIcon, EditIcon, ReplayIcon, WalkIcon } from "./icons";
 import type { Profile } from "@/lib/progress/profile";
 import { Logo } from "@/components/oms/logo";
@@ -132,7 +133,7 @@ export function CheckInCard({
           <p className="t-body mt-1" aria-live="polite" style={{ color: listening ? "var(--accent)" : undefined }}>
             {step === "ask" && t("checkin_sub")}
             {listening && t("meal_listening")}
-            {busy && t("thinking")}
+            {busy && <TextShimmer>{t("thinking")}</TextShimmer>}
             {step === "error" && error}
           </p>
         </div>

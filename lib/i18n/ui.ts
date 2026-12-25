@@ -314,6 +314,7 @@ const UI = {
   walk_label: { "en-IN": "Walking for", "ta-IN": "நடந்துட்டு இருக்கீங்க", "hi-IN": "चलते हुए" },
   min_unit: { "en-IN": "min", "ta-IN": "நிமிஷம்", "hi-IN": "मिनट" },
   rest_label: { "en-IN": "Rest day", "ta-IN": "ஓய்வு நாள்", "hi-IN": "आराम का दिन" },
+  plan_thinking: { "en-IN": "Anna is looking at your plan", "ta-IN": "அண்ணா உங்க பிளானை பாக்குறார்", "hi-IN": "भैया आपका प्लान देख रहे हैं" },
 } as const satisfies Record<string, Entry>;
 
 export type UiKey = keyof typeof UI;
