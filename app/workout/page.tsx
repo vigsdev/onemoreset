@@ -14,6 +14,8 @@ import { useCoachVoice } from "@/lib/coach/use-coach-voice";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
 import { summarizeSet, workoutFormScore, type SetStats } from "@/lib/workout/stats";
 import { fallbackDecision, type Decision, type DecideRequest } from "@/lib/workout/decide";
+import type { Intent, ReplyResult } from "@/lib/workout/reply";
+import { useVoiceReply, type ListenState } from "@/lib/coach/use-voice-reply";
 
 type Exercise = "squat" | "pushup";
 type Phase = "setup" | "set" | "celebrate" | "rest" | "done";
@@ -28,6 +30,19 @@ const FLAG_TEXT: Record<FormFlag, string> = {
   back_straight: "Keep your back straight",
 };
 const REST_SECONDS = 30;
+const REPLY_HINT: Record<LangCode, string> = {
+  "ta-IN": "“ஆமா அண்ணா” or “போதும்”",
+  "hi-IN": "“हाँ भैया” or “बस”",
+  "en-IN": "“One more” or “I'm done”",
+};
+const INTENT_LABEL: Record<Intent, string> = {
+  more: "One more set",
+  done: "Done for today",
+  tired: "Feeling tired",
+  pain: "Pain, stop",
+  repeat: "Say it again",
+  unclear: "Didn't catch that",
+};
 const CELEBRATE_MS = 2200;
 
 export default function WorkoutPage() {
@@ -58,6 +73,14 @@ export default function WorkoutPage() {
   const [message, setMessage] = useState<string>();
   const reps = useRef<Rep[]>([]);
   const shallow = useRef(0);
+  // Voice replies to "one more set?"
+  const mic = useVoiceReply();
+  const [heard, setHeard] = useState<ReplyResult | null>(null);
+  const [hold, setHold] = useState(false);
+  const lastReq = useRef<DecideRequest | null>(null);
+  const askedFor = useRef("");
+  const tries = useRef(0);
+  const micBusy = useRef(false);
   const flagTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const go = useCallback((p: Phase) => {
@@ -74,6 +97,8 @@ export default function WorkoutPage() {
       setCount(0);
       setPositioned(false);
       setDecision(null);
+      setHeard(null);
+      setHold(false);
       setSetNumber(n);
       go("set");
       say([{ kind: "line", id: n === 1 ? "lets_go" : "get_ready", priority: 0 }]);
@@ -87,6 +112,7 @@ export default function WorkoutPage() {
     go("celebrate");
     // Ask Prism while the set summary shows, so the answer is ready on the next screen.
     const req: DecideRequest = { exercise, setNumber, totalSets, stats };
+    lastReq.current = req;
     const ask = fetch("/api/decide", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(req) })
       .then(r => r.json() as Promise<Decision>)
       .catch(() => fallbackDecision(req));
@@ -111,12 +137,90 @@ export default function WorkoutPage() {
     }, CELEBRATE_MS);
   }, [exercise, setNumber, totalSets, targetReps, go, say]);
 
-  const finishWorkout = useCallback(() => {
-    setBonus(null);
-    go("done");
-    voice.stop();
-    say([{ kind: "line", id: "workout_done", priority: 0 }]);
-  }, [go, say, voice]);
+  const finishWorkout = useCallback(
+    (closing: "workout_done" | "see_you_tomorrow" | "safety_stop" = "workout_done") => {
+      setBonus(null);
+      go("done");
+      voice.stop();
+      say([{ kind: "line", id: closing, priority: 0 }]);
+    },
+    [go, say, voice],
+  );
+
+  // Listen for a spoken answer, send it to Saaras + Prism, then act on what they meant.
+  const listenAndAct = async () => {
+    const blob = await mic.listen();
+    if (!blob) return;
+    const form = new FormData();
+    form.append("audio", blob, blob.type.includes("mp4") ? "reply.mp4" : "reply.webm");
+    form.append("lang", lang);
+    form.append("context", JSON.stringify(lastReq.current ?? {}));
+    let r: ReplyResult;
+    try {
+      const res = await fetch("/api/reply", { method: "POST", body: form });
+      if (!res.ok) throw new Error(String(res.status));
+      r = (await res.json()) as ReplyResult;
+    } catch {
+      mic.done();
+      return;
+    }
+    mic.done();
+    setHeard(r);
+    const where = phaseRef.current;
+    const current = where === "rest" ? decision : bonus && bonus !== "pending" ? bonus : null;
+    const askAgain = () => {
+      if (++tries.current < 3) askedFor.current = ""; // auto-listen again once the anna stops talking
+    };
+    switch (r.intent) {
+      case "more":
+        startSet(setNumber + 1);
+        break;
+      case "done":
+        if (where === "rest") finishWorkout("see_you_tomorrow");
+        else {
+          setBonus(null);
+          say([{ kind: "line", id: "see_you_tomorrow", priority: 0 }]);
+        }
+        break;
+      case "pain":
+        finishWorkout("safety_stop");
+        break;
+      case "tired":
+        setHold(true);
+        if (where === "rest") setDecision(r.decision);
+        else setBonus(r.decision);
+        say([{ kind: "line", id: "tired_ok", priority: 0 }]);
+        break;
+      case "repeat":
+        if (current) say(CoachBrain.decisionLines(current.push, current.safety));
+        askAgain();
+        break;
+      default:
+        say([{ kind: "line", id: "didnt_catch", priority: 0 }]);
+        askAgain();
+    }
+  };
+  const listenRef = useRef(listenAndAct);
+  useEffect(() => {
+    listenRef.current = listenAndAct;
+    micBusy.current = mic.state !== "idle";
+  });
+
+  // Once the anna has asked "one more set?" and stopped talking, listen hands-free for the answer.
+  const offerOpen =
+    (phase === "rest" && !!decision && decision.safety < 0.5) ||
+    (phase === "done" && !!bonus && bonus !== "pending" && bonus.safety < 0.5 && bonus.push >= 0.4);
+  useEffect(() => {
+    if (!offerOpen || voice.speaking || mic.state !== "idle") return;
+    const key = `${phase}-${setNumber}`;
+    if (askedFor.current === key) return;
+    // Mark it asked only when listening starts: if the anna speaks again within the delay, this effect reruns and retries.
+    const id = setTimeout(() => {
+      askedFor.current = key;
+      void listenRef.current();
+    }, 400);
+    return () => clearTimeout(id);
+  }, [offerOpen, voice.speaking, mic.state, phase, setNumber]);
 
   // Rest countdown. Between planned sets it starts the next set by itself; after the last set it waits for a choice.
   // The tick handler lives in a ref so the interval always sees the latest set number and decision.
@@ -124,13 +228,14 @@ export default function WorkoutPage() {
   useEffect(() => {
     onRestTick.current = left => {
       if (left === 10) say([{ kind: "line", id: "ten_seconds", priority: 1 }]);
-      if (left === 0 && setNumber < totalSets && !(decision && decision.safety >= 0.5)) startSet(setNumber + 1);
+      if (left === 0 && setNumber < totalSets && !hold && !(decision && decision.safety >= 0.5)) startSet(setNumber + 1);
     };
   });
   useEffect(() => {
     if (phase !== "rest") return;
     let left = REST_SECONDS;
     const id = setInterval(() => {
+      if (micBusy.current) return; // hold the countdown while the user is answering
       left = Math.max(0, left - 1);
       setRestLeft(left);
       onRestTick.current(left);
@@ -225,6 +330,9 @@ export default function WorkoutPage() {
             <button
               onClick={() => {
                 voice.unlock();
+                void mic.prepare();
+                askedFor.current = "";
+                tries.current = 0;
                 setSets([]);
                 startSet(1);
               }}
@@ -331,7 +439,7 @@ export default function WorkoutPage() {
                     {isLastPlanned ? "▶ One more set" : `▶ Start set ${setNumber + 1}`}
                   </button>
                 )}
-                <button onClick={finishWorkout} className="rounded-full border border-white/25 px-8 py-4 text-lg font-semibold">
+                <button onClick={() => finishWorkout()} className="rounded-full border border-white/25 px-8 py-4 text-lg font-semibold">
                   Done for today
                 </button>
               </div>
@@ -343,7 +451,7 @@ export default function WorkoutPage() {
       {/* WORKOUT COMPLETE */}
       {phase === "done" && (
         <div className="absolute inset-0 grid place-items-center overflow-auto bg-black/85 p-8 backdrop-blur-md">
-          <Confetti />
+          {heard?.intent !== "pain" && <Confetti />}
           <div className="relative flex flex-col items-center gap-4 text-center">
             <motion.p
               initial={{ opacity: 0, y: 12 }}
@@ -351,7 +459,7 @@ export default function WorkoutPage() {
               transition={{ delay: 0.1 }}
               className="text-3xl font-semibold"
             >
-              Workout complete! 🎉
+              {heard?.intent === "pain" ? "Let's stop here. Take care 🙏" : "Workout complete! 🎉"}
             </motion.p>
             <motion.p
               initial={{ scale: 0.4, opacity: 0 }}
@@ -418,6 +526,22 @@ export default function WorkoutPage() {
         </div>
       )}
 
+      {/* Voice reply status */}
+      {(phase === "rest" || phase === "done") && (offerOpen || mic.state !== "idle" || heard) && (
+        <VoiceReply
+          state={mic.state}
+          level={mic.level}
+          available={mic.available}
+          hint={REPLY_HINT[lang]}
+          heard={heard}
+          canListen={offerOpen}
+          onListen={() => {
+            tries.current = 0;
+            void listenRef.current();
+          }}
+        />
+      )}
+
       {/* Camera problems */}
       {phase === "set" && status !== "running" && (
         <div className="absolute inset-0 grid place-items-center bg-black/80 p-8 text-center">
@@ -479,6 +603,58 @@ function Confetti() {
           transition={{ duration: 1.8, ease: "easeOut", delay: 0.2 }}
         />
       ))}
+    </div>
+  );
+}
+
+function VoiceReply({
+  state,
+  level,
+  available,
+  hint,
+  heard,
+  canListen,
+  onListen,
+}: {
+  state: ListenState;
+  level: number;
+  available: boolean;
+  hint: string;
+  heard: ReplyResult | null;
+  canListen: boolean;
+  onListen: () => void;
+}) {
+  return (
+    <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-3 px-6 text-center">
+      {heard && state === "idle" && (
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-1">
+          <p className="text-xl font-semibold">“{heard.transcript || "…"}”</p>
+          <p className="text-sm text-white/60">
+            → {INTENT_LABEL[heard.intent]} · Saaras {heard.ms.stt} ms · Prism {heard.ms.prism} ms
+          </p>
+        </motion.div>
+      )}
+      {state === "listening" && (
+        <div className="flex items-center gap-3">
+          <motion.span
+            className="block h-12 w-12 rounded-full"
+            style={{ background: "var(--accent)" }}
+            animate={{ scale: 1 + level * 0.8, opacity: 0.6 + level * 0.4 }}
+            transition={{ type: "spring", stiffness: 400, damping: 20 }}
+          />
+          <div className="text-left">
+            <p className="text-lg font-semibold">Listening…</p>
+            <p className="text-sm text-white/60">Say {hint}</p>
+          </div>
+        </div>
+      )}
+      {state === "thinking" && <p className="text-lg text-white/70">Anna is thinking…</p>}
+      {state === "idle" && canListen && available && (
+        <button onClick={onListen} className="rounded-full border border-white/25 bg-black/40 px-5 py-2 text-sm backdrop-blur hover:bg-white/10">
+          🎙 Answer by voice · {hint}
+        </button>
+      )}
+      {!available && <p className="text-sm text-white/50">Mic is blocked. Use the buttons instead.</p>}
     </div>
   );
 }

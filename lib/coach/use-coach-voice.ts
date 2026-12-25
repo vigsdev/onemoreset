@@ -46,7 +46,12 @@ export function useCoachVoice(lang: LangCode) {
     const el = clip(next);
     playing.current = el;
     setSpeaking(true);
+    // A clip that stalls (slow network, background tab) must not block the queue or hands-free listening.
+    const stall = setTimeout(() => done(), 8000);
     const done = () => {
+      clearTimeout(stall);
+      if (playing.current !== el) return;
+      el.pause();
       el.onended = el.onerror = null;
       playing.current = null;
       pumpRef.current();
