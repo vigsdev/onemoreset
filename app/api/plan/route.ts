@@ -4,7 +4,8 @@ import { transliterate } from "@/lib/sarvam/translate";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
 import { DEFAULT_VOICE } from "@/lib/coach/voice-config";
 import { EX, type Exercise } from "@/lib/exercises";
-import { sessionMinutes, type Block } from "@/lib/progress/session";
+import type { Block } from "@/lib/progress/session";
+import { cleanSession, sessionFact } from "@/lib/coach/session-fact";
 import { AGE_LABEL, WHY_LABEL, type AgeBand, type SuggestedPlan, type Why } from "@/lib/progress/profile";
 
 // The anna explains the user's new plan: Sarvam 105B writes it from the plan's real numbers,
@@ -32,20 +33,9 @@ function facts(r: PlanRequest) {
     r.tested !== undefined ? `In a 30-second check just now they did ${r.tested} ${NAME[p.exercise]}.` : "",
     `Their plan: start with ${p.firstDay} ${NAME[p.exercise]} on day 1, and build up to ${p.goal} a day by day ${p.days}.`,
     p.proteinG ? `Daily protein target: ${p.proteinG} g.` : "",
-    sessionFact(r.session),
+    sessionFact(r.session, "Each day's workout"),
   ];
   return f.filter(Boolean).join("\n");
-}
-
-function sessionFact(blocks?: Block[]) {
-  if (!blocks || blocks.length < 2) return "";
-  const part = (b: Block) =>
-    b.role === "warmup"
-      ? `a warm-up of ${b.sets * b.reps} ${NAME[b.exercise]}`
-      : b.role === "main"
-        ? `then their ${NAME[b.exercise]}`
-        : `then ${b.sets * b.reps} ${NAME[b.exercise]} to finish`;
-  return `Each day's workout takes about ${sessionMinutes(blocks)} minutes: ${blocks.map(part).join(", ")}.`;
 }
 
 const numbersOk = (line: string, known: string) => {
@@ -94,7 +84,7 @@ async function writeLine(r: PlanRequest, known: string) {
       .replace(/^["'“”]+|["'“”]+$/g, "")
       .split("\n")[0]
       .trim();
-    const cap = (r.session && r.session.length > 1 ? 36 : 26) + (r.lang === "hi-IN" ? 6 : 0);
+    const cap = (r.session && r.session.length > 1 ? 42 : 26) + (r.lang === "hi-IN" ? 6 : 0);
     const short = firstSentences(line, cap);
     if (short && numbersOk(short, known)) return short;
     console.warn("plan: rejected line:", line);
@@ -104,7 +94,7 @@ async function writeLine(r: PlanRequest, known: string) {
 
 export async function POST(request: Request) {
   const r = (await request.json()) as PlanRequest;
-  r.session = Array.isArray(r.session) ? r.session.filter(b => b && b.exercise in EX).slice(0, 4) : undefined;
+  r.session = cleanSession(r.session);
   if (!(r.lang in LANGUAGES) || !r.plan) return Response.json({ error: "bad request" }, { status: 400 });
   try {
     r.name = String(r.name ?? "").slice(0, 40).trim();

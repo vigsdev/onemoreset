@@ -309,6 +309,7 @@ const UI = {
   how_3_t: { "en-IN": "Anna counts and talks", "ta-IN": "அண்ணா எண்ணுவார், பேசுவார்", "hi-IN": "भैया गिनेंगे और बोलेंगे" },
   how_3_b: { "en-IN": "Every rep out loud, a tip on form, a nudge for one more. Talk back any time.", "ta-IN": "ஒவ்வொரு rep-உம் சத்தமா, form-க்கு ஒரு tip, இன்னும் ஒன்னுக்கு ஒரு தள்ளு. எப்போ வேணாலும் பதில் சொல்லலாம்.", "hi-IN": "हर rep ज़ोर से, फ़ॉर्म पर एक टिप, एक और के लिए हौसला। कभी भी जवाब दीजिए।" },
   privacy: { "en-IN": "The camera stays on your phone. No video is uploaded.", "ta-IN": "Camera உங்க phone-லயே இருக்கும். எந்த video-வும் upload ஆகாது.", "hi-IN": "कैमरा आपके फ़ोन पर ही रहता है। कोई वीडियो अपलोड नहीं होता।" },
+  session_grows: { "en-IN": "Shorter on the first days, on purpose. It grows toward {n} min as you get stronger.", "ta-IN": "முதல் சில நாள் வேணும்னே கொஞ்சம் குறைவா இருக்கும். நீங்க ஸ்ட்ராங் ஆக ஆக {n} நிமிஷம் வரைக்கும் வளரும்.", "hi-IN": "शुरू के दिन जान-बूझकर छोटे हैं। आप मज़बूत होंगे तो यह {n} मिनट तक बढ़ेगा।" },
 } as const satisfies Record<string, Entry>;
 
 export type UiKey = keyof typeof UI;

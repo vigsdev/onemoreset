@@ -9,7 +9,8 @@ type T = ReturnType<typeof ui>;
 export const blockHref = (b: Block, lang: string) => `/workout?ex=${b.exercise}&sets=${b.sets}&reps=${b.reps}&lang=${lang}&session=1`;
 
 /** Today's session as a list: warm-up, main, finisher, with the time it takes. */
-export function SessionList({ t, blocks, done = [] }: { t: T; blocks: Block[]; done?: boolean[] }) {
+/** `minutes`: the time they picked. Early days run shorter on purpose, and the list says so. */
+export function SessionList({ t, blocks, done = [], minutes }: { t: T; blocks: Block[]; done?: boolean[]; minutes?: number }) {
   if (!blocks.length) return null;
   return (
     <div className="flex flex-col gap-3">
@@ -39,6 +40,7 @@ export function SessionList({ t, blocks, done = [] }: { t: T; blocks: Block[]; d
           </li>
         ))}
       </ol>
+      {minutes && sessionMinutes(blocks) <= minutes - 3 && <p className="text-sm text-white/45">{t("session_grows", { n: minutes })}</p>}
     </div>
   );
 }

@@ -6,6 +6,9 @@ import { transliterate } from "@/lib/sarvam/translate";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
 import { DEFAULT_VOICE } from "@/lib/coach/voice-config";
 import { EX, type Exercise } from "@/lib/exercises";
+import { buildSession, type Minutes } from "@/lib/progress/session";
+import { sessionFact } from "@/lib/coach/session-fact";
+import type { AgeBand, Why } from "@/lib/progress/profile";
 import { adjustTarget, FEELINGS, FEELING_MEANING, type Adjusted, type Feeling } from "@/lib/progress/checkin";
 
 // The daily check-in. Anna asks "how are you today?".
@@ -25,6 +28,9 @@ export type CheckInContext = {
   proteinYesterday: number | null;
   proteinGoal: number | null;
   hour: number;
+  /** Done earlier today, and who they are: to build today's session after the check-in changes the target. */
+  doneToday?: number;
+  who?: { age: AgeBand; why: Why; minutes?: Minutes };
 };
 export type CheckInResponse = { transcript: string; feeling: Feeling; adjusted: Adjusted; text: string; audio: string | null };
 
@@ -56,6 +62,7 @@ function facts(c: CheckInContext, feeling: Feeling, said: string, a: Adjusted) {
     `How they feel: ${FEELING_MEANING[feeling]}.`,
     CHANGE[a.why],
     a.rest ? "" : a.target !== c.base ? `Today's target: ${a.target} ${ex} (the plan said ${c.base}).` : `Today's target: ${a.target} ${ex}.`,
+    a.rest || !c.who ? "" : sessionFact(buildSession(c.who, c.exercise, Math.max(0, a.target - (c.doneToday ?? 0)), feeling)),
     c.yesterday ? `Yesterday they did ${c.yesterday} ${ex}.` : "",
     c.daysSinceLast !== null && c.daysSinceLast >= 3 ? `Their last workout was ${c.daysSinceLast} days ago.` : "",
     c.proteinGoal && c.proteinYesterday !== null && c.proteinYesterday < c.proteinGoal * 0.7
@@ -86,7 +93,7 @@ async function writeLine(lang: LangCode, known: string, feeling: Feeling) {
   const rules = [
     "You are 'anna', a warm older-brother workout coach. You asked how they are today and they answered. Kind, never shaming.",
     STYLE[lang],
-    "Write what you say back out loud: 2 short sentences, at most 18 words in total. First react to how they feel in a few words, then say what today looks like.",
+    "Write what you say back out loud: 2 short sentences, at most 26 words in total. First react to how they feel in a few words, then say what today looks like. If today's workout has a warm-up or a finisher, name them briefly in order with the main exercise, so they know the whole plan for today.",
     feeling === "sore" ? "Add in a few words: if it feels sharp, stop and rest." : "",
     feeling === "pain"
       ? "They mentioned pain or feeling unwell: no workout today, be gentle. Ask them to take a slow 10-minute walk if they can, and come back and tell you."
@@ -113,7 +120,7 @@ async function writeLine(lang: LangCode, known: string, feeling: Feeling) {
       .split("\n")[0]
       .trim();
     // Hindi takes more words (particles) for the same length of speech.
-    const short = firstSentences(line, lang === "hi-IN" ? 28 : 22);
+    const short = firstSentences(line, lang === "hi-IN" ? 36 : 30);
     if (short && numbersOk(short, known)) return short;
     console.warn("checkin: rejected line:", line);
   }

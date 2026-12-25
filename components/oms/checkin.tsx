@@ -1,5 +1,6 @@
 "use client";
 
+import type { Profile } from "@/lib/progress/profile";
 import { Logo } from "@/components/oms/logo";
 import { useEffect, useRef, useState } from "react";
 import { useVoiceReply } from "@/lib/coach/use-voice-reply";
@@ -20,12 +21,15 @@ export function CheckInCard({
   lang,
   s,
   proteinGoal,
+  who,
   onDone,
 }: {
   t: T;
   lang: string;
   s: Summary;
   proteinGoal: number | null;
+  /** Age, reason and minutes from the profile, so anna can describe the whole session. */
+  who?: Pick<Profile, "age" | "why" | "minutes"> | null;
   onDone: (reply: CheckInResponse) => void;
 }) {
   const mic = useVoiceReply();
@@ -57,6 +61,8 @@ export function CheckInCard({
       proteinYesterday: s.proteinYesterday,
       proteinGoal,
       hour: new Date().getHours(),
+      doneToday: s.doneToday,
+      who: who ?? undefined,
     };
     body.append("lang", lang);
     body.append("context", JSON.stringify(context));

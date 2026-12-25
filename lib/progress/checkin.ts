@@ -49,7 +49,11 @@ export function adjustTarget(feeling: Feeling, base: number, goal: number, daysS
     case "great":
       // Back after a long gap: even feeling great, ease back in first.
       if (longGap) return { target: Math.min(base, round5(base * 0.8)), rest: false, why: "back_easy" };
-      return base >= goal ? { target: base, rest: false, why: "same" } : { target: Math.min(goal, round5(base * 1.15)), rest: false, why: "up" };
+      {
+        const up = Math.min(goal, round5(base * 1.15));
+        // Small targets round back to the same number (10 × 1.15 → 10): then nothing changed, so say so.
+        return base >= goal || up <= base ? { target: base, rest: false, why: "same" } : { target: up, rest: false, why: "up" };
+      }
     case "okay":
       if (longGap) return { target: Math.min(base, round5(base * 0.8)), rest: false, why: "back_easy" };
       return { target: base, rest: false, why: "same" };

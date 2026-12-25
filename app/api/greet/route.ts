@@ -3,7 +3,10 @@ import { chat, CHAT_FAST } from "@/lib/sarvam/chat";
 import { textToSpeech } from "@/lib/sarvam/tts";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
 import { DEFAULT_VOICE } from "@/lib/coach/voice-config";
+import { transliterate } from "@/lib/sarvam/translate";
 import type { Summary } from "@/lib/progress/plan";
+import type { Block } from "@/lib/progress/session";
+import { cleanSession, sessionFact } from "@/lib/coach/session-fact";
 
 // "Anna remembers you": Sarvam 105B writes one personal line from the user's history,
 // and Bulbul speaks it in the anna's voice. Used when a workout starts and when it ends.
@@ -14,6 +17,10 @@ export type GreetRequest = {
   summary: Summary;
   /** Only for "finish": what was done in this workout. */
   workout?: { totalReps: number; sets: number; formScore: number; bonusSets: number };
+  /** The exercise this workout is, when it isn't the plan's main one (a warm-up or finisher). */
+  exercise?: Exercise;
+  /** Today's session and which block this workout is. */
+  session?: { blocks: Block[]; index: number };
 };
 export type GreetResponse = { text: string; audio: string; ms: { chat: number; tts: number } };
 
@@ -29,7 +36,24 @@ const EXERCISE_NAME = Object.fromEntries(Object.entries(EX).map(([k, v]) => [k, 
 
 function facts(r: GreetRequest) {
   const s = r.summary;
-  const f: string[] = [`Exercise: ${EXERCISE_NAME[s.exercise]}.`];
+  const now = r.session?.blocks[r.session.index];
+  const doing = r.exercise ?? s.exercise;
+  const f: string[] = [`Exercise right now: ${EXERCISE_NAME[doing]}.`];
+  if (r.session && now) {
+    f.push(sessionFact(r.session.blocks));
+    const after = r.session.blocks.slice(r.session.index + 1).map(b => EXERCISE_NAME[b.exercise]);
+    if (r.moment === "start")
+      f.push(
+        now.role === "warmup"
+          ? `Right now is the warm-up: ${now.sets * now.reps} ${EXERCISE_NAME[now.exercise]}. After it: ${after.join(", then ")}.`
+          : now.role === "finisher"
+            ? `Right now is the finisher: ${now.sets * now.reps} ${EXERCISE_NAME[now.exercise]}.${after.length ? ` After it: ${after.join(", then ")}.` : " It is the last part of today."}`
+            : `Right now is their main exercise.${after.length ? ` After it: ${after.join(", then ")} to finish.` : ""}`,
+      );
+    else if (!after.length) f.push("That was the last part of today's session: the whole session is done.");
+  }
+  // Goal and target facts are about the main exercise: leave them out while a warm-up or finisher starts.
+  const aboutMain = !(r.moment === "start" && now && now.role !== "main");
   if (s.name) f.push(`Their name is ${s.name}. You may use it once, naturally.`);
   if (s.totalWorkouts === 0 && r.moment === "start") f.push("This is their very first workout with you.");
   const name = EXERCISE_NAME[s.exercise];
@@ -51,7 +75,7 @@ function facts(r: GreetRequest) {
     f.push(`Earlier today they told you ${how[s.checkin.feeling]}.`);
   }
   if (s.promisedToday && r.moment === "start") f.push("Yesterday they promised you they would come back today, and they kept the promise.");
-  if (s.challenge) {
+  if (s.challenge && aboutMain) {
     const c = s.challenge;
     const bonusStart = r.moment === "start" && s.doneToday >= c.target;
     if (!bonusStart)
@@ -61,12 +85,12 @@ function facts(r: GreetRequest) {
     if (bonusStart)
       // Fewer numbers here: with target, done and goal all present, the model mixed them up ("do 15 more").
       f.push(`They already hit today's target earlier today. This session is a bonus on top, nothing more is required today.`);
-    else f.push(`Today's target: ${c.target}. Done so far today: ${s.doneToday}.`);
+    else f.push(s.doneToday > 0 ? `Today's target: ${c.target}. Done so far today: ${s.doneToday}.` : `Today's target: ${c.target}.`);
   }
   if (r.moment === "finish" && r.workout) {
     const w = r.workout;
     if (s.workoutsToday > 1) f.push(`This was session ${s.workoutsToday} today.`);
-    f.push(`They just finished: ${w.totalReps} ${EXERCISE_NAME[s.exercise]} in ${w.sets} sets, form score ${w.formScore} out of 100.`);
+    f.push(`They just finished: ${w.totalReps} ${EXERCISE_NAME[doing]} in ${w.sets} sets, form score ${w.formScore} out of 100.`);
     if (w.bonusSets) f.push(`They did ${w.bonusSets} extra set(s) beyond the plan when you asked "one more set?".`);
     if (s.yesterday && s.doneToday > s.yesterday) f.push(`That is ${s.doneToday - s.yesterday} more than yesterday.`);
     if (s.challenge) {
@@ -93,6 +117,8 @@ async function writeLine(r: GreetRequest, known: string) {
       ? "Write a spoken greeting for the START of the workout, before any reps: 1 or 2 short sentences, at most 14 words in total. Pick the one or two most motivating facts. The workout has not happened yet, so never say it is done or complete."
       : "Write a spoken wrap-up for the end of the workout: 1 or 2 short sentences, at most 16 words in total. React to today compared with before, or progress to the goal. Do not say the workout is complete: another line already says that.",
     "Use ONLY the facts given. If a fact is not given (a target, a goal, the time of day), do not mention it. Never invent numbers. Write numbers as digits.",
+    "Never make body or health claims (muscles worked, calories, benefits). Never copy the style example: write a new line from these facts.",
+    r.session && r.moment === "start" ? "If a session is given, say what they are doing right now and, in a few words, what comes after." : "",
     "Do not start with a greeting word like hello or good morning.",
     "Reply with the line only: no quotes, no emoji, no explanation.",
   ].join("\n");
@@ -120,9 +146,16 @@ async function writeLine(r: GreetRequest, known: string) {
 
 export async function POST(request: Request) {
   const r = (await request.json()) as GreetRequest;
+  r.session = r.session && Number.isInteger(r.session.index) ? { blocks: cleanSession(r.session.blocks) ?? [], index: r.session.index } : undefined;
+  if (r.session && !r.session.blocks[r.session.index]) r.session = undefined;
+  if (r.exercise && !(r.exercise in EX)) r.exercise = undefined;
   if (!(r.lang in LANGUAGES)) return Response.json({ error: "unsupported lang" }, { status: 400 });
   const t0 = Date.now();
   try {
+    // Names typed in English letters: Mayura spells them in the user's script, so 105B doesn't guess.
+    const name = r.summary?.name?.slice(0, 40).trim();
+    if (name && r.lang !== "en-IN" && /^[\x00-\x7F]+$/.test(name))
+      r.summary.name = await transliterate({ input: name, from: "en-IN", to: r.lang }).catch(() => name);
     const known = facts(r);
     const text = await writeLine(r, known);
     if (!text) throw new Error("empty line");

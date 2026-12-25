@@ -112,6 +112,15 @@ function WorkoutPage() {
   const [targetReps, setTargetReps] = useState(() => (test ? 99 : num(params.get("reps"), 1, 30, 10)));
   const [totalSets, setTotalSets] = useState(() => (test ? 1 : num(params.get("sets"), 1, 6, 3)));
   const [testLeft, setTestLeft] = useState(TEST_SECONDS);
+  /** In a session, the plan's main exercise (for goal facts); otherwise this workout's exercise. */
+  const mainExercise = useCallback(() => (inSession ? (loadProgress().challenge?.exercise ?? exercise) : exercise), [inSession, exercise]);
+  /** Today's session and this block's place in it, for anna's lines. Read when needed: progress changes as blocks finish. */
+  const sessionNow = useCallback(() => {
+    if (!inSession) return undefined;
+    const today = todaySession(loadProgress(), new Date());
+    const index = today?.blocks.findIndex(b => b.exercise === exercise) ?? -1;
+    return today && index >= 0 ? { blocks: today.blocks, index } : undefined;
+  }, [inSession, exercise]);
   const t = ui(lang);
 
   // Workout state
@@ -162,14 +171,14 @@ function WorkoutPage() {
     greeting.current = null;
     let live = true;
     const id = setTimeout(async () => {
-      const g = await personalLine({ lang, moment: "start", summary: summary(loadProgress(), new Date(), exercise) });
+      const g = await personalLine({ lang, moment: "start", summary: summary(loadProgress(), new Date(), mainExercise()), exercise, session: sessionNow() });
       if (live) greeting.current = g;
     }, 600);
     return () => {
       live = false;
       clearTimeout(id);
     };
-  }, [phase, lang, exercise, test]);
+  }, [phase, lang, exercise, test, mainExercise, sessionNow]);
 
   /** Saves this workout (all sets so far) to the device. Called again if a bonus set is added. */
   const save = useCallback(() => {
@@ -196,7 +205,9 @@ function WorkoutPage() {
         ? await personalLine({
             lang,
             moment: "finish",
-            summary: summary(loadProgress(), new Date(), exercise),
+            summary: summary(loadProgress(), new Date(), mainExercise()),
+            exercise,
+            session: sessionNow(),
             workout: { totalReps: total, sets: all.length, formScore: workoutFormScore(all), bonusSets: Math.max(0, all.length - totalSets) },
           })
         : null;
@@ -207,7 +218,7 @@ function WorkoutPage() {
     ]);
     tries.current = 0;
     setAskTomorrow(true);
-  }, [lang, exercise, totalSets, say]);
+  }, [lang, exercise, totalSets, say, mainExercise, sessionNow]);
 
   const startSet = useCallback(
     (n: number) => {

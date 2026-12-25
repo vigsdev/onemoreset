@@ -278,7 +278,7 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
       <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-4 rounded-3xl bg-white/5 p-6">
         <p className="text-white/60">{t("day_n", { n: 1 })}</p>
-        <SessionList t={t} blocks={dayOne} />
+        <SessionList t={t} blocks={dayOne} minutes={minutes} />
       </section>
 
       {editing && (

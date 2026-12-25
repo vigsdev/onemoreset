@@ -100,6 +100,7 @@ function HomeScreen() {
           lang={lang}
           s={s}
           proteinGoal={proteinGoal}
+          who={profile}
           onDone={r => (setReply(r), setRedo(false), refresh())}
         />
       )}
@@ -268,7 +269,7 @@ function TodayCard({
       </>
       )}
 
-      {!ch.rest && <SessionList t={t} blocks={blocks} done={done} />}
+      {!ch.rest && <SessionList t={t} blocks={blocks} done={done} minutes={progress.profile?.minutes} />}
       {!ch.rest &&
         (firstOpen ? (
           <StartSession t={t} href={blockHref(firstOpen, lang)} label={done.some(Boolean) ? t("continue_session", { ex: exName(t, firstOpen.exercise), sets: firstOpen.sets, reps: firstOpen.reps }) : undefined} />
