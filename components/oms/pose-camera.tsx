@@ -17,17 +17,19 @@ type Props = {
 };
 
 const ACCENT = "#ff8a1f";
+const KNEES = [LM.leftKnee, LM.rightKnee];
 const GOOD = "#3ddc84";
 const BAD = "#ff5a4f";
 
-export function PoseCamera({ engine, onFrame, onEvent, onStatus, angleJoints = [LM.leftKnee, LM.rightKnee] }: Props) {
+export function PoseCamera({ engine, onFrame, onEvent, onStatus, angleJoints = KNEES }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const cb = useRef({ onFrame, onEvent, onStatus });
+  // Callbacks and options live in a ref so a parent re-render (e.g. on every rep) never restarts the camera.
+  const cb = useRef({ onFrame, onEvent, onStatus, angleJoints });
   const [status, setStatus] = useState<CameraStatus>("loading");
 
   useEffect(() => {
-    cb.current = { onFrame, onEvent, onStatus };
+    cb.current = { onFrame, onEvent, onStatus, angleJoints };
   });
 
   useEffect(() => {
@@ -65,7 +67,7 @@ export function PoseCamera({ engine, onFrame, onEvent, onStatus, angleJoints = [
           const result = landmarker.detectForVideo(video, now);
           const landmarks = (result.landmarks[0] ?? []) as Landmark[];
           const frame = engine.update(landmarks, now);
-          draw(canvasRef.current, video, landmarks, frame, angleJoints);
+          draw(canvasRef.current, video, landmarks, frame, cb.current.angleJoints);
           cb.current.onFrame?.(frame);
           frame.events.forEach(e => cb.current.onEvent?.(e));
         };
@@ -82,7 +84,7 @@ export function PoseCamera({ engine, onFrame, onEvent, onStatus, angleJoints = [
       cancelAnimationFrame(raf);
       stream?.getTracks().forEach(t => t.stop());
     };
-  }, [engine, angleJoints]);
+  }, [engine]);
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-black" data-status={status}>
