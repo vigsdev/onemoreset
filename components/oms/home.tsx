@@ -158,7 +158,7 @@ function GoalPicker({ onStart }: { onStart: (ex: Exercise, goal: number, days: n
     <section className="flex flex-col gap-6 rounded-3xl bg-white/5 p-7">
       <div>
         <p className="text-2xl font-bold">Pick a goal</p>
-        <p className="text-white/60">Anna builds a daily plan and keeps you on it.</p>
+        <p className="text-white/60">Start easy. Anna adds a little each day until you hit it.</p>
       </div>
       <Row>
         {(["squat", "pushup"] as Exercise[]).map(e => (
@@ -170,14 +170,14 @@ function GoalPicker({ onStart }: { onStart: (ex: Exercise, goal: number, days: n
       <Row>
         {GOALS[ex].map(g => (
           <Pill key={g} on={g === goal} onClick={() => setGoal(g)}>
-            {g} a day
+            Work up to {g} a day
           </Pill>
         ))}
       </Row>
       <Row>
         {[5, 7].map(d => (
           <Pill key={d} on={d === days} onClick={() => setDays(d)}>
-            in {d} days
+            by day {d}
           </Pill>
         ))}
       </Row>
@@ -186,8 +186,11 @@ function GoalPicker({ onStart }: { onStart: (ex: Exercise, goal: number, days: n
         className="rounded-full px-8 py-4 text-xl font-semibold text-black"
         style={{ background: "var(--accent)" }}
       >
-        Start: {goal} {NAME[ex]} a day in {days} days
+        Start: work up to {goal} {NAME[ex]} a day
       </button>
+      <p className="-mt-2 text-center text-white/50">
+        {NAME[ex][0].toUpperCase() + NAME[ex].slice(1)} each day: {basePlan({ exercise: ex, goal, days, startedOn: "" }).join(" → ")}
+      </p>
     </section>
   );
 }
