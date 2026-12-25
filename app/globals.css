@@ -151,3 +151,18 @@ body {
   color: inherit;
   font-family: inherit;
 }
+
+/* Large Arc gauge for the rest screen. */
+.oms-big-gauge [class*="__visual"] {
+  width: min(100%, 300px);
+}
+.oms-big-gauge [class*="__number"] {
+  font-size: 76px;
+  font-weight: 700;
+}
+.oms-big-gauge [class*="__status"] {
+  font-size: 15px;
+}
+.oms-big-gauge figcaption strong {
+  font-size: 18px;
+}

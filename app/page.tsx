@@ -11,11 +11,11 @@ export default function Home() {
         A workout coach that watches you, counts your reps and talks to you in your language.
       </p>
       <Link
-        href="/dev/pose"
+        href="/workout"
         className="rounded-full px-8 py-4 text-lg font-semibold text-black"
         style={{ background: "var(--accent)" }}
       >
-        Try the squat counter
+        Start a workout
       </Link>
     </main>
   );
