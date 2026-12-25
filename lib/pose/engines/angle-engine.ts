@@ -43,6 +43,8 @@ export type AngleEngineConfig = {
   readyMs?: number;
 };
 
+const VISIBLE_STEADY_MS = 500;
+
 /**
  * Generic top → bottom → top rep counter on a single joint angle.
  * Squats use the knee, push-ups the elbow; each exercise only supplies thresholds and `measure`.
@@ -57,6 +59,7 @@ export class AngleRepEngine implements RepEngine {
   private worstForm = 0;
   private lastSeen = 0;
   private hidden = false;
+  private seenSince = 0;
   private positioned = false;
   private posSince = 0;
   private posValue: boolean | null = null;
@@ -75,11 +78,17 @@ export class AngleRepEngine implements RepEngine {
       }
       return { angle: null, phase: this.phase, depthReached: false, events };
     }
-    this.lastSeen = t;
+    // Back in view only after a steady half second, so standing at the edge of the frame
+    // doesn't flip between "can't see you" and "perfect, stay there".
     if (this.hidden) {
-      this.hidden = false;
-      events.push({ type: "visibility", visible: true });
+      if (!this.seenSince || t - this.lastSeen > 150) this.seenSince = t;
+      if (t - this.seenSince >= VISIBLE_STEADY_MS) {
+        this.hidden = false;
+        this.seenSince = 0;
+        events.push({ type: "visibility", visible: true });
+      }
     }
+    this.lastSeen = t;
 
     if (c.ready && !this.checkPosition(c.ready(landmarks), t, events)) {
       this.ema.reset();
@@ -152,6 +161,7 @@ export class AngleRepEngine implements RepEngine {
     this.ema.reset();
     this.resetRep();
     this.hidden = false;
+    this.seenSince = 0;
     this.lastSeen = 0;
     this.positioned = false;
     this.posSince = 0;

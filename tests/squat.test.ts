@@ -67,7 +67,21 @@ describe("SquatEngine", () => {
     run(sweep(175, 175, 300), {}, engine);
     const hidden = run(sweep(175, 175, 900), { visibility: 0.1 }, engine);
     expect(hidden.events).toContainEqual({ type: "visibility", visible: false });
-    const back = run(sweep(175, 175, 100), {}, engine);
+    const flash = run(sweep(175, 175, 200), {}, engine);
+    expect(flash.events).not.toContainEqual({ type: "visibility", visible: true }); // a flicker at the frame edge
+    const back = run(sweep(175, 175, 600), {}, engine);
     expect(back.events).toContainEqual({ type: "visibility", visible: true });
+  });
+
+  it("ignores flickering in and out at the edge of the frame", () => {
+    const engine = new SquatEngine();
+    run(sweep(175, 175, 300), {}, engine);
+    run(sweep(175, 175, 900), { visibility: 0.1 }, engine);
+    const events = [];
+    for (let i = 0; i < 6; i++) {
+      events.push(...run(sweep(175, 175, 200), {}, engine).events);
+      events.push(...run(sweep(175, 175, 200), { visibility: 0.1 }, engine).events);
+    }
+    expect(events.filter(e => e.type === "visibility" && e.visible)).toHaveLength(0);
   });
 });
