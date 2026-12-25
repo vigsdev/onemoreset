@@ -1,6 +1,8 @@
 "use client";
 
-import { Logo } from "@/components/oms/logo";
+import { NavBar, PAGE } from "./nav";
+import { SessionList, StartSession, blockHref } from "./session";
+import { todaySession } from "@/lib/progress/session";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useState } from "react";
@@ -49,18 +51,31 @@ function HomeScreen() {
   const todayMeals = (progress.meals ?? []).filter(m => m.day === dayKey(now));
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-8 p-8">
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">
-            <Logo />
-          </h1>
-          {profile?.name && <p className="mt-1 text-white/55">{t("hi_name", { name: profile.name })}</p>}
-        </div>
-        {s.streak > 0 && (
-          <span className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold">{t("streak", { n: s.streak })}</span>
-        )}
-      </header>
+    <>
+    <NavBar
+      right={
+        <>
+          {s.streak > 0 && (
+            <span className="whitespace-nowrap rounded-full bg-white/10 px-4 py-2 text-sm font-semibold">{t("streak", { n: s.streak })}</span>
+          )}
+          {profile && (
+            <Link
+              href="/setup?step=plan"
+              aria-label={t("your_plan")}
+              className="flex items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-4 text-sm font-semibold hover:bg-white/15"
+            >
+              <span className="grid h-8 w-8 place-items-center rounded-full font-bold text-black" style={{ background: "var(--accent)" }}>
+                {(profile.name || "?").trim().charAt(0).toUpperCase()}
+              </span>
+              <span className="hidden sm:inline">{t("your_plan")}</span>
+            </Link>
+          )}
+        </>
+      }
+    />
+    <main className={`${PAGE} grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start`}>
+      <div className="flex flex-col gap-6">
+      {profile?.name && <h1 className="text-3xl font-bold sm:text-4xl">{t("hi_name", { name: profile.name })}</h1>}
 
       {s.promisedToday && s.doneToday === 0 && (
         <p className="rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent-subtle)] px-5 py-3 text-lg">
@@ -82,7 +97,7 @@ function HomeScreen() {
       )}
 
       {c && s.challenge ? (
-        <TodayCard t={t} c={c} s={s} lang={lang} now={now} progress={progress} onReset={() => (setChallenge(undefined), refresh())}
+        <TodayCard t={t} c={c} s={s} lang={lang} now={now} progress={progress}
           onRefresh={refresh}
           onRestAnyway={() => {
             if (s.checkin) saveCheckIn(s.checkin.day, { ...s.checkin, feeling: "okay", reply: undefined });
@@ -117,8 +132,12 @@ function HomeScreen() {
         />
       )}
 
+      </div>
+
+      <aside className="flex flex-col gap-6">
+      {c && s.challenge && <PlanDays t={t} c={c} s={s} now={now} progress={progress} onReset={() => (setChallenge(undefined), refresh())} />}
       <section className="flex flex-col gap-4 rounded-3xl bg-white/5 p-6">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <span className="flex flex-col">
             <span className="text-sm font-medium uppercase tracking-wide text-white/50">{t("protein_today")}</span>
             <span className="text-4xl font-bold tabular-nums">
@@ -178,7 +197,9 @@ function HomeScreen() {
       <Link href={`/workout?ex=${exercise}&lang=${lang}`} className="text-center text-white/50 underline-offset-4 hover:underline">
         {t("quick_workout")}
       </Link>
+      </aside>
     </main>
+    </>
   );
 }
 
@@ -189,7 +210,6 @@ function TodayCard({
   lang,
   now,
   progress,
-  onReset,
   onRestAnyway,
   onRefresh,
 }: {
@@ -199,38 +219,29 @@ function TodayCard({
   lang: string;
   now: Date;
   progress: ReturnType<typeof loadProgress>;
-  onReset: () => void;
   onRestAnyway: () => void;
   onRefresh: () => void;
 }) {
   const ch = s.challenge!;
-  const plan = basePlan(c);
-  const byDay = repsByDay(progress.workouts, c.exercise);
   const left = Math.max(0, ch.target - s.doneToday);
   const next = left > 0 ? splitTarget(left) : { sets: 1, reps: Math.max(5, Math.round(ch.target / 4)) };
+  const today = todaySession(progress, now);
+  const blocks = today?.blocks ?? [];
+  const done = today?.done ?? [];
+  const firstOpen = today?.next;
   const pct = ch.target ? Math.min(100, Math.round((s.doneToday / ch.target) * 100)) : 100;
-  const start = new Date(`${c.startedOn}T12:00:00`);
 
   return (
-    <section className="flex flex-col gap-6 rounded-3xl bg-white/5 p-7">
-      <div className="flex items-baseline justify-between">
-        <p className="text-white/60">
-          {t("today_header", { d: Math.min(ch.day, c.days), days: c.days, goal: c.goal, ex: exName(t, c.exercise) })}
-        </p>
-        <button onClick={onReset} className="text-sm text-white/40 hover:text-white/70">
-          {t("change_goal")}
-        </button>
-      </div>
-
+    <section className="flex flex-col gap-6 rounded-3xl bg-white/5 p-6 sm:p-7">
       {ch.rest && s.checkin ? (
         <RestWalk t={t} lang={lang} checkin={s.checkin} onChange={onRefresh} onWorkOut={onRestAnyway} />
       ) : (
       <>
       <div className="flex items-end gap-4">
-        <span className="text-[120px] font-bold leading-none tabular-nums" style={{ color: "var(--accent)" }}>
+        <span className="text-[96px] font-bold leading-none sm:text-[120px] tabular-nums" style={{ color: "var(--accent)" }}>
           {s.doneToday}
         </span>
-        <span className="pb-4 text-4xl font-bold text-white/80">/ {ch.target}</span>
+        <span className="whitespace-nowrap pb-4 text-4xl font-bold text-white/80">/ {ch.target}</span>
         <span className="pb-5 text-lg text-white/60">{t("ex_today", { ex: exName(t, c.exercise) })}</span>
       </div>
       {ch.why && ch.why !== "same" && (
@@ -245,7 +256,35 @@ function TodayCard({
       </>
       )}
 
-      <div className="grid grid-cols-5 gap-2" style={{ gridTemplateColumns: `repeat(${c.days}, minmax(0, 1fr))` }}>
+      {!ch.rest && <SessionList t={t} blocks={blocks} done={done} />}
+      {!ch.rest &&
+        (firstOpen ? (
+          <StartSession t={t} href={blockHref(firstOpen, lang)} label={done.some(Boolean) ? t("continue_session", { ex: exName(t, firstOpen.exercise), sets: firstOpen.sets, reps: firstOpen.reps }) : undefined} />
+        ) : (
+          <StartSession t={t} href={`/workout?ex=${c.exercise}&sets=${next.sets}&reps=${next.reps}&lang=${lang}`} label={t("target_hit")} />
+        ))}
+    </section>
+  );
+}
+
+/** The build-up plan, day by day. */
+function PlanDays({ t, c, s, now, progress, onReset }: { t: T; c: Challenge; s: ReturnType<typeof summary>; now: Date; progress: ReturnType<typeof loadProgress>; onReset: () => void }) {
+  const ch = s.challenge!;
+  const plan = basePlan(c);
+  const byDay = repsByDay(progress.workouts, c.exercise);
+  const start = new Date(`${c.startedOn}T12:00:00`);
+  return (
+    <section className="flex flex-col gap-4 rounded-3xl bg-white/5 p-6">
+      <div className="flex items-baseline justify-between">
+        <p className="text-sm text-white/60">
+          {t("today_header", { d: Math.min(ch.day, c.days), days: c.days, goal: c.goal, ex: exName(t, c.exercise) })}
+        </p>
+        <button onClick={onReset} className="text-sm text-white/40 hover:text-white/70">
+          {t("change_goal")}
+        </button>
+      </div>
+
+      <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${c.days}, minmax(0, 1fr))` }}>
         {plan.map((target, i) => {
           const d = dayKey(new Date(start.getTime() + i * 86_400_000));
           const done = byDay.get(d) ?? 0;
@@ -253,26 +292,17 @@ function TodayCard({
           return (
             <div
               key={d}
-              className="flex flex-col items-center gap-1 rounded-2xl border-2 py-3"
+              className="flex flex-col items-center gap-1 rounded-xl border-2 py-2.5"
               style={{ borderColor: isToday ? "var(--accent)" : "transparent", background: "rgb(255 255 255 / .04)" }}
             >
               <span className="text-xs text-white/50">{t("day_n", { n: i + 1 })}</span>
-              <span className="text-xl font-bold tabular-nums">{done >= target ? "✓" : done || "·"}</span>
+              <span className="text-lg font-bold tabular-nums">{done >= target ? "✓" : done || "·"}</span>
               <span className="text-xs text-white/40">{target}</span>
             </div>
           );
         })}
       </div>
 
-      {!ch.rest && (
-      <Link
-        href={`/workout?ex=${c.exercise}&sets=${next.sets}&reps=${next.reps}&lang=${lang}`}
-        className="rounded-full px-8 py-4 text-center text-xl font-semibold text-black"
-        style={{ background: "var(--accent)" }}
-      >
-        {left > 0 ? t("start_today", { sets: next.sets, reps: next.reps }) : t("target_hit")}
-      </Link>
-      )}
     </section>
   );
 }

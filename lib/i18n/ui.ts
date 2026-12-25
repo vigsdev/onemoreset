@@ -269,6 +269,26 @@ const UI = {
   tip_jack: { "en-IN": "Face the camera. Arms go all the way up. No jump needed: stepping out side to side counts too.", "ta-IN": "கேமராவை பாத்து நில்லுங்க. கை முழுசா மேல போகணும். குதிக்க வேண்டாம், பக்கவாட்டுல கால் எடுத்து வச்சாலும் போதும்.", "hi-IN": "कैमरे की तरफ़ मुँह करके खड़े होइए। हाथ पूरे ऊपर जाएँ। कूदना ज़रूरी नहीं, पैर बगल में रखना भी चलेगा।" },
   flag_arms_up: { "en-IN": "Arms all the way up", "ta-IN": "கை முழுசா மேல", "hi-IN": "हाथ पूरे ऊपर" },
   flag_sit_down: { "en-IN": "Sit all the way down", "ta-IN": "முழுசா உக்காருங்க", "hi-IN": "पूरा बैठिए" },
+  // Daily session and minutes
+  session_title: { "en-IN": "Today’s session", "ta-IN": "இன்னைக்கு workout", "hi-IN": "आज की कसरत" },
+  about_min: { "en-IN": "≈ {n} min", "ta-IN": "≈ {n} நிமிஷம்", "hi-IN": "≈ {n} मिनट" },
+  role_warmup: { "en-IN": "warm-up", "ta-IN": "வார்ம்-அப்", "hi-IN": "वार्म-अप" },
+  role_main: { "en-IN": "your goal", "ta-IN": "உங்க goal", "hi-IN": "आपका लक्ष्य" },
+  role_finisher: { "en-IN": "to finish", "ta-IN": "கடைசியா", "hi-IN": "आख़िर में" },
+  start_session: { "en-IN": "Start session", "ta-IN": "ஆரம்பிக்கலாம்", "hi-IN": "शुरू करें" },
+  continue_session: { "en-IN": "Next: {ex} · {sets} × {reps}", "ta-IN": "அடுத்தது: {ex} · {sets} × {reps}", "hi-IN": "अगला: {ex} · {sets} × {reps}" },
+  session_done: { "en-IN": "Session done 🎉", "ta-IN": "இன்னைக்கு workout முடிஞ்சது 🎉", "hi-IN": "आज की कसरत पूरी 🎉" },
+  ask_minutes: { "en-IN": "How much time do you have each day?", "ta-IN": "தினமும் எவ்ளோ நேரம் இருக்கு?", "hi-IN": "रोज़ कितना समय है?" },
+  minutes_note: { "en-IN": "Anna fits your workout into it.", "ta-IN": "அதுக்குள்ள அண்ணா உங்க workout-ஐ அடக்குவார்.", "hi-IN": "भैया उसी में आपकी कसरत फ़िट करेंगे।" },
+  min_n: { "en-IN": "{n} min", "ta-IN": "{n} நிமிஷம்", "hi-IN": "{n} मिनट" },
+  min_5: { "en-IN": "Just the main exercise", "ta-IN": "ஒரே ஒரு பயிற்சி", "hi-IN": "बस मुख्य कसरत" },
+  min_10: { "en-IN": "Warm-up and main", "ta-IN": "வார்ம்-அப் + முக்கிய பயிற்சி", "hi-IN": "वार्म-अप और मुख्य" },
+  min_15: { "en-IN": "Warm-up, main and a finisher", "ta-IN": "வார்ம்-அப், முக்கிய பயிற்சி, கடைசியா ஒன்னு", "hi-IN": "वार्म-अप, मुख्य और आख़िर में एक" },
+  min_20: { "en-IN": "A fuller workout", "ta-IN": "முழு workout", "hi-IN": "पूरी कसरत" },
+  edit_minutes: { "en-IN": "Minutes a day", "ta-IN": "தினமும் நிமிஷம்", "hi-IN": "रोज़ मिनट" },
+  your_plan: { "en-IN": "Your plan", "ta-IN": "உங்க பிளான்", "hi-IN": "आपका प्लान" },
+  next_now: { "en-IN": "Start now", "ta-IN": "இப்போவே ஆரம்பிக்கலாம்", "hi-IN": "अभी शुरू करें" },
+  stop_here: { "en-IN": "Stop here", "ta-IN": "இதோட போதும்", "hi-IN": "यहीं रुकें" },
 } as const satisfies Record<string, Entry>;
 
 export type UiKey = keyof typeof UI;

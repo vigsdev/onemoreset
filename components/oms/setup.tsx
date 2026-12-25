@@ -1,6 +1,8 @@
 "use client";
 
-import { Logo } from "@/components/oms/logo";
+import { NavBar, PAGE } from "./nav";
+import { SessionList } from "./session";
+import { MINUTES, buildSession, type Minutes } from "@/lib/progress/session";
 import { EX, EXERCISE_IDS } from "@/lib/exercises";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -13,9 +15,9 @@ import { AGES, WHYS, planToChallenge, suggestPlan, type AgeBand, type Profile, t
 import { ui, type UiKey } from "@/lib/i18n/ui";
 import { loadProgress, saveProfile, setChallenge } from "@/lib/progress/store";
 
-type Step = "lang" | "name" | "age" | "why" | "weight" | "check";
-const ORDER: Step[] = ["lang", "name", "age", "why", "weight", "check"];
-const ASK: Record<Step, UiKey> = { lang: "ask_lang", name: "ask_name", age: "ask_age", why: "ask_why", weight: "ask_weight", check: "ask_check" };
+type Step = "lang" | "name" | "age" | "why" | "minutes" | "weight" | "check";
+const ORDER: Step[] = ["lang", "name", "age", "why", "minutes", "weight", "check"];
+const ASK: Record<Step, UiKey> = { lang: "ask_lang", name: "ask_name", age: "ask_age", why: "ask_why", minutes: "ask_minutes", weight: "ask_weight", check: "ask_check" };
 const exName = (t: ReturnType<typeof ui>, e: Exercise) => t(EX[e].plural);
 
 /** First-run setup: a few questions, a 30-second check, then a plan anna explains out loud. */
@@ -39,6 +41,7 @@ function SetupScreen() {
   const [age, setAge] = useState<AgeBand | null>(saved?.age ?? null);
   const [why, setWhy] = useState<Why | null>(saved?.why ?? null);
   const [weight, setWeight] = useState(saved?.weightKg ? String(saved.weightKg) : "");
+  const [minutes, setMinutes] = useState<Minutes | null>(saved?.minutes ?? null);
 
   const profile = (): Profile => ({
     name: name.trim(),
@@ -46,6 +49,7 @@ function SetupScreen() {
     why: why ?? "start",
     weightKg: Number(weight) >= 30 && Number(weight) <= 200 ? Math.round(Number(weight)) : undefined,
     lang,
+    minutes: minutes ?? 10,
     baseline: saved?.baseline ?? {},
     createdAt: saved?.createdAt ?? new Date().toISOString(),
   });
@@ -57,15 +61,9 @@ function SetupScreen() {
 
   const i = ORDER.indexOf(step);
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col gap-8 p-6 pt-10 sm:p-8">
-      <header className="flex items-center justify-between">
-        <span className="text-xl font-bold">
-          <Logo />
-        </span>
-        <span className="text-sm text-white/45">
-          {t("step_of", { i: i + 1, n: ORDER.length })}
-        </span>
-      </header>
+    <>
+    <NavBar right={<span className="text-sm text-white/45">{t("step_of", { i: i + 1, n: ORDER.length })}</span>} />
+    <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-5 py-8 sm:px-8 sm:py-12">
       <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
         <div className="h-full rounded-full transition-all" style={{ width: `${((i + 1) / ORDER.length) * 100}%`, background: "var(--accent)" }} />
       </div>
@@ -116,6 +114,20 @@ function SetupScreen() {
             </Option>
           ))}
         </Grid>
+      )}
+
+      {step === "minutes" && (
+        <>
+          <p className="-mt-4 text-white/55">{t("minutes_note")}</p>
+          <Grid>
+            {MINUTES.map(m => (
+              <Option key={m} on={m === minutes} onClick={() => (setMinutes(m), next())}>
+                {t("min_n", { n: m })}
+                <span className="block text-sm font-normal text-white/50">{t(`min_${m}`)}</span>
+              </Option>
+            ))}
+          </Grid>
+        </>
       )}
 
       {step === "weight" && (
@@ -173,6 +185,7 @@ function SetupScreen() {
         </button>
       )}
     </main>
+    </>
   );
 }
 
@@ -184,9 +197,11 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
   const [goal, setGoal] = useState(suggested.goal);
   const [days, setDays] = useState(suggested.days);
   const [editing, setEditing] = useState(false);
+  const [minutes, setMinutes] = useState<Minutes>(saved.minutes ?? 10);
   const [line, setLine] = useState<PlanResponse | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
   const ramp = basePlan({ exercise, goal, days, startedOn: "" });
+  const dayOne = buildSession({ age: saved.age, why: saved.why, minutes }, exercise, ramp[0]);
 
   // Anna explains the suggested plan once, as soon as it's ready.
   useEffect(() => {
@@ -209,15 +224,16 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
 
   const accept = () => {
     audio.current?.pause();
+    saveProfile({ ...saved, minutes });
     setChallenge(planToChallenge({ ...suggested, exercise, goal, days }, dayKey(new Date())));
     onDone();
   };
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col gap-7 p-6 pt-10 sm:p-8">
-      <span className="text-xl font-bold">
-        <Logo />
-      </span>
+    <>
+    <NavBar />
+    <main className={`${PAGE} grid gap-8 lg:grid-cols-2 lg:items-start`}>
+      <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-2">
         <p className="text-white/55">{saved.name ? t("plan_for", { name: saved.name }) : t("plan_for_anon")}</p>
         <h1 className="text-4xl font-bold leading-tight">
@@ -255,6 +271,14 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
         ))}
       </ul>
 
+      </div>
+
+      <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-4 rounded-3xl bg-white/5 p-6">
+        <p className="text-white/60">{t("day_n", { n: 1 })}</p>
+        <SessionList t={t} blocks={dayOne} />
+      </section>
+
       {editing && (
         <div className="flex flex-col gap-4 rounded-3xl bg-white/5 p-5">
           <Row label={t("edit_exercise")}>
@@ -264,6 +288,11 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
           </Row>
           <Row label={t("edit_goal")}>
             <Stepper value={goal} onChange={v => setGoal(Math.min(200, Math.max(10, v)))} step={5} labels={[t("less"), t("more")]} />
+          </Row>
+          <Row label={t("edit_minutes")}>
+            {MINUTES.map(m => (
+              <Chip key={m} on={m === minutes} onClick={() => setMinutes(m)}>{m}</Chip>
+            ))}
           </Row>
           <Row label={t("edit_days")}>
             {[5, 7].map(d => (
@@ -287,7 +316,9 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
         {t("plan_disclaimer")} <button onClick={onRedo} className="underline">{t("redo_setup")}</button> ·{" "}
         <Link href="/" className="underline">{t("home")}</Link>
       </p>
+      </div>
     </main>
+    </>
   );
 }
 

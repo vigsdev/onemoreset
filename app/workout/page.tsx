@@ -25,6 +25,8 @@ import type { Intent, ReplyResult } from "@/lib/workout/reply";
 import { useVoiceReply, type ListenState } from "@/lib/coach/use-voice-reply";
 import { summary } from "@/lib/progress/plan";
 import { loadProgress, saveProfile, saveWorkout, setPromise } from "@/lib/progress/store";
+import { todaySession, type Block } from "@/lib/progress/session";
+import { blockHref } from "@/components/oms/session";
 import type { GreetRequest, GreetResponse } from "@/app/api/greet/route";
 
 type Phase = "setup" | "set" | "celebrate" | "rest" | "done";
@@ -96,6 +98,9 @@ function WorkoutPage() {
   const router = useRouter();
   // ?test=1: the 30-second check from setup. One open-ended set, then back to setup with the count.
   const test = params.get("test") === "1";
+  // ?session=1: one block of today's session. When it ends, the next block is offered instead of the wrap-up.
+  const inSession = params.get("session") === "1";
+  const [nextUp, setNextUp] = useState<Block | null>(null);
   const [exercise, setExercise] = useState<Exercise>(() => {
     const ex = params.get("ex");
     return isExercise(ex) ? ex : "squat";
@@ -244,10 +249,13 @@ function WorkoutPage() {
     setTimeout(async () => {
       if (isFinal) {
         // Planned workout done: celebrate first, then Prism decides whether to offer a bonus set.
-        setBonus("pending");
         go("done");
         save();
         say([{ kind: "line", id: "workout_done", priority: 0 }]);
+        // Mid-session: no bonus set and no "see you tomorrow" yet, the next exercise is up.
+        const next = inSession ? (todaySession(loadProgress(), new Date())?.next ?? null) : null;
+        if (next) return setNextUp(next);
+        setBonus("pending");
         const d = await ask;
         setBonus(d);
         if (d.safety >= 0.5) say([{ kind: "line", id: "safety_stop", priority: 0 }]);
@@ -261,7 +269,7 @@ function WorkoutPage() {
       setDecision(d);
       say(CoachBrain.decisionLines(d.push, d.safety));
     }, CELEBRATE_MS);
-  }, [exercise, setNumber, totalSets, targetReps, go, say, save, wrapUp]);
+  }, [exercise, setNumber, totalSets, targetReps, go, say, save, wrapUp, inSession]);
 
   const finishWorkout = useCallback(
     (how: "normal" | "pain" = "normal") => {
@@ -725,6 +733,8 @@ function WorkoutPage() {
               ))}
             </div>
 
+            {nextUp && <NextBlock t={t} block={nextUp} lang={lang} onStop={() => (voice.stop(), setNextUp(null))} />}
+
             {/* Prism bonus offer */}
             {bonus === "pending" && <p className="mt-4 text-white/50">{t("checking_more")}</p>}
             {bonus && bonus !== "pending" && bonus.safety < 0.5 && bonus.push >= 0.4 && (
@@ -912,5 +922,46 @@ function VoiceReply({
       )}
       {!available && <p className="text-sm text-white/50">{t("mic_blocked")}</p>}
     </div>
+  );
+}
+
+const NEXT_SECONDS = 15;
+
+/** Between exercises in a session: the next one, starting by itself after a short countdown (you're 2 m away). */
+function NextBlock({ t, block, lang, onStop }: { t: ReturnType<typeof ui>; block: Block; lang: string; onStop: () => void }) {
+  const [left, setLeft] = useState(NEXT_SECONDS);
+  const href = blockHref(block, lang);
+  useEffect(() => {
+    if (left <= 0) {
+      // A full load, so the camera and engine start clean for the new exercise.
+      window.location.assign(href);
+      return;
+    }
+    const id = setTimeout(() => setLeft(n => n - 1), 1000);
+    return () => clearTimeout(id);
+  }, [left, href]);
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="mt-4 flex w-full max-w-md flex-col gap-4 rounded-3xl border border-[var(--accent)]/40 bg-white/5 p-5 text-left"
+    >
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-sm uppercase tracking-wide text-white/50">{t(`role_${block.role}`)}</p>
+          <p className="text-2xl font-bold">{t(EX[block.exercise].label)}</p>
+          <p className="text-white/60">{block.sets} × {block.reps}</p>
+        </div>
+        <span className="text-6xl font-bold tabular-nums" style={{ color: "var(--accent)" }}>{left}</span>
+      </div>
+      <div className="flex gap-3">
+        <a href={href} className="flex-1 rounded-full py-3 text-center text-lg font-semibold text-black" style={{ background: "var(--accent)" }}>
+          {t("next_now")}
+        </a>
+        <button onClick={onStop} className="rounded-full border border-white/25 px-5 py-3 font-semibold">
+          {t("stop_here")}
+        </button>
+      </div>
+    </motion.div>
   );
 }
