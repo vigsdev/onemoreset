@@ -27,6 +27,10 @@ export type AngleEngineConfig = {
   /** Worst form metric during a rep above this = form flag. */
   formLimit: number;
   formFlag: FormFlag;
+  /** Bottom angle that scores full depth. Between this and `down` the depth score falls to 0.7. */
+  idealDepth: number;
+  /** Form metric at or below this scores full posture. Between this and `formLimit` it falls to 0.7. */
+  formGood: number;
   shallowFlag: FormFlag;
   /** Returns null when the needed landmarks aren't visible. */
   measure(landmarks: Landmark[]): Measurement | null;
@@ -109,7 +113,8 @@ export class AngleRepEngine implements RepEngine {
         const durationMs = t - this.repStart;
         if (durationMs >= c.minRepMs) {
           const flags: FormFlag[] = this.worstForm > c.formLimit ? [c.formFlag] : [];
-          const rep: Rep = { t, durationMs, minAngle: Math.round(this.minAngle), flags };
+          const quality = repQuality(c, this.minAngle, this.worstForm);
+          const rep: Rep = { t, durationMs, minAngle: Math.round(this.minAngle), flags, quality };
           this.count++;
           events.push({ type: "rep", count: this.count, rep });
           for (const flag of flags) events.push({ type: "form", flag });
@@ -152,6 +157,17 @@ export class AngleRepEngine implements RepEngine {
     this.posSince = 0;
     this.posValue = null;
   }
+}
+
+/** Graded 0–100 score for one counted rep: depth × posture. A rep that barely counts with OK posture lands near 70. */
+export function repQuality(c: AngleEngineConfig, minAngle: number, worstForm: number): number {
+  const lerp = (x: number, from: number, to: number) => Math.min(1, Math.max(0, (x - from) / (to - from)));
+  const depth = 1 - 0.3 * lerp(minAngle, c.idealDepth, c.down);
+  const posture =
+    worstForm <= c.formLimit
+      ? 1 - 0.3 * lerp(worstForm, c.formGood, c.formLimit)
+      : Math.max(0.4, 0.7 - 0.3 * lerp(worstForm, c.formLimit, c.formLimit * 2));
+  return Math.round(100 * depth * posture);
 }
 
 /** Average of `fn` over the sides (left/right) where all landmarks in the side are visible. */

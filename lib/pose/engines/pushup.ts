@@ -29,6 +29,10 @@ export const PUSHUP: AngleEngineConfig = {
   /** How far the shoulder–hip–ankle line bends from straight (degrees): hips sagging or piking. */
   formLimit: 25,
   formFlag: "back_straight",
+  /** Chest close to the floor. */
+  idealDepth: 80,
+  /** Body nearly a straight line. */
+  formGood: 10,
   shallowFlag: "go_lower",
   measure(l: Landmark[]) {
     const elbow = bothSides(l, ARMS, p => visible(p), ([s, e, w]) => angle(l[s], l[e], l[w]));

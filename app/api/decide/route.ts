@@ -15,6 +15,7 @@ export async function POST(request: Request) {
       tempo_slowdown_last_vs_first_reps: body.stats.slowdown,
       form_score_0_to_100: body.stats.formScore,
       form_problems: body.stats.flags,
+      shallow_attempts_not_counted: body.stats.shallow ?? 0,
       user_said: body.said ?? null,
       context: "Home workout coach for beginners, including older adults. Safety first.",
     };

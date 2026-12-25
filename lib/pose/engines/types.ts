@@ -2,7 +2,14 @@ import type { Landmark } from "../landmarks";
 
 export type FormFlag = "chest_up" | "go_lower" | "back_straight";
 
-export type Rep = { t: number; durationMs: number; minAngle: number; flags: FormFlag[] };
+export type Rep = {
+  t: number;
+  durationMs: number;
+  minAngle: number;
+  flags: FormFlag[];
+  /** 0–100: depth (how far past the counting line) × posture (lean or hip line). */
+  quality: number;
+};
 
 export type EngineEvent =
   | { type: "rep"; count: number; rep: Rep }

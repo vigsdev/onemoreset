@@ -18,6 +18,10 @@ export const SQUAT: AngleEngineConfig = {
   /** Torso lean from vertical (degrees) at its worst during the rep. */
   formLimit: 55,
   formFlag: "chest_up",
+  /** Thighs about parallel. */
+  idealDepth: 90,
+  /** Some forward lean is natural in a squat. */
+  formGood: 30,
   shallowFlag: "go_lower",
   measure(l: Landmark[]) {
     const legs = SIDES.map(s => s.slice(0, 3));

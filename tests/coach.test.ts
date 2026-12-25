@@ -6,7 +6,7 @@ import type { EngineEvent } from "@/lib/pose/engines/types";
 const rep = (count: number): EngineEvent => ({
   type: "rep",
   count,
-  rep: { t: 0, durationMs: 1500, minAngle: 90, flags: [] },
+  rep: { t: 0, durationMs: 1500, minAngle: 90, flags: [], quality: 100 },
 });
 const ids = (us: Utterance[]) => us.map(u => (u.kind === "count" ? u.n : u.id));
 

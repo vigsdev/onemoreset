@@ -57,6 +57,7 @@ export default function WorkoutPage() {
   const [status, setStatus] = useState<CameraStatus>("loading");
   const [message, setMessage] = useState<string>();
   const reps = useRef<Rep[]>([]);
+  const shallow = useRef(0);
   const flagTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const go = useCallback((p: Phase) => {
@@ -69,6 +70,7 @@ export default function WorkoutPage() {
       engine.reset();
       brain.newSet(targetReps);
       reps.current = [];
+      shallow.current = 0;
       setCount(0);
       setPositioned(false);
       setDecision(null);
@@ -80,7 +82,7 @@ export default function WorkoutPage() {
   );
 
   const finishSet = useCallback(() => {
-    const stats = summarizeSet(reps.current, targetReps);
+    const stats = summarizeSet(reps.current, targetReps, shallow.current);
     setSets(prev => [...prev, stats]);
     go("celebrate");
     // Ask Prism while the set summary shows, so the answer is ready on the next screen.
@@ -149,6 +151,7 @@ export default function WorkoutPage() {
       if (e.type === "visibility") setInView(e.visible);
       if (e.type === "position") setPositioned(e.ready);
       if (e.type === "form") {
+        if (e.flag === "go_lower") shallow.current++;
         setFlag(e.flag);
         clearTimeout(flagTimer.current);
         flagTimer.current = setTimeout(() => setFlag(null), 2500);
