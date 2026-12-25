@@ -29,6 +29,7 @@ export type BrainOptions = {
 export class CoachBrain {
   private lastSaid = new Map<string, number>();
   private setDone = false;
+  private warnedHidden = false;
   constructor(private opts: BrainOptions) {}
 
   onEvent(e: EngineEvent, now: number): Utterance[] {
@@ -51,7 +52,18 @@ export class CoachBrain {
         : [];
     }
     if (e.type === "visibility" && !e.visible) {
-      return this.cooldown("hidden", now, this.opts.visibilityCooldownMs ?? 6000) ? [line("cant_see_legs", 1)] : [];
+      if (!this.cooldown("hidden", now, this.opts.visibilityCooldownMs ?? 6000)) return [];
+      this.warnedHidden = true;
+      return [line("cant_see_legs", 1)];
+    }
+    // Back in full view after a warning: tell them they're in the right spot, so they stop moving.
+    if (e.type === "visibility" && e.visible && this.warnedHidden) {
+      this.warnedHidden = false;
+      return this.cooldown("found", now, 4000) ? [line("perfect_spot", 1)] : [];
+    }
+    // Push-ups: got into the plank, so counting starts now.
+    if (e.type === "position" && e.ready && !this.setDone) {
+      return this.cooldown("position", now, 8000) ? [line("perfect_spot", 1)] : [];
     }
     return [];
   }
@@ -72,6 +84,7 @@ export class CoachBrain {
     this.opts.targetReps = targetReps;
     this.setDone = false;
     this.lastSaid.clear();
+    this.warnedHidden = false;
   }
 
   private cooldown(key: string, now: number, ms: number) {

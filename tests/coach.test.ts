@@ -76,4 +76,19 @@ describe("SpeechQueue", () => {
     q.push({ kind: "line", id: "halfway", priority: 2 }, 0);
     expect(q.next(2000)).toBeUndefined();
   });
+
+  it("says 'perfect, stay there' when the user is back in view after a warning", () => {
+    const b = new CoachBrain({ targetReps: 10 });
+    expect(ids(b.onEvent({ type: "visibility", visible: true }, 0))).toEqual([]); // never warned: stay quiet
+    expect(ids(b.onEvent({ type: "visibility", visible: false }, 1000))).toEqual(["cant_see_legs"]);
+    expect(ids(b.onEvent({ type: "visibility", visible: true }, 3000))).toEqual(["perfect_spot"]);
+    expect(ids(b.onEvent({ type: "visibility", visible: true }, 3500))).toEqual([]); // only once
+  });
+
+  it("confirms the push-up position once, so the user knows counting started", () => {
+    const b = new CoachBrain({ targetReps: 10 });
+    expect(ids(b.onEvent({ type: "position", ready: true }, 0))).toEqual(["perfect_spot"]);
+    expect(ids(b.onEvent({ type: "position", ready: false }, 1000))).toEqual([]);
+    expect(ids(b.onEvent({ type: "position", ready: true }, 2000))).toEqual([]); // cooldown
+  });
 });
