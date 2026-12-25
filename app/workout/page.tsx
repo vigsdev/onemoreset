@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "motion/react";
 import { PoseCamera, type CameraStatus } from "@/components/oms/pose-camera";
 import { SquatEngine } from "@/lib/pose/engines/squat";
 import { PushupEngine } from "@/lib/pose/engines/pushup";
@@ -47,6 +48,8 @@ export default function WorkoutPage() {
   const [count, setCount] = useState(0);
   const [sets, setSets] = useState<SetStats[]>([]);
   const [decision, setDecision] = useState<Decision | null>(null);
+  /** Prism's answer after the last planned set: offers a bonus set on the finish screen. */
+  const [bonus, setBonus] = useState<Decision | "pending" | null>(null);
   const [restLeft, setRestLeft] = useState(REST_SECONDS);
   const [flag, setFlag] = useState<FormFlag | null>(null);
   const [inView, setInView] = useState(true);
@@ -80,12 +83,24 @@ export default function WorkoutPage() {
     const stats = summarizeSet(reps.current, targetReps);
     setSets(prev => [...prev, stats]);
     go("celebrate");
-    // Ask Prism while the celebration plays, so the gauge is ready when rest starts.
+    // Ask Prism while the set summary shows, so the answer is ready on the next screen.
     const req: DecideRequest = { exercise, setNumber, totalSets, stats };
     const ask = fetch("/api/decide", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(req) })
       .then(r => r.json() as Promise<Decision>)
       .catch(() => fallbackDecision(req));
+    const isFinal = setNumber >= totalSets;
     setTimeout(async () => {
+      if (isFinal) {
+        // Planned workout done: celebrate first, then Prism decides whether to offer a bonus set.
+        setBonus("pending");
+        go("done");
+        say([{ kind: "line", id: "workout_done", priority: 0 }]);
+        const d = await ask;
+        setBonus(d);
+        if (d.safety >= 0.5) say([{ kind: "line", id: "safety_stop", priority: 0 }]);
+        else if (d.push >= 0.4) say(CoachBrain.decisionLines(d.push, d.safety));
+        return;
+      }
       setRestLeft(REST_SECONDS);
       go("rest");
       const d = await ask;
@@ -95,6 +110,7 @@ export default function WorkoutPage() {
   }, [exercise, setNumber, totalSets, targetReps, go, say]);
 
   const finishWorkout = useCallback(() => {
+    setBonus(null);
     go("done");
     voice.stop();
     say([{ kind: "line", id: "workout_done", priority: 0 }]);
@@ -264,7 +280,9 @@ export default function WorkoutPage() {
             <p className="text-6xl font-bold">
               <span style={{ color: "var(--accent)" }}>{last.reps}</span> reps
             </p>
-            <p className="text-2xl font-semibold">Set {setNumber} complete!</p>
+            <p className="text-2xl font-semibold">
+              {setNumber >= totalSets ? "Last set done!" : `Set ${setNumber} complete!`}
+            </p>
             <p className="text-lg text-white/70">Form score {last.formScore} / 100</p>
           </div>
         </div>
@@ -321,19 +339,75 @@ export default function WorkoutPage() {
 
       {/* WORKOUT COMPLETE */}
       {phase === "done" && (
-        <div className="absolute inset-0 grid place-items-center bg-black/85 p-8 backdrop-blur-md">
-          <div className="flex flex-col items-center gap-4 text-center">
-            <p className="text-2xl font-semibold">Workout complete! 🎉</p>
-            <p className="text-8xl font-bold" style={{ color: "var(--accent)" }}>
+        <div className="absolute inset-0 grid place-items-center overflow-auto bg-black/85 p-8 backdrop-blur-md">
+          <Confetti />
+          <div className="relative flex flex-col items-center gap-4 text-center">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="text-3xl font-semibold"
+            >
+              Workout complete! 🎉
+            </motion.p>
+            <motion.p
+              initial={{ scale: 0.4, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.25 }}
+              className="text-[160px] font-bold leading-none tabular-nums"
+              style={{ color: "var(--accent)" }}
+            >
               {totalReps}
-            </p>
+            </motion.p>
             <p className="text-xl">
               {EXERCISES[exercise].label.toLowerCase()} · {sets.length} {sets.length === 1 ? "set" : "sets"} · form {workoutFormScore(sets)}
             </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {sets.map((x, i) => (
+                <span key={i} className="rounded-full bg-white/10 px-3 py-1 text-sm text-white/80">
+                  Set {i + 1}: {x.reps} · form {x.formScore}
+                  {i >= totalSets && " · bonus 🔥"}
+                </span>
+              ))}
+            </div>
+
+            {/* Prism bonus offer */}
+            {bonus === "pending" && <p className="mt-4 text-white/50">Anna is checking if you&apos;ve got one more…</p>}
+            {bonus && bonus !== "pending" && bonus.safety < 0.5 && bonus.push >= 0.4 && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-4 flex items-center gap-6 rounded-3xl border border-[var(--accent)]/40 bg-white/5 p-5 text-left"
+              >
+                <div className="text-5xl font-bold tabular-nums" style={{ color: "var(--accent)" }}>
+                  {Math.round(bonus.push * 100)}%
+                </div>
+                <div className="flex flex-col gap-2">
+                  <p className="text-lg font-semibold">
+                    {bonus.push >= 0.7 ? "You've still got one more set in you 💪" : "One more set? Your call."}
+                  </p>
+                  <p className="text-xs text-white/50">
+                    Sarvam Prism · {bonus.source === "prism" ? `${bonus.ms} ms` : "offline estimate"}
+                  </p>
+                  <button
+                    onClick={() => startSet(setNumber + 1)}
+                    className="self-start rounded-full px-6 py-2 font-semibold text-black"
+                    style={{ background: "var(--accent)" }}
+                  >
+                    ▶ One more set
+                  </button>
+                </div>
+              </motion.div>
+            )}
+            {bonus && bonus !== "pending" && (bonus.safety >= 0.5 || bonus.push < 0.4) && (
+              <p className="mt-4 text-white/60">
+                {bonus.safety >= 0.5 ? "Let's stop here and rest. Take care." : "That's enough for today. Rest well!"}
+              </p>
+            )}
+
             <button
               onClick={() => go("setup")}
-              className="mt-4 rounded-full px-10 py-4 text-lg font-semibold text-black"
-              style={{ background: "var(--accent)" }}
+              className="mt-4 rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
             >
               New workout
             </button>
@@ -376,5 +450,32 @@ function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; chi
     >
       {children}
     </button>
+  );
+}
+
+/** A short saffron and white burst for the finish screen. */
+function Confetti() {
+  const bits = useMemo(
+    () =>
+      Array.from({ length: 36 }, (_, i) => {
+        const a = (i / 36) * Math.PI * 2 + ((i * 7) % 5) * 0.1;
+        const d = 180 + ((i * 53) % 220);
+        return { x: Math.cos(a) * d, y: Math.sin(a) * d - 80, r: (i * 47) % 360, c: i % 3 ? "var(--accent)" : "#fff", s: 6 + (i % 4) * 2 };
+      }),
+    [],
+  );
+  return (
+    <div className="pointer-events-none absolute left-1/2 top-1/2" aria-hidden>
+      {bits.map((b, i) => (
+        <motion.span
+          key={i}
+          className="absolute block rounded-sm"
+          style={{ width: b.s, height: b.s * 0.5, background: b.c }}
+          initial={{ x: 0, y: 0, opacity: 1, rotate: 0 }}
+          animate={{ x: b.x, y: [0, b.y, b.y + 260], opacity: [1, 1, 0], rotate: b.r + 360 }}
+          transition={{ duration: 1.8, ease: "easeOut", delay: 0.2 }}
+        />
+      ))}
+    </div>
   );
 }
