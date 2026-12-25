@@ -14,6 +14,8 @@ const MAX_MS = 7000;
  * `prepare()` asks for the mic (call it from a tap). `listen()` records until the user stops talking
  * and resolves with the clip, or null if nobody spoke.
  */
+export type ListenOptions = { maxMs?: number; endSilenceMs?: number; startTimeoutMs?: number };
+
 export function useVoiceReply() {
   const stream = useRef<MediaStream | null>(null);
   const ctx = useRef<AudioContext | null>(null);
@@ -21,6 +23,7 @@ export function useVoiceReply() {
   const [level, setLevel] = useState(0);
   const [available, setAvailable] = useState(true);
   const busy = useRef(false);
+  const stopNow = useRef<() => void>(() => {});
 
   const prepare = useCallback(async () => {
     if (stream.current) return true;
@@ -36,7 +39,8 @@ export function useVoiceReply() {
     }
   }, []);
 
-  const listen = useCallback(async (): Promise<Blob | null> => {
+  const listen = useCallback(async (opts: ListenOptions = {}): Promise<Blob | null> => {
+    const maxMs = opts.maxMs ?? MAX_MS, endSilence = opts.endSilenceMs ?? END_SILENCE_MS, startTimeout = opts.startTimeoutMs ?? START_TIMEOUT_MS;
     if (busy.current) return null;
     if (!(await prepare()) || !stream.current || !ctx.current) return null;
     busy.current = true;
@@ -81,25 +85,29 @@ export function useVoiceReply() {
           if (!spokeAt) spokeAt = now;
           lastVoice = now;
         }
-        if (!spokeAt && now - start > START_TIMEOUT_MS) return finish(false);
-        if (spokeAt && now - lastVoice > END_SILENCE_MS) return finish(true);
-        if (now - start > MAX_MS) return finish(!!spokeAt);
+        if (!spokeAt && now - start > startTimeout) return finish(false);
+        if (spokeAt && now - lastVoice > endSilence) return finish(true);
+        if (now - start > maxMs) return finish(!!spokeAt);
         raf = requestAnimationFrame(tick);
       };
+      stopNow.current = () => finish(!!spokeAt);
       rec.start(100);
       tick();
     });
   }, [prepare]);
 
   const done = useCallback(() => setState("idle"), []);
+  /** Ends the current recording now and keeps what was said (a "done talking" tap). */
+  const stop = useCallback(() => stopNow.current(), []);
 
   useEffect(
     () => () => {
       stream.current?.getTracks().forEach(t => t.stop());
-      ctx.current?.close();
+      // StrictMode runs this cleanup twice; closing a closed context throws.
+      if (ctx.current && ctx.current.state !== "closed") ctx.current.close().catch(() => {});
     },
     [],
   );
 
-  return { prepare, listen, done, state, level, available };
+  return { prepare, listen, stop, done, state, level, available };
 }

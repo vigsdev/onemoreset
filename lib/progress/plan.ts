@@ -1,3 +1,4 @@
+import type { MealItem, MealName } from "@/lib/meal/types";
 // "Anna remembers you": workout history, streak and a goal plan, kept on the device.
 // Everything here is pure (takes `now`), so it is easy to test. Storage lives in store.ts.
 
@@ -19,9 +20,12 @@ export type Challenge = { exercise: Exercise; goal: number; days: number; starte
 
 export type Promise_ = { at: string; exercise: Exercise; lang: string };
 
-export type Progress = { workouts: WorkoutRecord[]; challenge?: Challenge; promise?: Promise_ };
+/** A meal the user told the anna about. `day` is the day it was eaten (YYYY-MM-DD). */
+export type MealRecord = { at: string; day: string; meal: MealName; items: MealItem[]; transcript: string; lang: string };
 
-export const EMPTY: Progress = { workouts: [] };
+export type Progress = { workouts: WorkoutRecord[]; meals: MealRecord[]; challenge?: Challenge; promise?: Promise_ };
+
+export const EMPTY: Progress = { workouts: [], meals: [] };
 
 /** Local calendar day, YYYY-MM-DD. */
 export function dayKey(d: Date | string) {
@@ -102,6 +106,8 @@ export function summary(p: Progress, now: Date, exercise: Exercise) {
   const yesterday = dayKey(new Date(now.getTime() - 86_400_000));
   const last = [...p.workouts].reverse().find(w => w.exercise === exercise);
   const c = p.challenge?.exercise === exercise ? p.challenge : undefined;
+  const todayMeals = (p.meals ?? []).filter(m => m.day === today);
+  const eaten = todayMeals.flatMap(m => m.items);
   return {
     exercise,
     doneToday: byDay.get(today) ?? 0,
@@ -114,6 +120,9 @@ export function summary(p: Progress, now: Date, exercise: Exercise) {
     streak: streak(p.workouts, now),
     totalWorkouts: p.workouts.length,
     promisedToday: !!p.promise && dayKey(p.promise.at) === today,
+    proteinToday: Math.round(eaten.reduce((n, x) => n + x.protein, 0)),
+    kcalToday: Math.round(eaten.reduce((n, x) => n + x.kcal, 0)),
+    mealsToday: [...new Set(todayMeals.map(m => m.meal))],
     challenge: c
       ? {
           goal: c.goal,

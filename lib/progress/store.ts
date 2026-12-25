@@ -1,6 +1,6 @@
 "use client";
 
-import { EMPTY, type Challenge, type Progress, type WorkoutRecord } from "./plan";
+import { EMPTY, type Challenge, type MealRecord, type Progress, type WorkoutRecord } from "./plan";
 
 const KEY = "oms:progress";
 const OLD_PROMISE_KEY = "oms:next-session";
@@ -38,4 +38,9 @@ export function setChallenge(c: Challenge | undefined) {
 
 export function setPromise(promise: Progress["promise"]) {
   saveProgress({ ...loadProgress(), promise });
+}
+
+export function saveMeal(m: MealRecord) {
+  const p = loadProgress();
+  saveProgress({ ...p, meals: [...(p.meals ?? []), m].slice(-300) });
 }
