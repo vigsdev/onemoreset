@@ -87,7 +87,7 @@ function HomeScreen() {
     ) : (
     <main className={`${PAGE} grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start`}>
       <div className="flex flex-col gap-6">
-      {profile?.name && <h1 className="text-3xl font-bold sm:text-4xl">{t("hi_name", { name: profile.name })}</h1>}
+      {profile?.name && <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-3xl">{t("hi_name", { name: profile.name })}</h1>}
 
       {s.promisedToday && s.doneToday === 0 && (
         <p className="rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent-subtle)] px-5 py-3 text-lg">
@@ -152,15 +152,15 @@ function HomeScreen() {
       <section className="flex flex-col gap-4 rounded-3xl bg-white/5 p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <span className="flex flex-col">
-            <span className="text-sm font-medium uppercase tracking-wide text-white/50">{t("protein_today")}</span>
-            <span className="text-4xl font-bold tabular-nums">
+            <span className="t-label">{t("protein_today")}</span>
+            <span className="mt-1 text-4xl font-bold tabular-nums">
               {s.proteinToday}
               {proteinGoal && <span className="text-2xl text-white/45"> / {proteinGoal}</span>} g
             </span>
           </span>
           <button
             onClick={() => setMealOpen(true)}
-            className="flex items-center gap-3 rounded-2xl bg-white/10 px-5 py-3 text-lg font-semibold hover:bg-white/15"
+            className="flex items-center gap-3 rounded-full bg-white/10 px-5 py-3 text-left text-base font-semibold hover:bg-white/15"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" aria-hidden>
               <rect x="9" y="3" width="6" height="11" rx="3" />
@@ -189,7 +189,7 @@ function HomeScreen() {
 
       {progress.workouts.length > 0 && (
         <section className="flex flex-col gap-3">
-          <p className="text-sm font-medium uppercase tracking-wide text-white/50">{t("recent")}</p>
+          <p className="t-label">{t("recent")}</p>
           {[...progress.workouts]
             .reverse()
             .slice(0, 4)
@@ -256,10 +256,10 @@ function TodayCard({
           {s.doneToday}
         </span>
         <span className="whitespace-nowrap pb-4 text-4xl font-bold text-white/80">/ {ch.target}</span>
-        <span className="pb-5 text-lg text-white/60">{t("ex_today", { ex: exName(t, c.exercise) })}</span>
+        <span className="t-body pb-5">{t("ex_today", { ex: exName(t, c.exercise) })}</span>
       </div>
       {ch.why && ch.why !== "same" && (
-        <p className="-mt-3 text-white/60">
+        <p className="t-small -mt-3">
           {t(`why_${ch.why}`)}
           {ch.target !== ch.base && <span className="text-white/40"> · {t("plan_said", { n: ch.base })}</span>}
         </p>
@@ -290,7 +290,7 @@ function PlanDays({ t, c, s, now, progress, onReset }: { t: T; c: Challenge; s: 
   return (
     <section className="flex flex-col gap-4 rounded-3xl bg-white/5 p-6">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-white/60">
+        <p className="t-small">
           {t("today_header", { d: Math.min(ch.day, c.days), days: c.days, goal: c.goal, ex: exName(t, c.exercise) })}
         </p>
         <ActionButton icon={<EditIcon width={16} height={16} />} onClick={onReset} className="min-h-9 shrink-0 px-3 py-1.5 text-sm">

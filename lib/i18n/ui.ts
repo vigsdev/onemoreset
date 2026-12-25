@@ -252,7 +252,7 @@ const UI = {
   rest_anyway: { "en-IN": "Feeling better? Work out anyway", "ta-IN": "சரியாயிடுச்சா? அப்போ பண்ணலாம்", "hi-IN": "अब ठीक लग रहा है? कसरत कर लें" },
   anna_says: { "en-IN": "Anna", "ta-IN": "அண்ணா", "hi-IN": "भैया" },
   // Rest-day walk
-  walk_title: { "en-IN": "No workout today. Just a short walk 🚶", "ta-IN": "இன்னைக்கு workout வேண்டாம். ஒரு சின்ன நடை மட்டும் 🚶", "hi-IN": "आज कसरत नहीं। बस थोड़ा टहलना 🚶" },
+  walk_title: { "en-IN": "No workout today. Just a short walk", "ta-IN": "இன்னைக்கு workout வேண்டாம். ஒரு சின்ன நடை மட்டும்", "hi-IN": "आज कसरत नहीं। बस थोड़ा टहलना" },
   walk_body: { "en-IN": "If it feels okay, walk slowly for 10 minutes. Then come back and tell anna. With a fever or bad pain, just rest.", "ta-IN": "முடிஞ்சா, 10 நிமிஷம் மெதுவா நடங்க. அப்புறம் வந்து அண்ணா கிட்ட சொல்லுங்க. காய்ச்சல் இல்ல ரொம்ப வலி இருந்தா, ரெஸ்ட் மட்டும் எடுங்க.", "hi-IN": "ठीक लगे तो 10 मिनट धीरे-धीरे टहलिए। फिर लौटकर भैया को बताइए। बुखार या तेज़ दर्द हो तो बस आराम कीजिए।" },
   walk_start: { "en-IN": "Start my walk", "ta-IN": "நடக்க போறேன்", "hi-IN": "टहलने जा रहा हूँ" },
   walk_going: { "en-IN": "Walking · {m} min", "ta-IN": "நடக்குறீங்க · {m} நிமிஷம்", "hi-IN": "टहल रहे हैं · {m} मिनट" },
@@ -311,6 +311,9 @@ const UI = {
   privacy: { "en-IN": "The camera stays on your phone. No video is uploaded.", "ta-IN": "Camera உங்க phone-லயே இருக்கும். எந்த video-வும் upload ஆகாது.", "hi-IN": "कैमरा आपके फ़ोन पर ही रहता है। कोई वीडियो अपलोड नहीं होता।" },
   session_grows: { "en-IN": "Shorter on the first days, on purpose. It grows toward {n} min as you get stronger.", "ta-IN": "முதல் சில நாள் வேணும்னே கொஞ்சம் குறைவா இருக்கும். நீங்க ஸ்ட்ராங் ஆக ஆக {n} நிமிஷம் வரைக்கும் வளரும்.", "hi-IN": "शुरू के दिन जान-बूझकर छोटे हैं। आप मज़बूत होंगे तो यह {n} मिनट तक बढ़ेगा।" },
   play_again: { "en-IN": "Play again", "ta-IN": "மறுபடி கேளுங்க", "hi-IN": "फिर से सुनें" },
+  walk_label: { "en-IN": "Walking for", "ta-IN": "நடந்துட்டு இருக்கீங்க", "hi-IN": "चलते हुए" },
+  min_unit: { "en-IN": "min", "ta-IN": "நிமிஷம்", "hi-IN": "मिनट" },
+  rest_label: { "en-IN": "Rest day", "ta-IN": "ஓய்வு நாள்", "hi-IN": "आराम का दिन" },
 } as const satisfies Record<string, Entry>;
 
 export type UiKey = keyof typeof UI;

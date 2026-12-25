@@ -1,6 +1,6 @@
 "use client";
 
-import { ActionButton, EditIcon, ReplayIcon } from "./icons";
+import { ActionButton, ArrowIcon, EditIcon, ReplayIcon, WalkIcon } from "./icons";
 import type { Profile } from "@/lib/progress/profile";
 import { Logo } from "@/components/oms/logo";
 import { useEffect, useRef, useState } from "react";
@@ -128,8 +128,8 @@ export function CheckInCard({
           </svg>
         </button>
         <div>
-          <p className="text-2xl font-bold">{t("checkin_q")}</p>
-          <p className="mt-1 text-white/60" aria-live="polite" style={{ color: listening ? "var(--accent)" : undefined }}>
+          <p className="t-title">{t("checkin_q")}</p>
+          <p className="t-body mt-1" aria-live="polite" style={{ color: listening ? "var(--accent)" : undefined }}>
             {step === "ask" && t("checkin_sub")}
             {listening && t("meal_listening")}
             {busy && t("thinking")}
@@ -138,7 +138,7 @@ export function CheckInCard({
         </div>
       </div>
       <div className="flex flex-col gap-2">
-        <p className="text-sm text-white/45">{t("checkin_or_tap")}</p>
+        <p className="t-small">{t("checkin_or_tap")}</p>
         <div className="flex flex-wrap gap-2">
           {FEELINGS.map(f => (
             <button
@@ -164,7 +164,8 @@ export function CheckInReply({ t, text, audio, onRedo }: { t: T; text: string; a
         <Logo size={36} name={false} />
       </span>
       <div className="flex flex-1 flex-col gap-2">
-        <p className="text-lg leading-snug">{text}</p>
+        <p className="t-label">{t("anna_says")}</p>
+        <p className="t-body text-white/85">{text}</p>
         <div className="mt-1 flex flex-wrap gap-2">
           {audio && (
             <ActionButton icon={<ReplayIcon />} onClick={() => new Audio(audio).play().catch(() => {})}>
@@ -206,21 +207,32 @@ export function RestWalk({ t, lang, checkin, onChange, onWorkOut }: { t: T; lang
   if (checkin.walkedAt)
     return (
       <div className="flex flex-col gap-2">
-        <p className="text-4xl font-bold">{t("walk_done")}</p>
+        <p className="t-label" style={{ color: "var(--accent)" }}>{t("rest_label")}</p>
+        <p className="t-title">{t("walk_done")}</p>
       </div>
     );
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-3xl font-bold leading-tight">{t("walk_title")}</p>
-      <p className="text-lg text-white/65">{t("walk_body")}</p>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <p className="t-label" style={{ color: "var(--accent)" }}>{t("rest_label")}</p>
+        <p className="t-title">{t("walk_title")}</p>
+        <p className="t-body">{t("walk_body")}</p>
+      </div>
       {walking ? (
         <>
-          <p className="text-5xl font-bold tabular-nums" style={{ color: "var(--accent)" }}>
-            {t("walk_going", { m: minutes })}
-          </p>
+          <div className="flex items-center gap-4 rounded-2xl bg-white/5 px-5 py-4">
+            <WalkIcon width={28} height={28} className="text-[var(--accent)]" />
+            <div className="flex flex-col gap-1">
+              <span className="t-label">{t("walk_label")}</span>
+              <span className="flex items-baseline gap-2">
+                <span className="t-display text-5xl">{minutes}</span>
+                <span className="t-body">{t("min_unit")}</span>
+              </span>
+            </div>
+          </div>
           <button
             onClick={() => update({ walkedAt: new Date().toISOString() }, "walk_back")}
-            className="rounded-full px-8 py-4 text-xl font-semibold text-black"
+            className="rounded-full px-8 py-4 text-lg font-semibold text-black"
             style={{ background: "var(--accent)" }}
           >
             {t("walk_back_btn")}
@@ -229,15 +241,16 @@ export function RestWalk({ t, lang, checkin, onChange, onWorkOut }: { t: T; lang
       ) : (
         <button
           onClick={() => update({ walkStartedAt: new Date().toISOString() }, "walk_go")}
-          className="rounded-full px-8 py-4 text-xl font-semibold text-black"
+          className="flex items-center justify-center gap-2 rounded-full px-8 py-4 text-lg font-semibold text-black"
           style={{ background: "var(--accent)" }}
         >
-          🚶 {t("walk_start")}
+          <WalkIcon />
+          {t("walk_start")}
         </button>
       )}
-      <button onClick={onWorkOut} className="self-start text-white/50 underline-offset-4 hover:underline">
+      <ActionButton icon={<ArrowIcon />} onClick={onWorkOut} className="self-start">
         {t("rest_anyway")}
-      </button>
+      </ActionButton>
     </div>
   );
 }

@@ -43,6 +43,17 @@ export const SpeakerIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
   </svg>
 );
+export const ArrowIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+export const WalkIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <circle cx="13" cy="4" r="2" />
+    <path d="m9 21 2.5-6.5L14 17v4M7 12l3-4 4 1 3 3M11.5 14.5 10 8" />
+  </svg>
+);
 export const HomeIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}>
     <path d="m3 11 9-8 9 8" />

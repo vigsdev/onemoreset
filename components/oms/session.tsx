@@ -15,8 +15,8 @@ export function SessionList({ t, blocks, done = [], minutes }: { t: T; blocks: B
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between">
-        <p className="text-sm font-medium uppercase tracking-wide text-white/50">{t("session_title")}</p>
-        <p className="text-sm text-white/50">{t("about_min", { n: sessionMinutes(blocks) })}</p>
+        <p className="t-label">{t("session_title")}</p>
+        <p className="t-small">{t("about_min", { n: sessionMinutes(blocks) })}</p>
       </div>
       <ol className="flex flex-col gap-2">
         {blocks.map((b, i) => (
@@ -40,7 +40,7 @@ export function SessionList({ t, blocks, done = [], minutes }: { t: T; blocks: B
           </li>
         ))}
       </ol>
-      {minutes && sessionMinutes(blocks) <= minutes - 3 && <p className="text-sm text-white/45">{t("session_grows", { n: minutes })}</p>}
+      {minutes && sessionMinutes(blocks) <= minutes - 3 && <p className="t-small">{t("session_grows", { n: minutes })}</p>}
     </div>
   );
 }
