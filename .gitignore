@@ -49,8 +49,5 @@ next-env.d.ts
 # local tool config
 /.claude/
 
-# pre-rendered coach audio: committed once the voices are final
-/public/audio/
-
 # personal planning notes: local only
 /notes/

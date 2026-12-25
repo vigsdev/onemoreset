@@ -1,37 +1,68 @@
 # ⚡ OneMoreSet
 
-**A workout coach in your browser that watches you, counts your reps and talks to you in your own language.**
+**A workout coach in your browser. It watches you, counts your reps and talks to you in Tamil, Hindi or English.**
 
 Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon) · Track: **Resolution 02 · Hit the Gym**
 
-Most home-workout content is in English and passive. OneMoreSet is a warm "anna" (older brother) coach who speaks Tamil, Hindi or English. Prop your phone up, and it counts every squat out loud, corrects your form, asks for *one more set* when you've got it in you, and logs what you ate when you just say it.
+**Try it:** _live link coming soon_
 
-> 🚧 Work in progress during build week (Dec 25–29, 2026).
+---
+
+Most fitness resolutions die by day 3. The apps meant to help count silently, speak only English and forget you by tomorrow.
+
+OneMoreSet is an older brother, an *anna* (भैया in Hindi), who coaches you at home:
+
+- **Counts every rep out loud** while the camera watches your squats or push-ups.
+- **Corrects you in your language**: “நெஞ்ச நிமிர்த்துங்க!”, “अपनी पीठ सीधी रखिए।”
+- **Talks back.** After a set he asks if you’ve got one more in you. Answer out loud, in Tamil, Hindi, English or a mix.
+- **Remembers you.** Pick a goal (say 100 squats a day in 5 days) and he builds a daily plan, greets you with yesterday’s numbers and keeps your streak.
+- **Stops when he should.** Say your knee hurts and the workout ends, kindly.
+
+## How to use it
+
+1. Open the site on a laptop, or on a phone propped up in landscape, about 2 m away.
+2. Pick a goal, then your language and sets on the setup screen.
+3. Step back until the camera sees your whole body. Anna tells you when you’re in the right spot.
+4. Work out. Answer anna when he asks.
+
+Your camera never leaves your device. Rep counting runs in the browser with MediaPipe.
 
 ## How it uses Sarvam AI
 
-| Product | Model | Job in OneMoreSet |
-|---|---|---|
-| **Bulbul** | `bulbul:v4-flash` | The coach's voice: counts, form cues, encouragement |
-| **Saaras** | `saaras:v4` | Voice commands and spoken meal logging (Tanglish/Hinglish via `codemix`) |
-| **Sarvam 105B** | `sarvam-105b`, `sarvam-105b-conversations` | Meal → calories and protein (structured JSON), live coach lines, weekly summary |
-| **Sarvam Prism** | `sarvam-prism` | Voice command intent, and the "one more set?" decision with a probability |
-| **Mayura / Sarvam Translate** | `mayura:v1`, `sarvam-translate:v1` | Colloquial coach lines, food names in both scripts, language detection |
+| Product | Job in OneMoreSet |
+|---|---|
+| **Bulbul** (`bulbul:v4-flash`) | Anna’s voice. Rep counts and cues are pre-rendered; greetings and wrap-ups are spoken live. |
+| **Saaras** (`saaras:v4`, codemix) | Hears your replies, including Tanglish and Hinglish. |
+| **Sarvam 105B** | Writes the greeting and wrap-up from your real numbers (today’s target, yesterday, your streak), and rewrites the coach’s lines in a warm, spoken register. |
+| **Sarvam Prism** | Decides “one more set?” from how the set went, and reads what you meant when you answer. |
+| **Mayura** | First-draft translation of the coach’s lines into colloquial Tamil and Hindi. |
 
-Pose detection runs **on your device** with MediaPipe. Your camera never leaves your phone.
+## Run it locally
 
-## Setup
+You need Node.js 20 or newer and a Sarvam API key from [Sarvam Indus](https://indus.sarvam.ai/key-management).
 
 ```bash
+git clone https://github.com/vigsdev/onemoreset.git
+cd onemoreset
 npm install
-cp .env.example .env.local   # then add your SARVAM_API_KEY
-npm run smoke                # calls each Sarvam product once
-npm run dev                  # http://localhost:3000
-npm test                     # rep engine tests
+cp .env.example .env.local    # then paste your key after SARVAM_API_KEY=
+npm run smoke                 # optional: calls each Sarvam product once to check the key
+npm run dev                   # open http://localhost:3000
 ```
 
-Get an API key from [Sarvam Indus](https://indus.sarvam.ai/key-management).
+Allow camera and microphone access when the browser asks. The camera only works on `localhost` or HTTPS.
+
+Other commands:
+
+```bash
+npm test                                              # rep counting and coach tests
+npx tsx --env-file=.env.local scripts/gen-audio.ts    # re-render coach clips (only missing ones)
+```
+
+## Deploy
+
+Works on Vercel as is: import the repo, add `SARVAM_API_KEY` as an environment variable, deploy. The coach clips are committed in `public/audio`, so the build never calls Sarvam.
 
 ## Stack
 
-Next.js · React 19 · TypeScript · [Arc UI](https://uiarc.dev) · Motion · MediaPipe Pose · Sarvam AI APIs
+Next.js 16 · React 19 · TypeScript · Tailwind · Motion · MediaPipe Pose · Sarvam AI
