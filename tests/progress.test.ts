@@ -53,7 +53,7 @@ describe("streak and summary", () => {
       day("2026-12-26", 18),
       "squat",
     );
-    expect(s).toMatchObject({ doneToday: 0, yesterday: 30, streak: 2, promisedToday: true });
+    expect(s).toMatchObject({ doneToday: 0, yesterday: 30, streak: 2, promisedToday: true, daysSinceLast: 1, workoutsToday: 0 });
     expect(s.challenge).toMatchObject({ day: 2, target: 50, best: 30 });
     expect(dayKey(day("2026-12-26", 23))).toBe("2026-12-26");
   });

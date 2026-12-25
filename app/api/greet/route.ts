@@ -18,10 +18,10 @@ export type GreetResponse = { text: string; audio: string; ms: { chat: number; t
 
 const PERSONA: Record<LangCode, string> = {
   "ta-IN":
-    "Write in Tamil script, spoken Chennai Tamil, respectful plural (நீங்க, பண்ணீங்க). Write English words in Tamil script like the examples. Example lines: 'வொர்க்அவுட் முடிஞ்சது! உங்களை நினைச்சு பெருமைப்படுறேன்.' 'நோ ப்ராப்ளம். கொஞ்சம் மூச்சு வாங்கிட்டு அப்புறம் பாப்போம்.'",
+    "Write in Tamil script, spoken Chennai Tamil, respectful plural (நீங்க, பண்ணீங்க). Write English words in Tamil script like the examples. Example of the style (not content to copy): 'சூப்பர், வந்துட்டீங்க! இன்னைக்கு கொஞ்சம் ஸ்ட்ராங்கா பண்ணலாம்.' 'நோ ப்ராப்ளம். கொஞ்சம் மூச்சு வாங்கிட்டு அப்புறம் பாப்போம்.'",
   "hi-IN":
-    "Write in Devanagari, everyday spoken Hindi, respectful (आप, कीजिए). You are their भैया, so never call them भैया. Example lines: 'वर्कआउट पूरा हुआ! मुझे आप पर गर्व है।' 'कोई बात नहीं। थोड़ा आराम कर लीजिए, फिर देखते हैं।'",
-  "en-IN": "Write in simple Indian English. Example lines: 'Workout complete! I'm proud of you.' 'No problem. Take a breather, then we'll see.'",
+    "Write in Devanagari, everyday spoken Hindi, respectful (आप, कीजिए). You are their भैया, so never call them भैया. Example of the style (not content to copy): 'बढ़िया, आप आ गए! आज थोड़ा और ज़ोर लगाते हैं।' 'कोई बात नहीं। थोड़ा आराम कर लीजिए, फिर देखते हैं।'",
+  "en-IN": "Write in simple Indian English. Example of the style (not content to copy): 'Great, you're here! Let's push a little harder today.' 'No problem. Take a breather, then we'll see.'",
 };
 
 const EXERCISE_NAME = { squat: "squats", pushup: "push-ups" } as const;
@@ -30,17 +30,29 @@ function facts(r: GreetRequest) {
   const s = r.summary;
   const f: string[] = [`Exercise: ${EXERCISE_NAME[s.exercise]}.`];
   if (s.totalWorkouts === 0 && r.moment === "start") f.push("This is their very first workout with you.");
-  if (s.yesterday) f.push(`Yesterday they did ${s.yesterday} ${EXERCISE_NAME[s.exercise]}.`);
-  else if (s.lastWorkoutDay) f.push(`Their last ${EXERCISE_NAME[s.exercise]} workout was on ${s.lastWorkoutDay}, not yesterday.`);
+  const name = EXERCISE_NAME[s.exercise];
+  // Relative days only: the model doesn't know today's date, so a raw date makes it guess ("back after 2 days").
+  if (r.moment === "start" && s.workoutsToday > 0)
+    f.push(`They already did ${s.doneToday} ${name} earlier today. This is another session today, not a return after a break.`);
+  if (s.yesterday) f.push(`Yesterday they did ${s.yesterday} ${name}.`);
+  else if (s.daysSinceLast !== null && s.daysSinceLast >= 2) f.push(`Their last ${name} workout was ${s.daysSinceLast} days ago.`);
   if (s.streak >= 2) f.push(`They are on a ${s.streak}-day streak.`);
   if (s.promisedToday && r.moment === "start") f.push("Yesterday they promised you they would come back today, and they kept the promise.");
   if (s.challenge) {
     const c = s.challenge;
-    f.push(`Their goal: ${c.goal} ${EXERCISE_NAME[s.exercise]} in a day, by day ${c.days}. Today is day ${Math.min(c.day, c.days)}.`);
-    f.push(`Today's target: ${c.target}. Done so far today: ${s.doneToday}.`);
+    const bonusStart = r.moment === "start" && s.doneToday >= c.target;
+    if (!bonusStart)
+      f.push(
+        `Their final goal, to reach on day ${c.days}: ${c.goal} ${EXERCISE_NAME[s.exercise]} in one day. They have not reached it yet. Today is day ${Math.min(c.day, c.days)} of ${c.days}.`,
+      );
+    if (bonusStart)
+      // Fewer numbers here: with target, done and goal all present, the model mixed them up ("do 15 more").
+      f.push(`They already hit today's target earlier today. This session is a bonus on top, nothing more is required today.`);
+    else f.push(`Today's target: ${c.target}. Done so far today: ${s.doneToday}.`);
   }
   if (r.moment === "finish" && r.workout) {
     const w = r.workout;
+    if (s.workoutsToday > 1) f.push(`This was session ${s.workoutsToday} today.`);
     f.push(`They just finished: ${w.totalReps} ${EXERCISE_NAME[s.exercise]} in ${w.sets} sets, form score ${w.formScore} out of 100.`);
     if (w.bonusSets) f.push(`They did ${w.bonusSets} extra set(s) beyond the plan when you asked "one more set?".`);
     if (s.yesterday && s.doneToday > s.yesterday) f.push(`That is ${s.doneToday - s.yesterday} more than yesterday.`);
@@ -65,7 +77,7 @@ async function writeLine(r: GreetRequest, known: string) {
     "You are 'anna', a warm older-brother workout coach in a home fitness app. Encouraging, a little playful, never shaming.",
     PERSONA[r.lang],
     r.moment === "start"
-      ? "Write a spoken greeting for the start of the workout: 1 or 2 short sentences, at most 14 words in total. Pick the one or two most motivating facts."
+      ? "Write a spoken greeting for the START of the workout, before any reps: 1 or 2 short sentences, at most 14 words in total. Pick the one or two most motivating facts. The workout has not happened yet, so never say it is done or complete."
       : "Write a spoken wrap-up for the end of the workout: 1 or 2 short sentences, at most 16 words in total. React to today compared with before, or progress to the goal. Do not say the workout is complete: another line already says that.",
     "Use ONLY the facts given. If a fact is not given (a target, a goal, the time of day), do not mention it. Never invent numbers. Write numbers as digits.",
     "Do not start with a greeting word like hello or good morning.",

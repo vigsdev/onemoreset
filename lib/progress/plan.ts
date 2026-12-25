@@ -107,6 +107,9 @@ export function summary(p: Progress, now: Date, exercise: Exercise) {
     doneToday: byDay.get(today) ?? 0,
     yesterday: byDay.get(yesterday) ?? 0,
     lastWorkoutDay: last ? dayKey(last.at) : null,
+    /** 0 = earlier today, 1 = yesterday, null = never. */
+    daysSinceLast: last ? daysBetween(dayKey(last.at), today) : null,
+    workoutsToday: p.workouts.filter(w => w.exercise === exercise && dayKey(w.at) === today).length,
     lastFormScore: last?.formScore ?? null,
     streak: streak(p.workouts, now),
     totalWorkouts: p.workouts.length,
