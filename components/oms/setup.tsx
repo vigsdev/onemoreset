@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton, EditIcon, HomeIcon, ReplayIcon } from "./icons";
 import { NavBar, PAGE } from "./nav";
 import { SessionList } from "./session";
 import { MINUTES, buildSession, type Minutes } from "@/lib/progress/session";
@@ -258,12 +259,17 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
       {line && (
         <button
           onClick={() => audio.current && ((audio.current.currentTime = 0), audio.current.play())}
-          className="flex items-start gap-3 rounded-2xl px-5 py-4 text-left text-lg leading-snug"
+          className="flex items-start gap-4 rounded-2xl px-5 py-4 text-left text-lg leading-snug"
           style={{ background: "var(--accent-subtle)" }}
           aria-label={t("plan_play_again")}
         >
-          <span aria-hidden className="mt-1 text-[var(--accent)]">▶</span>
-          <span>“{line.text}”</span>
+          <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-black" style={{ background: "var(--accent)" }}>
+            <ReplayIcon />
+          </span>
+          <span className="flex flex-col gap-1">
+            <span>“{line.text}”</span>
+            <span className="text-sm font-semibold text-[var(--accent)]">{t("play_again")}</span>
+          </span>
         </button>
       )}
 
@@ -306,7 +312,8 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
 
       <div className="flex gap-3">
         {!editing && (
-          <button onClick={() => setEditing(true)} className="h-14 rounded-2xl bg-white/10 px-5 font-semibold">
+          <button onClick={() => setEditing(true)} className="flex h-14 items-center gap-2 rounded-2xl bg-white/10 px-5 font-semibold">
+            <EditIcon className="text-[var(--accent)]" />
             {t("change_it")}
           </button>
         )}
@@ -314,10 +321,16 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
           {editing ? t("save_plan") : t("sounds_good")}
         </button>
       </div>
-      <p className="text-sm text-white/40">
-        {t("plan_disclaimer")} <button onClick={onRedo} className="underline">{t("redo_setup")}</button> ·{" "}
-        <Link href="/" className="underline">{t("home")}</Link>
-      </p>
+      <p className="text-sm text-white/40">{t("plan_disclaimer")}</p>
+      <div className="flex flex-wrap gap-2">
+        <ActionButton icon={<ReplayIcon />} onClick={onRedo}>
+          {t("redo_setup")}
+        </ActionButton>
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-base font-semibold text-white/90 hover:bg-white/15">
+          <HomeIcon className="text-[var(--accent)]" />
+          {t("home")}
+        </Link>
+      </div>
       </div>
     </main>
     </>

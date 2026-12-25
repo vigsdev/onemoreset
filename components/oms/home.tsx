@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton, EditIcon } from "./icons";
 import { NavBar, PAGE } from "./nav";
 import { LangPicker } from "./lang-picker";
 import { InstallBanner } from "./install-banner";
@@ -288,13 +289,13 @@ function PlanDays({ t, c, s, now, progress, onReset }: { t: T; c: Challenge; s: 
   const start = new Date(`${c.startedOn}T12:00:00`);
   return (
     <section className="flex flex-col gap-4 rounded-3xl bg-white/5 p-6">
-      <div className="flex items-baseline justify-between">
+      <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-white/60">
           {t("today_header", { d: Math.min(ch.day, c.days), days: c.days, goal: c.goal, ex: exName(t, c.exercise) })}
         </p>
-        <button onClick={onReset} className="text-sm text-white/40 hover:text-white/70">
+        <ActionButton icon={<EditIcon width={16} height={16} />} onClick={onReset} className="min-h-9 shrink-0 px-3 py-1.5 text-sm">
           {t("change_goal")}
-        </button>
+        </ActionButton>
       </div>
 
       <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${c.days}, minmax(0, 1fr))` }}>

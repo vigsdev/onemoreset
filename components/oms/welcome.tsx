@@ -1,5 +1,6 @@
 "use client";
 
+import { PlayIcon, SpeakerIcon } from "./icons";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
@@ -62,7 +63,10 @@ export function Welcome({ t, lang }: { t: T; lang: LangCode }) {
               whileTap={{ scale: 0.95 }}
             />
           </button>
-          <p className="text-sm font-semibold text-white/60">{playing ? "🔊" : "▶"} {t("welcome_tap")}</p>
+          <p className="flex items-center gap-2 text-base font-semibold text-white/75">
+            <span className="text-[var(--accent)]">{playing ? <SpeakerIcon /> : <PlayIcon />}</span>
+            {t("welcome_tap")}
+          </p>
           <p className="max-w-xs text-center text-white/45">{t("welcome_sample")}</p>
         </div>
       </section>

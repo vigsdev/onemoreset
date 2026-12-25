@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton, EditIcon, ReplayIcon } from "./icons";
 import type { Profile } from "@/lib/progress/profile";
 import { Logo } from "@/components/oms/logo";
 import { useEffect, useRef, useState } from "react";
@@ -164,15 +165,15 @@ export function CheckInReply({ t, text, audio, onRedo }: { t: T; text: string; a
       </span>
       <div className="flex flex-1 flex-col gap-2">
         <p className="text-lg leading-snug">{text}</p>
-        <div className="flex gap-4 text-sm text-white/50">
+        <div className="mt-1 flex flex-wrap gap-2">
           {audio && (
-            <button onClick={() => new Audio(audio).play().catch(() => {})} className="hover:text-white/80">
-              ▶ {t("plan_play_again")}
-            </button>
+            <ActionButton icon={<ReplayIcon />} onClick={() => new Audio(audio).play().catch(() => {})}>
+              {t("play_again")}
+            </ActionButton>
           )}
-          <button onClick={onRedo} className="hover:text-white/80">
+          <ActionButton icon={<EditIcon />} onClick={onRedo}>
             {t("change_answer")}
-          </button>
+          </ActionButton>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { MicIcon } from "./icons";
 import { useState } from "react";
 import { useVoiceReply } from "@/lib/coach/use-voice-reply";
 import { totals, type MealItem, type MealResult } from "@/lib/meal/types";
@@ -202,8 +203,9 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
             <div className="flex gap-3">
               <button
                 onClick={() => (setStep("idle"), setItems([]), setResult(null))}
-                className="h-14 rounded-2xl bg-white/10 px-5 font-semibold"
+                className="flex h-14 items-center gap-2 rounded-2xl bg-white/10 px-5 font-semibold"
               >
+                <MicIcon className="text-[var(--accent)]" />
                 {t("meal_again")}
               </button>
               <button

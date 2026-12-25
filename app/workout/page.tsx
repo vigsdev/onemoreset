@@ -1,5 +1,6 @@
 "use client";
 
+import { MicIcon } from "@/components/oms/icons";
 import { Logo } from "@/components/oms/logo";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -927,7 +928,8 @@ function VoiceReply({
       )}
       {state === "thinking" && <p className="text-lg text-white/70">{t("thinking")}</p>}
       {state === "idle" && canListen && available && (
-        <button onClick={onListen} className="rounded-full border border-white/25 bg-black/40 px-5 py-2 text-sm backdrop-blur hover:bg-white/10">
+        <button onClick={onListen} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-black/50 px-5 py-2.5 text-base font-semibold backdrop-blur hover:bg-white/10">
+          <MicIcon className="text-[var(--accent)]" />
           {t("answer_voice", { hint })}
         </button>
       )}
