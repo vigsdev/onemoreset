@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useVoiceReply } from "@/lib/coach/use-voice-reply";
 import { DEFAULT_VOICE } from "@/lib/coach/voice-config";
-import { FEELINGS, type Feeling } from "@/lib/progress/checkin";
+import { FEELINGS, type CheckIn, type Feeling } from "@/lib/progress/checkin";
 import { dayKey, type Summary } from "@/lib/progress/plan";
 import { saveCheckIn } from "@/lib/progress/store";
 import type { LangCode } from "@/lib/sarvam/languages";
@@ -168,6 +168,68 @@ export function CheckInReply({ t, text, audio, onRedo }: { t: T; text: string; a
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+const clip = (lang: string, id: string) => `/audio/${lang}/${DEFAULT_VOICE[lang as LangCode]}/${id}.mp3`;
+
+/**
+ * Pain or unwell: no reps, but a slow 10-minute walk if it feels okay, and then they come back and tell anna.
+ * Coming back is the habit we want to keep, so a walk counts for the streak.
+ */
+export function RestWalk({ t, lang, checkin, onChange, onWorkOut }: { t: T; lang: string; checkin: CheckIn; onChange: () => void; onWorkOut: () => void }) {
+  const [now, setNow] = useState(() => Date.now());
+  const walking = !!checkin.walkStartedAt && !checkin.walkedAt;
+  useEffect(() => {
+    if (!walking) return;
+    const id = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(id);
+  }, [walking]);
+  const minutes = walking ? Math.max(0, Math.floor((now - Date.parse(checkin.walkStartedAt!)) / 60_000)) : 0;
+
+  const update = (patch: Partial<CheckIn>, line: string) => {
+    saveCheckIn(checkin.day, { ...checkin, ...patch });
+    new Audio(clip(lang, line)).play().catch(() => {});
+    setNow(Date.now());
+    onChange();
+  };
+
+  if (checkin.walkedAt)
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-4xl font-bold">{t("walk_done")}</p>
+      </div>
+    );
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-3xl font-bold leading-tight">{t("walk_title")}</p>
+      <p className="text-lg text-white/65">{t("walk_body")}</p>
+      {walking ? (
+        <>
+          <p className="text-5xl font-bold tabular-nums" style={{ color: "var(--accent)" }}>
+            {t("walk_going", { m: minutes })}
+          </p>
+          <button
+            onClick={() => update({ walkedAt: new Date().toISOString() }, "walk_back")}
+            className="rounded-full px-8 py-4 text-xl font-semibold text-black"
+            style={{ background: "var(--accent)" }}
+          >
+            {t("walk_back_btn")}
+          </button>
+        </>
+      ) : (
+        <button
+          onClick={() => update({ walkStartedAt: new Date().toISOString() }, "walk_go")}
+          className="rounded-full px-8 py-4 text-xl font-semibold text-black"
+          style={{ background: "var(--accent)" }}
+        >
+          🚶 {t("walk_start")}
+        </button>
+      )}
+      <button onClick={onWorkOut} className="self-start text-white/50 underline-offset-4 hover:underline">
+        {t("rest_anyway")}
+      </button>
     </div>
   );
 }

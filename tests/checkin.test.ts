@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { adjustTarget } from "@/lib/progress/checkin";
+import { streak, type WorkoutRecord } from "@/lib/progress/plan";
 
 describe("adjustTarget", () => {
   it("rests on pain, whatever the plan says", () => {
@@ -27,5 +28,14 @@ describe("adjustTarget", () => {
     expect(adjustTarget("great", 50, 100, 4)).toMatchObject({ target: 40, why: "back_easy" });
     expect(adjustTarget("okay", 50, 100, 3).target).toBe(40);
     expect(adjustTarget("okay", 50, 100, null)).toMatchObject({ target: 50, why: "same" });
+  });
+});
+
+describe("streak with rest-day walks", () => {
+  const w = (d: string): WorkoutRecord => ({ at: `${d}T10:00:00`, exercise: "squat", lang: "ta-IN", sets: [], totalReps: 10, formScore: 80, bonusSets: 0 });
+  it("a walk on a pain day keeps the streak", () => {
+    const now = new Date("2026-12-27T18:00:00");
+    expect(streak([w("2026-12-25"), w("2026-12-27")], now)).toBe(1);
+    expect(streak([w("2026-12-25"), w("2026-12-27")], now, ["2026-12-26"])).toBe(3);
   });
 });

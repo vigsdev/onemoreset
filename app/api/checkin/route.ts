@@ -44,7 +44,7 @@ const CHANGE: Record<Adjusted["why"], string> = {
   easy: "Today's target is lighter so the body can recover.",
   back_easy: "They have been away a few days, so today starts a little lighter to ease back in.",
   quick: "They are short on time, so today is 1 quick set.",
-  rest: "Today is a rest day: no workout. A short easy walk is fine if it feels okay. If the pain lasts, they should see a doctor.",
+  rest: "No workout today. Instead: a slow 10-minute walk if it feels okay, then come back and tell you. If they have a fever or the pain is bad, just rest; if it lasts, see a doctor.",
 };
 
 function facts(c: CheckInContext, feeling: Feeling, said: string, a: Adjusted) {
@@ -88,7 +88,7 @@ async function writeLine(lang: LangCode, known: string, feeling: Feeling) {
     "Write what you say back out loud: 2 short sentences, at most 18 words in total. First react to how they feel in a few words, then say what today looks like.",
     feeling === "sore" ? "Add in a few words: if it feels sharp, stop and rest." : "",
     feeling === "pain"
-      ? "They mentioned pain or feeling unwell: no workout today, be gentle, no pushing at all."
+      ? "They mentioned pain or feeling unwell: no workout today, be gentle. Ask them to take a slow 10-minute walk if they can, and come back and tell you."
       : "If one of the facts calls for it (low protein yesterday, late night, back after days away), add one small everyday tip, like a protein food (dal, egg, curd, sundal), water or sleep. Otherwise no tip.",
     "Use ONLY the facts given. Never invent numbers, foods eaten or health claims. Write numbers as digits.",
     "Reply with the line only: no quotes, no emoji.",

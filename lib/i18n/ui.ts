@@ -251,6 +251,13 @@ const UI = {
   rest_day: { "en-IN": "Rest day today 🙏", "ta-IN": "இன்னைக்கு ஓய்வு 🙏", "hi-IN": "आज आराम 🙏" },
   rest_anyway: { "en-IN": "Feeling better? Work out anyway", "ta-IN": "சரியாயிடுச்சா? அப்போ பண்ணலாம்", "hi-IN": "अब ठीक लग रहा है? कसरत कर लें" },
   anna_says: { "en-IN": "Anna", "ta-IN": "அண்ணா", "hi-IN": "भैया" },
+  // Rest-day walk
+  walk_title: { "en-IN": "No workout today. Just a short walk 🚶", "ta-IN": "இன்னைக்கு workout வேண்டாம். ஒரு சின்ன நடை மட்டும் 🚶", "hi-IN": "आज कसरत नहीं। बस थोड़ा टहलना 🚶" },
+  walk_body: { "en-IN": "If it feels okay, walk slowly for 10 minutes. Then come back and tell anna. With a fever or bad pain, just rest.", "ta-IN": "முடிஞ்சா, 10 நிமிஷம் மெதுவா நடங்க. அப்புறம் வந்து அண்ணா கிட்ட சொல்லுங்க. காய்ச்சல் இல்ல ரொம்ப வலி இருந்தா, ரெஸ்ட் மட்டும் எடுங்க.", "hi-IN": "ठीक लगे तो 10 मिनट धीरे-धीरे टहलिए। फिर लौटकर भैया को बताइए। बुखार या तेज़ दर्द हो तो बस आराम कीजिए।" },
+  walk_start: { "en-IN": "Start my walk", "ta-IN": "நடக்க போறேன்", "hi-IN": "टहलने जा रहा हूँ" },
+  walk_going: { "en-IN": "Walking · {m} min", "ta-IN": "நடக்குறீங்க · {m} நிமிஷம்", "hi-IN": "टहल रहे हैं · {m} मिनट" },
+  walk_back_btn: { "en-IN": "I’m back, I walked", "ta-IN": "வந்துட்டேன், நடந்தேன்", "hi-IN": "लौट आया, टहल लिया" },
+  walk_done: { "en-IN": "Walked today ✓ Rest well.", "ta-IN": "இன்னைக்கு நடந்தாச்சு ✓ நல்லா ரெஸ்ட் எடுங்க.", "hi-IN": "आज टहल लिए ✓ अच्छे से आराम कीजिए।" },
 } as const satisfies Record<string, Entry>;
 
 export type UiKey = keyof typeof UI;

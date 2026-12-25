@@ -288,5 +288,17 @@
     "mayura": "नमस्ते! आज कैसा लग रहा है? बताइए, उसी हिसाब से आज की कसरत तय करता हूँ।",
     "anna": "नमस्ते! आज कैसा लग रहा है? बताइए, उसी हिसाब से आज की कसरत तय करता हूँ।",
     "chosen": "anna"
+  },
+  "walk_go": {
+    "en": "Go slow, ten minutes is enough. Come back and tell me when you're done.",
+    "mayura": "धीरे-धीरे चलिए, दस मिनट काफ़ी है। लौटकर मुझे बताइए।",
+    "anna": "धीरे-धीरे चलिए, दस मिनट काफ़ी है। लौटकर मुझे बताइए।",
+    "chosen": "anna"
+  },
+  "walk_back": {
+    "en": "You walked! That's what counts today. Rest well, see you tomorrow.",
+    "mayura": "आप टहल आए! आज यही सबसे ज़रूरी था। अच्छे से आराम कीजिए, कल मिलते हैं।",
+    "anna": "आप टहल आए! आज यही सबसे ज़रूरी था। अच्छे से आराम कीजिए, कल मिलते हैं।",
+    "chosen": "anna"
   }
 }

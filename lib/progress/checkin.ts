@@ -15,7 +15,11 @@ export const FEELING_MEANING: Record<Feeling, string> = {
   pain: "strong or sharp pain, pain in a joint (knee, back, ankle, shoulder), an injury, can't walk properly, or feeling sick, feverish, dizzy or chest pain",
 };
 
-export type CheckIn = { day: string; at: string; feeling: Feeling; transcript: string; lang: string; /** What anna said back. */ reply?: string };
+export type CheckIn = { day: string; at: string; feeling: Feeling; transcript: string; lang: string; /** What anna said back. */ reply?: string;
+  /** Rest days: when they set off on the walk, and when they came back and told anna. */
+  walkStartedAt?: string;
+  walkedAt?: string;
+};
 
 export type Adjusted = {
   target: number;

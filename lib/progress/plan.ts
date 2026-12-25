@@ -55,9 +55,9 @@ export function repsByDay(workouts: WorkoutRecord[], exercise: Exercise) {
   return m;
 }
 
-/** Consecutive days with a workout, ending today (or yesterday, if today isn't done yet). */
-export function streak(workouts: WorkoutRecord[], now: Date) {
-  const days = new Set(workouts.map(w => dayKey(w.at)));
+/** Consecutive active days (a workout, or a rest-day walk), ending today (or yesterday, if today isn't done yet). */
+export function streak(workouts: WorkoutRecord[], now: Date, walkDays: string[] = []) {
+  const days = new Set([...workouts.map(w => dayKey(w.at)), ...walkDays]);
   const today = dayKey(now);
   let d = new Date(now);
   if (!days.has(today)) d = new Date(now.getTime() - 86_400_000);
@@ -135,7 +135,7 @@ export function summary(p: Progress, now: Date, exercise: Exercise) {
     daysSinceLast,
     workoutsToday: p.workouts.filter(w => w.exercise === exercise && dayKey(w.at) === today).length,
     lastFormScore: last?.formScore ?? null,
-    streak: streak(p.workouts, now),
+    streak: streak(p.workouts, now, (p.checkins ?? []).filter(x => x.walkedAt).map(x => x.day)),
     totalWorkouts: p.workouts.length,
     promisedToday: !!p.promise && dayKey(p.promise.at) === today,
     proteinToday: Math.round(eaten.reduce((n, x) => n + x.protein, 0)),

@@ -9,7 +9,7 @@ import { loadProgress, setChallenge } from "@/lib/progress/store";
 import { MealLog } from "./meal-log";
 import { suggestPlan } from "@/lib/progress/profile";
 import { ui } from "@/lib/i18n/ui";
-import { CheckInCard, CheckInReply } from "./checkin";
+import { CheckInCard, CheckInReply, RestWalk } from "./checkin";
 import { saveCheckIn } from "@/lib/progress/store";
 import type { CheckInResponse } from "@/app/api/checkin/route";
 
@@ -81,6 +81,7 @@ function HomeScreen() {
 
       {c && s.challenge ? (
         <TodayCard t={t} c={c} s={s} lang={lang} now={now} progress={progress} onReset={() => (setChallenge(undefined), refresh())}
+          onRefresh={refresh}
           onRestAnyway={() => {
             if (s.checkin) saveCheckIn(s.checkin.day, { ...s.checkin, feeling: "okay", reply: undefined });
             setReply(null);
@@ -188,6 +189,7 @@ function TodayCard({
   progress,
   onReset,
   onRestAnyway,
+  onRefresh,
 }: {
   t: T;
   c: Challenge;
@@ -197,6 +199,7 @@ function TodayCard({
   progress: ReturnType<typeof loadProgress>;
   onReset: () => void;
   onRestAnyway: () => void;
+  onRefresh: () => void;
 }) {
   const ch = s.challenge!;
   const plan = basePlan(c);
@@ -217,14 +220,8 @@ function TodayCard({
         </button>
       </div>
 
-      {ch.rest ? (
-        <div className="flex flex-col gap-3">
-          <p className="text-4xl font-bold">{t("rest_day")}</p>
-          <p className="text-lg text-white/65">{t("why_rest")}</p>
-          <button onClick={onRestAnyway} className="self-start text-white/50 underline-offset-4 hover:underline">
-            {t("rest_anyway")}
-          </button>
-        </div>
+      {ch.rest && s.checkin ? (
+        <RestWalk t={t} lang={lang} checkin={s.checkin} onChange={onRefresh} onWorkOut={onRestAnyway} />
       ) : (
       <>
       <div className="flex items-end gap-4">
