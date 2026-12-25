@@ -4,6 +4,12 @@ import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
 import { fallbackDecision, type DecideRequest } from "@/lib/workout/decide";
 import { INTENTS, QUESTION_TEXT, TOMORROW_INTENTS, type Intent, type Question, type ReplyResult } from "@/lib/workout/reply";
 
+/**
+ * English words Saaras should expect in short answers. Native words are left out on purpose:
+ * as hints they pull English replies toward them (an English "no" came back as "போதும்").
+ */
+const KEYTERMS = ["yes", "no", "okay", "sure", "one more", "done", "tomorrow"];
+
 // The user answers "one more set?" out loud.
 // Saaras transcribes it in the chosen language, then one Prism call reads the
 // words together with the set's stats: what they meant, and whether one more set is still a good idea.
@@ -23,15 +29,21 @@ export async function POST(request: Request) {
   try {
     // Saaras only accepts plain MIME types ("audio/webm", not "audio/webm;codecs=opus").
     const clip = new Blob([await audio.arrayBuffer()], { type: audio.type.split(";")[0] || "audio/webm" });
-    const stt = await speechToText({
-      audio: clip,
-      filename: (audio as File).name || "reply.webm",
-      // Always send the language: auto-detect mixes up short Tamil phrases.
-      lang,
-      mode: "codemix",
-      keyterms: ["one more", "set", "done", "anna", "bhaiya"],
-    });
-    transcript = stt.transcript.trim();
+    // Two passes in parallel: the chosen language (auto-detect mixes up short Tamil with Kannada),
+    // and auto-detect, which wins when it is sure the user answered in English.
+    const [inLang, auto] = await Promise.all([
+      speechToText({ audio: clip, filename: (audio as File).name || "reply.webm", lang, mode: "codemix", keyterms: KEYTERMS }),
+      lang === "en-IN"
+        ? null
+        : speechToText({ audio: clip, filename: (audio as File).name || "reply.webm", lang: "unknown", keyterms: KEYTERMS }).catch(() => null),
+    ]);
+    const english = auto?.language_code === "en-IN" && (auto.language_probability ?? 0) >= 0.85 && auto.transcript.trim();
+    transcript = (english ? auto.transcript : inLang.transcript).trim();
+    console.log(
+      `[reply] ${lang} ${question}: "${inLang.transcript}"` +
+        (auto ? ` | auto ${auto.language_code} ${auto.language_probability?.toFixed(2)}: "${auto.transcript}"` : "") +
+        ` → using "${transcript}"`,
+    );
   } catch (e) {
     console.error("Saaras failed:", (e as Error).message);
     return Response.json({ error: "speech-to-text failed" }, { status: 502 });
