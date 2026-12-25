@@ -1,6 +1,6 @@
 import type { Landmark } from "../landmarks";
 
-export type FormFlag = "chest_up" | "go_lower" | "back_straight";
+export type FormFlag = "chest_up" | "go_lower" | "back_straight" | "arms_up" | "sit_down";
 
 export type Rep = {
   t: number;

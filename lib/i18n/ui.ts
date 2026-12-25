@@ -258,6 +258,17 @@ const UI = {
   walk_going: { "en-IN": "Walking · {m} min", "ta-IN": "நடக்குறீங்க · {m} நிமிஷம்", "hi-IN": "टहल रहे हैं · {m} मिनट" },
   walk_back_btn: { "en-IN": "I’m back, I walked", "ta-IN": "வந்துட்டேன், நடந்தேன்", "hi-IN": "लौट आया, टहल लिया" },
   walk_done: { "en-IN": "Walked today ✓ Rest well.", "ta-IN": "இன்னைக்கு நடந்தாச்சு ✓ நல்லா ரெஸ்ட் எடுங்க.", "hi-IN": "आज टहल लिए ✓ अच्छे से आराम कीजिए।" },
+  // More exercises
+  chairs: { "en-IN": "chair stands", "ta-IN": "சேர் ஸ்டாண்ட்ஸ்", "hi-IN": "चेयर स्टैंड" },
+  jacks: { "en-IN": "jumping jacks", "ta-IN": "ஜம்பிங் ஜாக்ஸ்", "hi-IN": "जंपिंग जैक" },
+  ex_chair: { "en-IN": "Chair stands", "ta-IN": "சேர் ஸ்டாண்ட்ஸ்", "hi-IN": "चेयर स्टैंड" },
+  ex_jack: { "en-IN": "Jumping jacks", "ta-IN": "ஜம்பிங் ஜாக்ஸ்", "hi-IN": "जंपिंग जैक" },
+  tip_squat: { "en-IN": "Stand side-on to the camera.", "ta-IN": "கேமராவுக்கு பக்கவாட்டுல நில்லுங்க.", "hi-IN": "कैमरे की तरफ़ बगल से खड़े होइए।" },
+  tip_pushup: { "en-IN": "Side-on to the camera, whole body in view.", "ta-IN": "கேமராவுக்கு பக்கவாட்டுல, முழு உடம்பும் தெரியணும்.", "hi-IN": "कैमरे की तरफ़ बगल से, पूरा शरीर दिखे।" },
+  tip_chair: { "en-IN": "Put a steady chair side-on to the camera. Sit, stand up tall, sit back down. Arms crossed, or use your hands if you need to.", "ta-IN": "ஒரு உறுதியான சேரை கேமராவுக்கு பக்கவாட்டுல போடுங்க. உக்காருங்க, நேரா எழுந்திருங்க, திரும்ப உக்காருங்க. தேவைப்பட்டா கைய ஊனிக்கலாம்.", "hi-IN": "एक मज़बूत कुर्सी कैमरे की तरफ़ बगल से रखिए। बैठिए, सीधे खड़े होइए, फिर बैठिए। ज़रूरत हो तो हाथों का सहारा लीजिए।" },
+  tip_jack: { "en-IN": "Face the camera. Arms go all the way up. No jump needed: stepping out side to side counts too.", "ta-IN": "கேமராவை பாத்து நில்லுங்க. கை முழுசா மேல போகணும். குதிக்க வேண்டாம், பக்கவாட்டுல கால் எடுத்து வச்சாலும் போதும்.", "hi-IN": "कैमरे की तरफ़ मुँह करके खड़े होइए। हाथ पूरे ऊपर जाएँ। कूदना ज़रूरी नहीं, पैर बगल में रखना भी चलेगा।" },
+  flag_arms_up: { "en-IN": "Arms all the way up", "ta-IN": "கை முழுசா மேல", "hi-IN": "हाथ पूरे ऊपर" },
+  flag_sit_down: { "en-IN": "Sit all the way down", "ta-IN": "முழுசா உக்காருங்க", "hi-IN": "पूरा बैठिए" },
 } as const satisfies Record<string, Entry>;
 
 export type UiKey = keyof typeof UI;

@@ -7,6 +7,9 @@ import { motion } from "motion/react";
 import { PoseCamera, type CameraStatus } from "@/components/oms/pose-camera";
 import { SquatEngine } from "@/lib/pose/engines/squat";
 import { PushupEngine } from "@/lib/pose/engines/pushup";
+import { ChairEngine } from "@/lib/pose/engines/chair";
+import { JacksEngine } from "@/lib/pose/engines/jacks";
+import { EX, isExercise, type Exercise } from "@/lib/exercises";
 import { LM } from "@/lib/pose/landmarks";
 import type { EngineEvent, FormFlag, Rep } from "@/lib/pose/engines/types";
 import { AnimatedCounter } from "@/components/arc/animated-counter/animated-counter";
@@ -23,17 +26,20 @@ import { summary } from "@/lib/progress/plan";
 import { loadProgress, saveProfile, saveWorkout, setPromise } from "@/lib/progress/store";
 import type { GreetRequest, GreetResponse } from "@/app/api/greet/route";
 
-type Exercise = "squat" | "pushup";
 type Phase = "setup" | "set" | "celebrate" | "rest" | "done";
 
-const EXERCISES: Record<Exercise, { label: UiKey; joints: number[] }> = {
-  squat: { label: "ex_squat", joints: [LM.leftKnee, LM.rightKnee] },
-  pushup: { label: "ex_pushup", joints: [LM.leftElbow, LM.rightElbow] },
+const EXERCISES: Record<Exercise, { label: UiKey; joints: number[]; engine: () => SquatEngine | PushupEngine | ChairEngine | JacksEngine }> = {
+  squat: { label: "ex_squat", joints: [LM.leftKnee, LM.rightKnee], engine: () => new SquatEngine() },
+  pushup: { label: "ex_pushup", joints: [LM.leftElbow, LM.rightElbow], engine: () => new PushupEngine() },
+  chair: { label: "ex_chair", joints: [LM.leftKnee, LM.rightKnee], engine: () => new ChairEngine() },
+  jack: { label: "ex_jack", joints: [LM.leftShoulder, LM.rightShoulder], engine: () => new JacksEngine() },
 };
 const FLAG_TEXT: Record<FormFlag, UiKey> = {
   chest_up: "flag_chest_up",
   go_lower: "flag_go_lower",
   back_straight: "flag_back_straight",
+  arms_up: "flag_arms_up",
+  sit_down: "flag_sit_down",
 };
 const REST_SECONDS = 30;
 const REPLY_HINT: Record<LangCode, string> = {
@@ -89,7 +95,10 @@ function WorkoutPage() {
   const router = useRouter();
   // ?test=1: the 30-second check from setup. One open-ended set, then back to setup with the count.
   const test = params.get("test") === "1";
-  const [exercise, setExercise] = useState<Exercise>(() => (params.get("ex") === "pushup" ? "pushup" : "squat"));
+  const [exercise, setExercise] = useState<Exercise>(() => {
+    const ex = params.get("ex");
+    return isExercise(ex) ? ex : "squat";
+  });
   const [lang, setLang] = useState<LangCode>(() => {
     const l = params.get("lang");
     return l && l in LANGUAGES ? (l as LangCode) : "ta-IN";
@@ -100,7 +109,7 @@ function WorkoutPage() {
   const t = ui(lang);
 
   // Workout state
-  const engine = useMemo(() => (exercise === "squat" ? new SquatEngine() : new PushupEngine()), [exercise]);
+  const engine = useMemo(() => EXERCISES[exercise].engine(), [exercise]);
   const brain = useMemo(() => new CoachBrain({ targetReps }), [targetReps]);
   const voice = useCoachVoice(lang);
   const { say } = voice;
@@ -562,6 +571,7 @@ function WorkoutPage() {
               {test ? t("check_start_short") : t("start_workout")}
             </button>
             <p className="text-sm text-white/50">
+              {!test && <span className="block text-white/70">{t(EX[exercise].tip)}</span>}
               {t("setup_tip")}
             </p>
           </div>
@@ -700,7 +710,7 @@ function WorkoutPage() {
             </motion.p>
             <p className="text-xl">
               {t("done_summary", {
-                ex: t(exercise === "squat" ? "squats" : "pushups"),
+                ex: t(EX[exercise].plural),
                 sets: sets.length === 1 ? t("sets_one") : t("sets_n", { n: sets.length }),
                 f: workoutFormScore(sets),
               })}

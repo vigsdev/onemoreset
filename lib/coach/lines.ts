@@ -39,6 +39,8 @@ export const LINES = {
   chest_up: { en: "Chest up!", note: "squat: leaning too far forward" },
   go_lower: { en: "Go a little lower.", note: "squat: not deep enough" },
   back_straight: { en: "Keep your back straight.", note: "push-up: hips sagging or piking" },
+  arms_up: { en: "Arms all the way up!", note: "jumping jacks: arms not raised overhead" },
+  sit_down: { en: "Sit all the way down, then stand up tall.", note: "chair stands: didn't sit down fully" },
   cant_see_legs: { en: "I can't see your legs. Step back a bit.", note: "body out of frame" },
   more_light: { en: "It's a bit dark. Turn on a light so I can see you.", note: "low light" },
 

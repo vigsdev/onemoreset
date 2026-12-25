@@ -3,6 +3,7 @@ import { textToSpeech } from "@/lib/sarvam/tts";
 import { transliterate } from "@/lib/sarvam/translate";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
 import { DEFAULT_VOICE } from "@/lib/coach/voice-config";
+import { EX, type Exercise } from "@/lib/exercises";
 import { AGE_LABEL, WHY_LABEL, type AgeBand, type SuggestedPlan, type Why } from "@/lib/progress/profile";
 
 // The anna explains the user's new plan: Sarvam 105B writes it from the plan's real numbers,
@@ -19,7 +20,7 @@ const STYLE: Record<LangCode, string> = {
   "en-IN": "Write in simple Indian English. Style example (not content): 'Great! We start small today and add a little every day.'",
 };
 
-const NAME = { squat: "squats", pushup: "push-ups" } as const;
+const NAME = Object.fromEntries(Object.entries(EX).map(([k, v]) => [k, v.en])) as Record<Exercise, string>;
 
 function facts(r: PlanRequest) {
   const p = r.plan;

@@ -1,3 +1,4 @@
+import { EX, type Exercise } from "@/lib/exercises";
 import { chat, CHAT_FAST } from "@/lib/sarvam/chat";
 import { textToSpeech } from "@/lib/sarvam/tts";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
@@ -24,7 +25,7 @@ const PERSONA: Record<LangCode, string> = {
   "en-IN": "Write in simple Indian English. Example of the style (not content to copy): 'Great, you're here! Let's push a little harder today.' 'No problem. Take a breather, then we'll see.'",
 };
 
-const EXERCISE_NAME = { squat: "squats", pushup: "push-ups" } as const;
+const EXERCISE_NAME = Object.fromEntries(Object.entries(EX).map(([k, v]) => [k, v.en])) as Record<Exercise, string>;
 
 function facts(r: GreetRequest) {
   const s = r.summary;

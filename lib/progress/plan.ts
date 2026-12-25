@@ -4,7 +4,8 @@ import { adjustTarget, type CheckIn } from "./checkin";
 // "Anna remembers you": workout history, streak and a goal plan, kept on the device.
 // Everything here is pure (takes `now`), so it is easy to test. Storage lives in store.ts.
 
-export type Exercise = "squat" | "pushup";
+import type { Exercise } from "@/lib/exercises";
+export type { Exercise };
 
 export type WorkoutRecord = {
   at: string; // ISO time

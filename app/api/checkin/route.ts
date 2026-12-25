@@ -5,6 +5,7 @@ import { textToSpeech } from "@/lib/sarvam/tts";
 import { transliterate } from "@/lib/sarvam/translate";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
 import { DEFAULT_VOICE } from "@/lib/coach/voice-config";
+import { EX, type Exercise } from "@/lib/exercises";
 import { adjustTarget, FEELINGS, FEELING_MEANING, type Adjusted, type Feeling } from "@/lib/progress/checkin";
 
 // The daily check-in. Anna asks "how are you today?".
@@ -13,7 +14,7 @@ import { adjustTarget, FEELINGS, FEELING_MEANING, type Adjusted, type Feeling } 
 
 export type CheckInContext = {
   name: string | null;
-  exercise: "squat" | "pushup";
+  exercise: Exercise;
   base: number;
   goal: number;
   day: number;
@@ -28,7 +29,7 @@ export type CheckInContext = {
 export type CheckInResponse = { transcript: string; feeling: Feeling; adjusted: Adjusted; text: string; audio: string | null };
 
 const KEYTERMS = ["tired", "sore", "pain", "fine", "good", "great", "busy", "okay"];
-const NAME = { squat: "squats", pushup: "push-ups" } as const;
+const NAME = Object.fromEntries(Object.entries(EX).map(([k, v]) => [k, v.en])) as Record<Exercise, string>;
 
 const STYLE: Record<LangCode, string> = {
   "ta-IN":

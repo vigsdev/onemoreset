@@ -9,14 +9,15 @@ import { loadProgress, setChallenge } from "@/lib/progress/store";
 import { MealLog } from "./meal-log";
 import { suggestPlan } from "@/lib/progress/profile";
 import { ui } from "@/lib/i18n/ui";
+import { EX, EXERCISE_IDS } from "@/lib/exercises";
 import { CheckInCard, CheckInReply, RestWalk } from "./checkin";
 import { saveCheckIn } from "@/lib/progress/store";
 import type { CheckInResponse } from "@/app/api/checkin/route";
 
 type T = ReturnType<typeof ui>;
-const exName = (t: T, e: Exercise) => t(e === "squat" ? "squats" : "pushups");
+const exName = (t: T, e: Exercise) => t(EX[e].plural);
 const setsText = (t: T, n: number) => (n === 1 ? t("sets_one") : t("sets_n", { n }));
-const GOALS: Record<Exercise, number[]> = { squat: [50, 100, 150], pushup: [20, 30, 50] };
+const GOALS = Object.fromEntries(EXERCISE_IDS.map(e => [e, EX[e].goals])) as Record<Exercise, number[]>;
 
 /** Home: today's target, the goal plan, streak and recent workouts. Progress lives in localStorage. */
 export function Home() {
@@ -286,7 +287,7 @@ function GoalPicker({ t, onStart }: { t: T; onStart: (ex: Exercise, goal: number
         <p className="text-white/60">{t("pick_goal_sub")}</p>
       </div>
       <Row>
-        {(["squat", "pushup"] as Exercise[]).map(e => (
+        {EXERCISE_IDS.map(e => (
           <Pill key={e} on={e === ex} onClick={() => (setEx(e), setGoal(GOALS[e][1]))}>
             {exName(t, e)}
           </Pill>
@@ -314,7 +315,7 @@ function GoalPicker({ t, onStart }: { t: T; onStart: (ex: Exercise, goal: number
         {t("start_goal", { g: goal, ex: exName(t, ex) })}
       </button>
       <p className="-mt-2 text-center text-white/50">
-        {t("each_day", { ex: t(ex === "squat" ? "ex_squat" : "ex_pushup"), ramp: basePlan({ exercise: ex, goal, days, startedOn: "" }).join(" → ") })}
+        {t("each_day", { ex: t(EX[ex].label), ramp: basePlan({ exercise: ex, goal, days, startedOn: "" }).join(" → ") })}
       </p>
     </section>
   );

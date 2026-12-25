@@ -1,5 +1,6 @@
 "use client";
 
+import { EX, EXERCISE_IDS } from "@/lib/exercises";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { use, useEffect, useRef, useState } from "react";
@@ -14,7 +15,7 @@ import { loadProgress, saveProfile, setChallenge } from "@/lib/progress/store";
 type Step = "lang" | "name" | "age" | "why" | "weight" | "check";
 const ORDER: Step[] = ["lang", "name", "age", "why", "weight", "check"];
 const ASK: Record<Step, UiKey> = { lang: "ask_lang", name: "ask_name", age: "ask_age", why: "ask_why", weight: "ask_weight", check: "ask_check" };
-const exName = (t: ReturnType<typeof ui>, e: Exercise) => t(e === "squat" ? "squats" : "pushups");
+const exName = (t: ReturnType<typeof ui>, e: Exercise) => t(EX[e].plural);
 
 /** First-run setup: a few questions, a 30-second check, then a plan anna explains out loud. */
 export function Setup() {
@@ -256,7 +257,7 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
       {editing && (
         <div className="flex flex-col gap-4 rounded-3xl bg-white/5 p-5">
           <Row label={t("edit_exercise")}>
-            {(["squat", "pushup"] as Exercise[]).map(e => (
+            {EXERCISE_IDS.map(e => (
               <Chip key={e} on={e === exercise} onClick={() => setExercise(e)}>{exName(t, e)}</Chip>
             ))}
           </Row>

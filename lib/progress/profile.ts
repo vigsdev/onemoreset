@@ -1,3 +1,4 @@
+import { EX } from "@/lib/exercises";
 // Who the user is and the plan built from it. Pure functions, kept on the device.
 import type { Challenge, Exercise } from "./plan";
 import type { UiKey } from "@/lib/i18n/ui";
@@ -70,7 +71,7 @@ export function suggestPlan(p: Pick<Profile, "age" | "why" | "weightKg" | "basel
 
   let factor = AGE_FACTOR[p.age] * (gentle ? 0.8 : 1);
   if (p.why === "stronger") factor *= 1.1;
-  const goal = clamp(round5((base / 0.3) * factor), 15, Math.min(GOAL_LIMIT[p.age], exercise === "pushup" ? 60 : 150));
+  const goal = clamp(round5((base / 0.3) * factor), 15, Math.min(GOAL_LIMIT[p.age], EX[exercise].cap));
   if (p.age === "50s" || p.age === "60plus") reasons.push({ key: "reason_age_soft" });
   if (p.why === "lose_weight") reasons.push({ key: "reason_lose" });
 
