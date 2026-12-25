@@ -14,7 +14,7 @@ import { Gauge } from "@/components/arc/gauge/gauge";
 import { CoachBrain } from "@/lib/coach/brain";
 import { useCoachVoice } from "@/lib/coach/use-coach-voice";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
-import { ui } from "@/lib/i18n/ui";
+import { ui, type UiKey } from "@/lib/i18n/ui";
 import { summarizeSet, workoutFormScore, type SetStats } from "@/lib/workout/stats";
 import { fallbackDecision, type Decision, type DecideRequest } from "@/lib/workout/decide";
 import type { Intent, ReplyResult } from "@/lib/workout/reply";
@@ -26,14 +26,14 @@ import type { GreetRequest, GreetResponse } from "@/app/api/greet/route";
 type Exercise = "squat" | "pushup";
 type Phase = "setup" | "set" | "celebrate" | "rest" | "done";
 
-const EXERCISES: Record<Exercise, { label: string; joints: number[] }> = {
-  squat: { label: "Squats", joints: [LM.leftKnee, LM.rightKnee] },
-  pushup: { label: "Push-ups", joints: [LM.leftElbow, LM.rightElbow] },
+const EXERCISES: Record<Exercise, { label: UiKey; joints: number[] }> = {
+  squat: { label: "ex_squat", joints: [LM.leftKnee, LM.rightKnee] },
+  pushup: { label: "ex_pushup", joints: [LM.leftElbow, LM.rightElbow] },
 };
-const FLAG_TEXT: Record<FormFlag, string> = {
-  chest_up: "Chest up",
-  go_lower: "Go a bit lower",
-  back_straight: "Keep your back straight",
+const FLAG_TEXT: Record<FormFlag, UiKey> = {
+  chest_up: "flag_chest_up",
+  go_lower: "flag_go_lower",
+  back_straight: "flag_back_straight",
 };
 const REST_SECONDS = 30;
 const REPLY_HINT: Record<LangCode, string> = {
@@ -46,15 +46,15 @@ const TOMORROW_HINT: Record<LangCode, string> = {
   "hi-IN": "“हाँ, ज़रूर” or “देखते हैं”",
   "en-IN": "“Yes” or “Maybe”",
 };
-const INTENT_LABEL: Record<Intent, string> = {
-  yes: "See you tomorrow",
-  no: "Another day",
-  more: "One more set",
-  done: "Done for today",
-  tired: "Feeling tired",
-  pain: "Pain, stop",
-  repeat: "Say it again",
-  unclear: "Didn't catch that",
+const INTENT_LABEL: Record<Intent, UiKey> = {
+  yes: "intent_yes",
+  no: "intent_no",
+  more: "intent_more",
+  done: "intent_done",
+  tired: "intent_tired",
+  pain: "intent_pain",
+  repeat: "intent_repeat",
+  unclear: "intent_unclear",
 };
 const CELEBRATE_MS = 2200;
 /** The setup's fitness check: as many reps as you can in this many seconds. */
@@ -493,7 +493,7 @@ function WorkoutPage() {
         <div className="pointer-events-none absolute left-6 top-6 flex items-center gap-3 rounded-full bg-black/60 px-4 py-2 backdrop-blur">
           <span className="text-lg font-semibold">⚡ OneMoreSet</span>
           <span className="text-sm text-white/70">
-            {EXERCISES[exercise].label} · Set {setNumber}/{totalSets}
+            {t(EXERCISES[exercise].label)} · {t("set_of", { i: setNumber, n: totalSets })}
           </span>
           {voice.speaking && <span className="h-2 w-2 animate-pulse rounded-full" style={{ background: "var(--accent)" }} />}
         </div>
@@ -513,28 +513,28 @@ function WorkoutPage() {
               </div>
             ) : (
               <>
-              <Choice label="Coach language">
+              <Choice label={t("coach_language")}>
                 {(Object.keys(LANGUAGES) as LangCode[]).map(code => (
                   <Pill key={code} on={code === lang} onClick={() => setLang(code)}>
                     {LANGUAGES[code].label}
                   </Pill>
                 ))}
               </Choice>
-              <Choice label="Exercise">
+              <Choice label={t("edit_exercise")}>
                 {(Object.keys(EXERCISES) as Exercise[]).map(ex => (
                   <Pill key={ex} on={ex === exercise} onClick={() => setExercise(ex)}>
-                    {EXERCISES[ex].label}
+                    {t(EXERCISES[ex].label)}
                   </Pill>
                 ))}
               </Choice>
-              <Choice label="Reps per set">
+              <Choice label={t("reps_per_set")}>
                 {[...new Set([2, 5, 10, 15, 20, targetReps])].sort((a, b) => a - b).map(n => (
                   <Pill key={n} on={n === targetReps} onClick={() => setTargetReps(n)}>
                     {n}
                   </Pill>
                 ))}
               </Choice>
-              <Choice label="Sets">
+              <Choice label={t("sets_label")}>
                 {[...new Set([1, 2, 3, 4, 5, totalSets])].sort((a, b) => a - b).map(n => (
                   <Pill key={n} on={n === totalSets} onClick={() => setTotalSets(n)}>
                     {n}
@@ -559,7 +559,7 @@ function WorkoutPage() {
               className="mt-2 rounded-full px-10 py-4 text-xl font-semibold text-black"
               style={{ background: "var(--accent)" }}
             >
-              {test ? t("check_start_short") : "Start workout"}
+              {test ? t("check_start_short") : t("start_workout")}
             </button>
             <p className="text-sm text-white/50">
               {t("setup_tip")}
@@ -579,17 +579,17 @@ function WorkoutPage() {
           </div>
           {flag && (
             <div className="pointer-events-none absolute left-1/2 top-8 -translate-x-1/2 rounded-full border-2 border-[var(--accent)] bg-black/70 px-5 py-2 text-xl font-semibold">
-              ⚠️ {FLAG_TEXT[flag]}
+              ⚠️ {t(FLAG_TEXT[flag])}
             </div>
           )}
           {status === "running" && !inView && (
             <div className="pointer-events-none absolute inset-x-0 bottom-10 text-center text-2xl font-semibold">
-              Step back so I can see your whole body
+              {t("step_back_view")}
             </div>
           )}
           {status === "running" && inView && exercise === "pushup" && !positioned && (
             <div className="pointer-events-none absolute inset-x-0 bottom-10 text-center text-2xl font-semibold">
-              Get into push-up position, side-on to the camera
+              {t("pushup_position")}
             </div>
           )}
           {test && (
@@ -617,12 +617,12 @@ function WorkoutPage() {
               ✓
             </div>
             <p className="text-6xl font-bold">
-              <span style={{ color: "var(--accent)" }}>{last.reps}</span> reps
+              <span style={{ color: "var(--accent)" }}>{last.reps}</span> {t("reps_word")}
             </p>
             <p className="text-2xl font-semibold">
-              {setNumber >= totalSets ? "Last set done!" : `Set ${setNumber} complete!`}
+              {setNumber >= totalSets ? t("last_set_done") : t("set_complete", { n: setNumber })}
             </p>
-            <p className="text-lg text-white/70">Form score {last.formScore} / 100</p>
+            <p className="text-lg text-white/70">{t("form_score", { n: last.formScore })}</p>
           </div>
         </div>
       )}
@@ -635,26 +635,26 @@ function WorkoutPage() {
               {decision ? (
                 <Gauge
                   value={Math.round((stop ? 0 : decision.push) * 100)}
-                  label={stop ? "Let's stop here" : decision.push >= 0.7 ? "You've got one more set 💪" : decision.push >= 0.4 ? "One more? Your call" : "Enough for today"}
-                  detail={`Sarvam Prism · ${decision.source === "prism" ? `${decision.ms} ms` : "offline estimate"}`}
+                  label={stop ? t("g_stop") : decision.push >= 0.7 ? t("g_strong") : decision.push >= 0.4 ? t("g_ask") : t("g_enough")}
+                  detail={`Sarvam Prism · ${decision.source === "prism" ? `${decision.ms} ms` : t("offline")}`}
                   thresholds={[
-                    { from: 0, tone: "danger", label: "Rest" },
-                    { from: 40, tone: "warning", label: "Maybe" },
-                    { from: 70, tone: "accent", label: "Go for it" },
+                    { from: 0, tone: "danger", label: t("th_rest") },
+                    { from: 40, tone: "warning", label: t("th_maybe") },
+                    { from: 70, tone: "accent", label: t("th_go") },
                   ]}
                 />
               ) : (
-                <p className="text-lg text-white/60">Anna is checking your set…</p>
+                <p className="text-lg text-white/60">{t("checking_set")}</p>
               )}
             </div>
             <div className="flex flex-col items-center gap-5 text-center">
-              <p className="text-lg text-white/60">Rest</p>
+              <p className="text-lg text-white/60">{t("th_rest")}</p>
               <p className="inherit-type text-8xl font-bold tabular-nums" style={{ color: "var(--accent)" }}>
                 <AnimatedCounter value={restLeft} />
               </p>
               {last && (
                 <p className="text-white/60">
-                  Set {setNumber}: {last.reps} reps · form {last.formScore}
+                  {t("set_summary", { n: setNumber, reps: last.reps, f: last.formScore })}
                 </p>
               )}
               <div className="flex w-full max-w-xs flex-col gap-3">
@@ -664,11 +664,11 @@ function WorkoutPage() {
                     className="rounded-full px-8 py-4 text-lg font-semibold text-black"
                     style={{ background: "var(--accent)" }}
                   >
-                    {isLastPlanned ? "▶ One more set" : `▶ Start set ${setNumber + 1}`}
+                    {isLastPlanned ? t("one_more_btn") : t("start_set_n", { n: setNumber + 1 })}
                   </button>
                 )}
                 <button onClick={() => finishWorkout()} className="rounded-full border border-white/25 px-8 py-4 text-lg font-semibold">
-                  Done for today
+                  {t("done_today")}
                 </button>
               </div>
             </div>
@@ -687,7 +687,7 @@ function WorkoutPage() {
               transition={{ delay: 0.1 }}
               className="text-3xl font-semibold"
             >
-              {heard?.intent === "pain" ? "Let's stop here. Take care 🙏" : "Workout complete! 🎉"}
+              {heard?.intent === "pain" ? t("pain_title") : t("done_title")}
             </motion.p>
             <motion.p
               initial={{ scale: 0.4, opacity: 0 }}
@@ -699,19 +699,23 @@ function WorkoutPage() {
               {totalReps}
             </motion.p>
             <p className="text-xl">
-              {EXERCISES[exercise].label.toLowerCase()} · {sets.length} {sets.length === 1 ? "set" : "sets"} · form {workoutFormScore(sets)}
+              {t("done_summary", {
+                ex: t(exercise === "squat" ? "squats" : "pushups"),
+                sets: sets.length === 1 ? t("sets_one") : t("sets_n", { n: sets.length }),
+                f: workoutFormScore(sets),
+              })}
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               {sets.map((x, i) => (
                 <span key={i} className="rounded-full bg-white/10 px-3 py-1 text-sm text-white/80">
-                  Set {i + 1}: {x.reps} · form {x.formScore}
-                  {i >= totalSets && " · bonus 🔥"}
+                  {t("set_chip", { n: i + 1, reps: x.reps, f: x.formScore })}
+                  {i >= totalSets && t("bonus")}
                 </span>
               ))}
             </div>
 
             {/* Prism bonus offer */}
-            {bonus === "pending" && <p className="mt-4 text-white/50">Anna is checking if you&apos;ve got one more…</p>}
+            {bonus === "pending" && <p className="mt-4 text-white/50">{t("checking_more")}</p>}
             {bonus && bonus !== "pending" && bonus.safety < 0.5 && bonus.push >= 0.4 && (
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -723,24 +727,24 @@ function WorkoutPage() {
                 </div>
                 <div className="flex flex-col gap-2">
                   <p className="text-lg font-semibold">
-                    {bonus.push >= 0.7 ? "You've still got one more set in you 💪" : "One more set? Your call."}
+                    {bonus.push >= 0.7 ? t("still_one_more") : t("ask_call")}
                   </p>
                   <p className="text-xs text-white/50">
-                    Sarvam Prism · {bonus.source === "prism" ? `${bonus.ms} ms` : "offline estimate"}
+                    Sarvam Prism · {bonus.source === "prism" ? `${bonus.ms} ms` : t("offline")}
                   </p>
                   <button
                     onClick={() => startSet(setNumber + 1)}
                     className="self-start rounded-full px-6 py-2 font-semibold text-black"
                     style={{ background: "var(--accent)" }}
                   >
-                    ▶ One more set
+                    {t("one_more_btn")}
                   </button>
                 </div>
               </motion.div>
             )}
             {bonus && bonus !== "pending" && (bonus.safety >= 0.5 || bonus.push < 0.4) && (
               <p className="mt-4 text-white/60">
-                {bonus.safety >= 0.5 ? "Let's stop here and rest. Take care." : "That's enough for today. Rest well!"}
+                {bonus.safety >= 0.5 ? t("stop_rest") : t("enough_rest")}
               </p>
             )}
 
@@ -750,13 +754,13 @@ function WorkoutPage() {
                 onClick={() => voice.stop()}
                 className="rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
               >
-                Home
+                {t("home")}
               </Link>
               <button
                 onClick={() => go("setup")}
                 className="rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
               >
-                New workout
+                {t("new_workout")}
               </button>
             </div>
           </div>
@@ -772,6 +776,7 @@ function WorkoutPage() {
           hint={tomorrowOpen ? TOMORROW_HINT[lang] : REPLY_HINT[lang]}
           heard={heard}
           canListen={listenOpen}
+          t={t}
           onListen={() => {
             tries.current = 0;
             void listenRef.current();
@@ -784,11 +789,12 @@ function WorkoutPage() {
         <div className="absolute inset-0 grid place-items-center bg-black/80 p-8 text-center">
           <div>
             <p className="text-2xl font-semibold">
-              {status === "loading" && "Starting camera…"}
-              {status === "denied" && "Camera access is blocked"}
-              {status === "error" && "Something went wrong"}
+              {status === "loading" && t("cam_loading")}
+              {status === "denied" && t("cam_denied")}
+              {status === "error" && t("cam_error")}
             </p>
-            {message && <p className="mt-2 text-white/60">{message}</p>}
+            {status === "denied" && <p className="mt-2 text-white/60">{t("cam_denied_help")}</p>}
+            {status === "error" && message && <p className="mt-2 text-white/60">{message}</p>}
           </div>
         </div>
       )}
@@ -852,6 +858,7 @@ function VoiceReply({
   heard,
   canListen,
   onListen,
+  t,
 }: {
   state: ListenState;
   level: number;
@@ -860,6 +867,7 @@ function VoiceReply({
   heard: ReplyResult | null;
   canListen: boolean;
   onListen: () => void;
+  t: ReturnType<typeof ui>;
 }) {
   return (
     <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-3 px-6 text-center">
@@ -867,7 +875,7 @@ function VoiceReply({
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-1">
           <p className="text-xl font-semibold">“{heard.transcript || "…"}”</p>
           <p className="text-sm text-white/60">
-            → {INTENT_LABEL[heard.intent]} · Saaras {heard.ms.stt} ms · Prism {heard.ms.prism} ms
+            → {t(INTENT_LABEL[heard.intent])} · Saaras {heard.ms.stt} ms · Prism {heard.ms.prism} ms
           </p>
         </motion.div>
       )}
@@ -880,18 +888,18 @@ function VoiceReply({
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
           />
           <div className="text-left">
-            <p className="text-lg font-semibold">Listening…</p>
-            <p className="text-sm text-white/60">Say {hint}</p>
+            <p className="text-lg font-semibold">{t("listening")}</p>
+            <p className="text-sm text-white/60">{t("say_hint", { hint })}</p>
           </div>
         </div>
       )}
-      {state === "thinking" && <p className="text-lg text-white/70">Anna is thinking…</p>}
+      {state === "thinking" && <p className="text-lg text-white/70">{t("thinking")}</p>}
       {state === "idle" && canListen && available && (
         <button onClick={onListen} className="rounded-full border border-white/25 bg-black/40 px-5 py-2 text-sm backdrop-blur hover:bg-white/10">
-          🎙 Answer by voice · {hint}
+          {t("answer_voice", { hint })}
         </button>
       )}
-      {!available && <p className="text-sm text-white/50">Mic is blocked. Use the buttons instead.</p>}
+      {!available && <p className="text-sm text-white/50">{t("mic_blocked")}</p>}
     </div>
   );
 }
