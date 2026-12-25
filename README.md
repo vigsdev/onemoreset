@@ -4,7 +4,7 @@
 
 Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon) · Track: **Resolution 02 · Hit the Gym**
 
-**Try it:** _live link coming soon_
+**Try it:** [oms.vigs.dev](https://oms.vigs.dev) (laptop or phone, Chrome works best)
 
 ---
 
