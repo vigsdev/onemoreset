@@ -64,20 +64,20 @@ function SetupScreen() {
   const i = ORDER.indexOf(step);
   return (
     <>
-    <NavBar right={<span className="text-sm text-white/45">{t("step_of", { i: i + 1, n: ORDER.length })}</span>} />
+    <NavBar right={<span className="t-small">{t("step_of", { i: i + 1, n: ORDER.length })}</span>} />
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-5 py-8 sm:px-8 sm:py-12">
       <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
         <div className="h-full rounded-full transition-all" style={{ width: `${((i + 1) / ORDER.length) * 100}%`, background: "var(--accent)" }} />
       </div>
 
-      <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{step === "lang" ? "மொழி · भाषा · Language" : t(ASK[step])}</h1>
+      <h1 className="t-heading">{step === "lang" ? "மொழி · भाषा · Language" : t(ASK[step])}</h1>
 
       {step === "lang" && (
         <Grid>
           {(Object.keys(LANGUAGES) as LangCode[]).map(code => (
             <Option key={code} on={code === lang} onClick={() => (setLang(code), next())}>
               {LANGUAGES[code].label}
-              <span className="block text-sm font-normal text-white/50">{LANGUAGES[code].english}</span>
+              <span className="t-small mt-1 block font-normal">{LANGUAGES[code].english}</span>
             </Option>
           ))}
         </Grid>
@@ -120,12 +120,12 @@ function SetupScreen() {
 
       {step === "minutes" && (
         <>
-          <p className="-mt-4 text-white/55">{t("minutes_note")}</p>
+          <p className="t-body -mt-4">{t("minutes_note")}</p>
           <Grid>
             {MINUTES.map(m => (
               <Option key={m} on={m === minutes} onClick={() => (setMinutes(m), next())}>
                 {t("min_n", { n: m })}
-                <span className="block text-sm font-normal text-white/50">{t(`min_${m}`)}</span>
+                <span className="t-small mt-1 block font-normal">{t(`min_${m}`)}</span>
               </Option>
             ))}
           </Grid>
@@ -145,17 +145,17 @@ function SetupScreen() {
               placeholder="65"
               className="h-16 w-40 rounded-2xl bg-white/5 px-5 text-2xl tabular-nums outline-none placeholder:text-white/30 focus:ring-2 focus:ring-[var(--accent)]"
             />
-            <span className="text-2xl text-white/60">kg</span>
+            <span className="t-title text-white/60">kg</span>
           </div>
-          <p className="text-white/50">{t("weight_note")}</p>
+          <p className="t-body">{t("weight_note")}</p>
           <Primary>{weight ? t("next") : t("skip")}</Primary>
         </form>
       )}
 
       {step === "check" && (
         <div className="flex flex-col gap-5">
-          <p className="text-xl text-white/80">{t("check_body")}</p>
-          <ul className="flex flex-col gap-1 text-white/55">
+          <p className="t-title font-normal text-white/85">{t("check_body")}</p>
+          <ul className="t-body flex flex-col gap-1">
             <li>{t("tip_sideways")}</li>
             <li>{t("tip_body")}</li>
             <li>{t("tip_pain")}</li>
@@ -238,17 +238,17 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
     <main className={`${PAGE} grid gap-8 lg:grid-cols-2 lg:items-start`}>
       <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-2">
-        <p className="text-white/55">{saved.name ? t("plan_for", { name: saved.name }) : t("plan_for_anon")}</p>
-        <h1 className="text-4xl font-bold leading-tight">
+        <p className="t-label">{saved.name ? t("plan_for", { name: saved.name }) : t("plan_for_anon")}</p>
+        <h1 className="t-heading">
           {t("plan_goal", { goal, ex: exName(t, exercise) })}
-          <span className="block text-white/60">{t("plan_by", { days })}</span>
+          <span className="block text-white/55">{t("plan_by", { days })}</span>
         </h1>
       </div>
 
       <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${days}, minmax(0, 1fr))` }}>
         {ramp.map((n, i) => (
           <div key={i} className="flex flex-col items-center gap-1 rounded-2xl bg-white/5 py-3">
-            <span className="text-xs text-white/45">{t("day_n", { n: i + 1 })}</span>
+            <span className="t-small text-xs">{t("day_n", { n: i + 1 })}</span>
             <span className="text-lg font-bold tabular-nums" style={{ color: i === ramp.length - 1 ? "var(--accent)" : undefined }}>
               {n}
             </span>
@@ -259,7 +259,7 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
       {line && (
         <button
           onClick={() => audio.current && ((audio.current.currentTime = 0), audio.current.play())}
-          className="flex items-start gap-4 rounded-2xl px-5 py-4 text-left text-lg leading-snug"
+          className="t-body flex items-start gap-4 rounded-2xl px-5 py-4 text-left text-white/90"
           style={{ background: "var(--accent-subtle)" }}
           aria-label={t("plan_play_again")}
         >
@@ -273,7 +273,7 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
         </button>
       )}
 
-      <ul className="flex flex-col gap-2 text-white/65">
+      <ul className="t-body flex flex-col gap-2">
         {suggested.reasons.map(r => (
           <li key={r.key}>· {t(r.key, { n: r.n ?? "" })}</li>
         ))}
@@ -283,7 +283,7 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
 
       <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-4 rounded-3xl bg-white/5 p-6">
-        <p className="text-white/60">{t("day_n", { n: 1 })}</p>
+        <p className="t-label">{t("day_n", { n: 1 })}</p>
         <SessionList t={t} blocks={dayOne} minutes={minutes} />
       </section>
 
@@ -321,7 +321,7 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
           {editing ? t("save_plan") : t("sounds_good")}
         </button>
       </div>
-      <p className="text-sm text-white/40">{t("plan_disclaimer")}</p>
+      <p className="t-small">{t("plan_disclaimer")}</p>
       <div className="flex flex-wrap gap-2">
         <ActionButton icon={<ReplayIcon />} onClick={onRedo}>
           {t("redo_setup")}
@@ -345,7 +345,7 @@ function Option({ on, onClick, children }: { on: boolean; onClick: () => void; c
   return (
     <button
       onClick={onClick}
-      className="min-h-16 rounded-2xl border-2 px-5 py-4 text-left text-xl font-semibold transition-colors"
+      className="min-h-16 rounded-2xl border-2 px-5 py-4 text-left text-lg font-semibold transition-colors"
       style={{ borderColor: on ? "var(--accent)" : "rgb(255 255 255 / .12)", background: on ? "var(--accent-subtle)" : "rgb(255 255 255 / .03)" }}
     >
       {children}
@@ -370,7 +370,7 @@ function Primary({ children, disabled, onClick }: { children: React.ReactNode; d
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <span className="text-white/60">{label}</span>
+      <span className="t-small">{label}</span>
       <span className="flex gap-2">{children}</span>
     </div>
   );

@@ -27,11 +27,11 @@ export function Welcome({ t, lang }: { t: T; lang: LangCode }) {
     <div className="flex flex-col gap-14 lg:gap-20">
       <section className="grid items-center gap-6 sm:gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="order-2 flex flex-col gap-6 lg:order-1">
-          <p className="text-sm font-semibold uppercase tracking-wide" style={{ color: "var(--accent)" }}>
+          <p className="t-label" style={{ color: "var(--accent)" }}>
             {t("welcome_kicker")}
           </p>
           <h1 className="text-6xl font-bold leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">{t("welcome_title")}</h1>
-          <p className="max-w-xl text-xl leading-relaxed text-white/65">{t("welcome_body")}</p>
+          <p className="t-body max-w-xl text-lg sm:text-xl">{t("welcome_body")}</p>
           <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center">
             <Link
               href="/setup"
@@ -72,19 +72,19 @@ export function Welcome({ t, lang }: { t: T; lang: LangCode }) {
       </section>
 
       <section className="flex flex-col gap-5">
-        <p className="text-sm font-medium uppercase tracking-wide text-white/50">{t("how_title")}</p>
+        <p className="t-label">{t("how_title")}</p>
         <ol className="grid gap-3 md:grid-cols-3">
           {([1, 2, 3] as const).map(n => (
             <li key={n} className="flex flex-col gap-3 rounded-3xl bg-white/5 p-6">
               <span className="grid h-10 w-10 place-items-center rounded-xl text-sm font-bold text-black" style={{ background: "var(--accent)" }}>
                 {String(n).padStart(2, "0")}
               </span>
-              <p className="text-xl font-semibold">{t(`how_${n}_t`)}</p>
-              <p className="text-white/55">{t(`how_${n}_b`)}</p>
+              <p className="t-title text-lg">{t(`how_${n}_t`)}</p>
+              <p className="t-body">{t(`how_${n}_b`)}</p>
             </li>
           ))}
         </ol>
-        <p className="flex items-center gap-2 text-sm text-white/45">
+        <p className="t-small flex items-center gap-2">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <rect x="5" y="11" width="14" height="10" rx="2" />
             <path d="M8 11V7a4 4 0 0 1 8 0v4" />

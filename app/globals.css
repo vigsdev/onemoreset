@@ -209,3 +209,13 @@ body {
   font-variant-numeric: tabular-nums;
   color: var(--accent);
 }
+/* Page heading: one per screen. Semibold for the same reason as t-title. */
+@utility t-heading {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 600;
+  color: #fff;
+  @media (width >= 40rem) {
+    font-size: 2.25rem;
+  }
+}
