@@ -3,7 +3,7 @@ import { angle } from "@/lib/pose/angles";
 import { LM } from "@/lib/pose/landmarks";
 import { SquatEngine } from "@/lib/pose/engines/squat";
 import type { EngineEvent } from "@/lib/pose/engines/types";
-import { squatFrame, squatRep, sweep } from "./pose-fixtures";
+import { fakeKneeFrame, squatFrame, squatRep, sweep } from "./pose-fixtures";
 
 const clocks = new WeakMap<SquatEngine, number>();
 
@@ -83,5 +83,27 @@ describe("SquatEngine", () => {
       events.push(...run(sweep(175, 175, 200), { visibility: 0.1 }, engine).events);
     }
     expect(events.filter(e => e.type === "visibility" && e.visible)).toHaveLength(0);
+  });
+
+  it("does not count a knee that bends while the hips stay put (a hand read as a knee)", () => {
+    const engine = new SquatEngine();
+    let t = 1000;
+    const angle = (f: ReturnType<typeof fakeKneeFrame>) => {
+      const k = f[LM.leftKnee], h = f[LM.leftHip], a = f[LM.leftAnkle];
+      const v1 = [h.x - k.x, h.y - k.y], v2 = [a.x - k.x, a.y - k.y];
+      return (Math.acos((v1[0] * v2[0] + v1[1] * v2[1]) / (Math.hypot(...v1) * Math.hypot(...v2))) * 180) / Math.PI;
+    };
+    expect(angle(fakeKneeFrame(90))).toBeCloseTo(90, 3);
+    for (const a of [...sweep(175, 175, 500), ...Array.from({ length: 4 }, () => squatRep()).flat()])
+      engine.update(fakeKneeFrame(a), (t += 33));
+    expect(engine.count).toBe(0);
+  });
+
+  it("still counts real squats after standing for a while", () => {
+    const engine = new SquatEngine();
+    let t = 1000;
+    for (const a of [...sweep(175, 175, 1000), ...Array.from({ length: 3 }, () => squatRep(100)).flat()])
+      engine.update(squatFrame(a), (t += 33));
+    expect(engine.count).toBe(3);
   });
 });

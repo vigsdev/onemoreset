@@ -23,12 +23,16 @@ export const SQUAT: AngleEngineConfig = {
   /** Some forward lean is natural in a squat. */
   formGood: 30,
   shallowFlag: "go_lower",
+  /** A real squat drops the hips about 35–50% of leg length; a hand mistaken for a knee drops them 0. */
+  minDrop: 0.18,
   measure(l: Landmark[]) {
     const legs = SIDES.map(s => s.slice(0, 3));
     const knee = bothSides(l, legs, p => visible(p), ([h, k, a]) => angle(l[h], l[k], l[a]));
     if (knee === null) return null;
     const lean = bothSides(l, SIDES, p => visible(p), ([h, , , s]) => leanFromVertical(l[s], l[h])) ?? 0;
-    return { angle: knee, form: lean };
+    const hipY = bothSides(l, legs, p => visible(p), ([h]) => l[h].y) ?? undefined;
+    const leg = bothSides(l, legs, p => visible(p), ([h, , a]) => Math.hypot(l[h].x - l[a].x, l[h].y - l[a].y)) ?? undefined;
+    return { angle: knee, form: lean, hipY, leg };
   },
 };
 

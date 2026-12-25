@@ -75,3 +75,23 @@ export function standingArmFrame(elbowDeg: number): Landmark[] {
   }
   return f;
 }
+
+/**
+ * Standing still while the tracked knee point jumps sideways (e.g. a hand read as a knee): the knee angle
+ * reads `kneeDeg`, but the hips and ankles never move.
+ */
+export function fakeKneeFrame(kneeDeg: number, visibility = 0.99): Landmark[] {
+  const hip = { x: 0.5, y: 0.5 }, ankle = { x: 0.5, y: 0.9 };
+  const d = kneeDeg >= 179.9 ? 0 : 0.2 / Math.tan(rad(kneeDeg / 2));
+  const knee = { x: 0.5 + d, y: 0.7 };
+  const shoulder = { x: 0.5, y: 0.25 };
+  const frame: Landmark[] = Array.from({ length: 33 }, () => ({ x: 0, y: 0, visibility: 0 }));
+  const set = (i: number, p: { x: number; y: number }) => (frame[i] = { ...p, visibility });
+  for (const [sh, h, k, a] of [
+    [LM.leftShoulder, LM.leftHip, LM.leftKnee, LM.leftAnkle],
+    [LM.rightShoulder, LM.rightHip, LM.rightKnee, LM.rightAnkle],
+  ]) {
+    set(sh, shoulder); set(h, hip); set(k, knee); set(a, ankle);
+  }
+  return frame;
+}

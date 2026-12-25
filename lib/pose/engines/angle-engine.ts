@@ -7,6 +7,9 @@ export type Measurement = {
   angle: number;
   /** Form metric for this frame (bigger = worse), e.g. torso lean or hip-line deviation. */
   form: number;
+  /** Optional body check: hip height (image y, grows downward) and leg length, to confirm the body really moved. */
+  hipY?: number;
+  leg?: number;
 };
 
 export type AngleEngineConfig = {
@@ -41,6 +44,11 @@ export type AngleEngineConfig = {
    */
   ready?(landmarks: Landmark[]): boolean;
   readyMs?: number;
+  /**
+   * Optional: the hips must drop at least this share of the standing leg length during a rep.
+   * Stops a mis-tracked joint (a hand read as a knee) from counting as a squat.
+   */
+  minDrop?: number;
 };
 
 const VISIBLE_STEADY_MS = 500;
@@ -60,6 +68,9 @@ export class AngleRepEngine implements RepEngine {
   private lastSeen = 0;
   private hidden = false;
   private seenSince = 0;
+  private baseHip: number | null = null;
+  private baseLeg = 0;
+  private maxDrop = 0;
   private positioned = false;
   private posSince = 0;
   private posValue: boolean | null = null;
@@ -99,6 +110,17 @@ export class AngleRepEngine implements RepEngine {
 
     const a = this.ema.next(m.angle);
 
+    // Standing baseline for the hip-drop check: learned while standing tall, so it follows the user moving around.
+    let drop = 0;
+    if (m.hipY !== undefined && m.leg) {
+      if (this.phase === "up" && a > c.up) {
+        this.baseHip = this.baseHip === null ? m.hipY : this.baseHip * 0.8 + m.hipY * 0.2;
+        this.baseLeg = this.baseLeg ? this.baseLeg * 0.8 + m.leg * 0.2 : m.leg;
+      }
+      if (this.baseHip !== null && this.baseLeg) drop = (m.hipY - this.baseHip) / this.baseLeg;
+    }
+    if (a < c.attempt) this.maxDrop = Math.max(this.maxDrop, drop);
+
     if (this.phase === "up") {
       if (a < c.attempt && this.minAngle === 180) this.repStart = t;
       if (a < c.attempt) {
@@ -120,7 +142,8 @@ export class AngleRepEngine implements RepEngine {
       this.worstForm = Math.max(this.worstForm, m.form);
       if (a > c.up) {
         const durationMs = t - this.repStart;
-        if (durationMs >= c.minRepMs) {
+        const bodyMoved = !c.minDrop || this.baseHip === null || this.maxDrop >= c.minDrop;
+        if (durationMs >= c.minRepMs && bodyMoved) {
           const flags: FormFlag[] = this.worstForm > c.formLimit ? [c.formFlag] : [];
           const quality = repQuality(c, this.minAngle, this.worstForm);
           const rep: Rep = { t, durationMs, minAngle: Math.round(this.minAngle), flags, quality };
@@ -150,6 +173,7 @@ export class AngleRepEngine implements RepEngine {
   }
 
   private resetRep() {
+    this.maxDrop = 0;
     this.minAngle = 180;
     this.worstForm = 0;
     this.bottomSince = 0;
@@ -163,6 +187,8 @@ export class AngleRepEngine implements RepEngine {
     this.hidden = false;
     this.seenSince = 0;
     this.lastSeen = 0;
+    this.baseHip = null;
+    this.baseLeg = 0;
     this.positioned = false;
     this.posSince = 0;
     this.posValue = null;
