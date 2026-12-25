@@ -62,3 +62,16 @@ export function pushupFrame(elbowDeg: number, bendDeg = 0, visibility = 0.99): L
 export function pushupRep(bottom = 75, downMs = 600, holdMs = 150, upMs = 600): number[] {
   return [...sweep(170, bottom, downMs), ...sweep(bottom, bottom, holdMs), ...sweep(bottom, 170, upMs), ...sweep(170, 170, 300)];
 }
+
+/** Standing upright with the elbow at elbowDeg, like arms swinging while walking toward the camera. */
+export function standingArmFrame(elbowDeg: number): Landmark[] {
+  const f = pushupFrame(elbowDeg);
+  for (const [s, h, a] of [
+    [LM.leftShoulder, LM.leftHip, LM.leftAnkle],
+    [LM.rightShoulder, LM.rightHip, LM.rightAnkle],
+  ]) {
+    f[h] = { ...f[h], x: f[s].x, y: f[s].y + 0.25 };
+    f[a] = { ...f[a], x: f[s].x, y: f[s].y + 0.5 };
+  }
+  return f;
+}

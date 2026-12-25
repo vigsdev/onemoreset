@@ -7,7 +7,9 @@ export type Rep = { t: number; durationMs: number; minAngle: number; flags: Form
 export type EngineEvent =
   | { type: "rep"; count: number; rep: Rep }
   | { type: "form"; flag: FormFlag }
-  | { type: "visibility"; visible: boolean };
+  | { type: "visibility"; visible: boolean }
+  /** In / out of the starting position (only for exercises with a position check, e.g. push-ups). */
+  | { type: "position"; ready: boolean };
 
 export type EngineFrame = {
   /** Main joint angle shown on screen (e.g. knee for squats), smoothed. null when not visible. */

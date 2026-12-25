@@ -50,6 +50,7 @@ export default function WorkoutPage() {
   const [restLeft, setRestLeft] = useState(REST_SECONDS);
   const [flag, setFlag] = useState<FormFlag | null>(null);
   const [inView, setInView] = useState(true);
+  const [positioned, setPositioned] = useState(false);
   const [status, setStatus] = useState<CameraStatus>("loading");
   const [message, setMessage] = useState<string>();
   const reps = useRef<Rep[]>([]);
@@ -66,6 +67,7 @@ export default function WorkoutPage() {
       brain.newSet(targetReps);
       reps.current = [];
       setCount(0);
+      setPositioned(false);
       setDecision(null);
       setSetNumber(n);
       go("set");
@@ -129,6 +131,7 @@ export default function WorkoutPage() {
         if (e.count >= targetReps) finishSet();
       }
       if (e.type === "visibility") setInView(e.visible);
+      if (e.type === "position") setPositioned(e.ready);
       if (e.type === "form") {
         setFlag(e.flag);
         clearTimeout(flagTimer.current);
@@ -235,6 +238,11 @@ export default function WorkoutPage() {
           {status === "running" && !inView && (
             <div className="pointer-events-none absolute inset-x-0 bottom-10 text-center text-2xl font-semibold">
               Step back so I can see your whole body
+            </div>
+          )}
+          {status === "running" && inView && exercise === "pushup" && !positioned && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-10 text-center text-2xl font-semibold">
+              Get into push-up position, side-on to the camera
             </div>
           )}
           <button

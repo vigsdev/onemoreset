@@ -30,6 +30,13 @@ export type AngleEngineConfig = {
   shallowFlag: FormFlag;
   /** Returns null when the needed landmarks aren't visible. */
   measure(landmarks: Landmark[]): Measurement | null;
+  /**
+   * Optional starting-position check (e.g. body horizontal for push-ups). Reps only count after it has
+   * held for `readyMs`; losing it for longer than `readyMs` cancels any rep in progress.
+   * Stops walking or arm-swinging from being counted.
+   */
+  ready?(landmarks: Landmark[]): boolean;
+  readyMs?: number;
 };
 
 /**
@@ -46,6 +53,9 @@ export class AngleRepEngine implements RepEngine {
   private worstForm = 0;
   private lastSeen = 0;
   private hidden = false;
+  private positioned = false;
+  private posSince = 0;
+  private posValue: boolean | null = null;
 
   constructor(private cfg: AngleEngineConfig) {}
 
@@ -65,6 +75,13 @@ export class AngleRepEngine implements RepEngine {
     if (this.hidden) {
       this.hidden = false;
       events.push({ type: "visibility", visible: true });
+    }
+
+    if (c.ready && !this.checkPosition(c.ready(landmarks), t, events)) {
+      this.ema.reset();
+      this.phase = "up";
+      this.resetRep();
+      return { angle: null, phase: this.phase, depthReached: false, events };
     }
 
     const a = this.ema.next(m.angle);
@@ -105,6 +122,19 @@ export class AngleRepEngine implements RepEngine {
     return { angle: a, phase: this.phase, depthReached: a < c.down, events };
   }
 
+  /** Debounced position state: it must hold (or be lost) for `readyMs` before it flips. Emits a "position" event on change. */
+  private checkPosition(now: boolean, t: number, events: EngineEvent[]) {
+    if (now !== this.posValue) {
+      this.posValue = now;
+      this.posSince = t;
+    }
+    if (now !== this.positioned && t - this.posSince >= (this.cfg.readyMs ?? 400)) {
+      this.positioned = now;
+      events.push({ type: "position", ready: now });
+    }
+    return this.positioned;
+  }
+
   private resetRep() {
     this.minAngle = 180;
     this.worstForm = 0;
@@ -118,6 +148,9 @@ export class AngleRepEngine implements RepEngine {
     this.resetRep();
     this.hidden = false;
     this.lastSeen = 0;
+    this.positioned = false;
+    this.posSince = 0;
+    this.posValue = null;
   }
 }
 

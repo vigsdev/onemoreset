@@ -6,6 +6,13 @@ const ARMS = [
   [LM.leftShoulder, LM.leftElbow, LM.leftWrist],
   [LM.rightShoulder, LM.rightElbow, LM.rightWrist],
 ];
+const TORSO = [
+  [LM.leftShoulder, LM.leftHip],
+  [LM.rightShoulder, LM.rightHip],
+];
+/** Torso steeper than this from horizontal = not in a push-up position (standing, walking, kneeling up). */
+const MAX_TORSO_TILT = 45;
+
 const BODY = [
   [LM.leftShoulder, LM.leftHip, LM.leftAnkle],
   [LM.rightShoulder, LM.rightHip, LM.rightAnkle],
@@ -29,6 +36,14 @@ export const PUSHUP: AngleEngineConfig = {
     const line = bothSides(l, BODY, p => visible(p), ([s, h, a]) => 180 - angle(l[s], l[h], l[a])) ?? 0;
     return { angle: elbow, form: line };
   },
+  ready(l: Landmark[]) {
+    // Raw normalized coords: in landscape this overstates the tilt a little, which only makes the check stricter.
+    const tilt = bothSides(l, TORSO, p => visible(p), ([s, h]) =>
+      (Math.atan2(Math.abs(l[s].y - l[h].y), Math.abs(l[s].x - l[h].x)) * 180) / Math.PI,
+    );
+    return tilt !== null && tilt <= MAX_TORSO_TILT;
+  },
+  readyMs: 400,
 };
 
 export class PushupEngine extends AngleRepEngine {
