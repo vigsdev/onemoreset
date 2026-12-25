@@ -197,6 +197,20 @@
     "anna": "कल मिलते हैं। इसी समय?",
     "chosen": "anna"
   },
+  "see_you_yes": {
+    "en": "Super! I'll be waiting. Rest well tonight.",
+    "mayura": "",
+    "anna": "बढ़िया! मैं इंतज़ार करूँगा। आज रात अच्छे से आराम कीजिए।",
+    "chosen": "anna",
+    "note": "hand-written"
+  },
+  "see_you_no": {
+    "en": "No problem. Come whenever you're ready, I'll be here.",
+    "mayura": "",
+    "anna": "कोई बात नहीं। जब मन करे तब आइए, मैं यहीं हूँ।",
+    "chosen": "anna",
+    "note": "hand-written"
+  },
   "ok_pause": {
     "en": "Okay, pausing.",
     "mayura": "Okay, pause कर रही हूँ।",

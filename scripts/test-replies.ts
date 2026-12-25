@@ -4,7 +4,8 @@ import { textToSpeech } from "../lib/sarvam/tts";
 import type { LangCode } from "../lib/sarvam/languages";
 
 const OUT = process.argv[2] ?? "/tmp";
-const CASES: [LangCode, string, string][] = [
+const ONLY = process.argv[3]; // optional: only run cases for this question
+const CASES: [LangCode, string, string, ("one_more" | "tomorrow")?][] = [
   ["ta-IN", "ஆமா அண்ணா, இன்னொரு செட் போடலாம்!", "more"],
   ["ta-IN", "போதும் அண்ணா, இன்னைக்கு இது போதும்.", "done"],
   ["ta-IN", "ரொம்ப களைப்பா இருக்கு அண்ணா.", "tired"],
@@ -12,6 +13,11 @@ const CASES: [LangCode, string, string][] = [
   ["hi-IN", "हाँ भैया, एक और सेट करते हैं!", "more"],
   ["hi-IN", "बस भैया, आज के लिए इतना काफी है।", "done"],
   ["en-IN", "Can you say that again?", "repeat"],
+  // Answers to "See you tomorrow. Same time?"
+  ["ta-IN", "கண்டிப்பா வருவேன் அண்ணா!", "yes", "tomorrow"],
+  ["ta-IN", "நாளைக்கு முடியாது, பாக்கலாம்.", "no", "tomorrow"],
+  ["hi-IN", "हाँ भैया, ज़रूर आऊँगा।", "yes", "tomorrow"],
+  ["en-IN", "Maybe, not sure about tomorrow.", "no", "tomorrow"],
 ];
 const context = {
   exercise: "squat",
@@ -21,7 +27,8 @@ const context = {
 };
 
 async function main() {
-  for (const [i, [lang, text, expect]] of CASES.entries()) {
+  for (const [i, [lang, text, expect, question = "one_more"]] of CASES.entries()) {
+    if (ONLY && question !== ONLY) continue;
     const audio = await textToSpeech({ text, lang, speaker: lang === "ta-IN" ? "arun_ta_customer" : undefined });
     const file = `${OUT}/reply-${i}.mp3`;
     writeFileSync(file, audio);
@@ -29,6 +36,7 @@ async function main() {
     form.append("audio", new Blob([new Uint8Array(audio)], { type: "audio/mpeg" }), "reply.mp3");
     form.append("lang", lang);
     form.append("context", JSON.stringify(context));
+    form.append("question", question);
     const r = await (await fetch("http://localhost:3001/api/reply", { method: "POST", body: form })).json();
     const ok = r.intent === expect ? "✓" : "✗";
     console.log(

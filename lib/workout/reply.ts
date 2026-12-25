@@ -10,7 +10,23 @@ export const INTENTS = {
   unclear: "Nothing clear, background noise, or unrelated speech.",
 } as const;
 
-export type Intent = keyof typeof INTENTS;
+/** Answers to "See you tomorrow. Same time?" */
+export const TOMORROW_INTENTS = {
+  yes: "Agrees to come back tomorrow (yes, sure, definitely, கண்டிப்பா, வருவேன், हाँ, ज़रूर).",
+  no: "Says no, not sure, maybe, or another day (இல்ல, பாக்கலாம், नहीं, देखते हैं).",
+  pain: "Mentions pain, injury, dizziness or feeling unwell.",
+  repeat: "Asks the coach to say it again.",
+  unclear: "Nothing clear, background noise, or unrelated speech.",
+} as const;
+
+/** Which question the coach just asked. */
+export type Question = "one_more" | "tomorrow";
+export const QUESTION_TEXT: Record<Question, string> = {
+  one_more: "One more set?",
+  tomorrow: "See you tomorrow. Same time?",
+};
+
+export type Intent = keyof typeof INTENTS | keyof typeof TOMORROW_INTENTS;
 
 export type ReplyResult = {
   transcript: string;

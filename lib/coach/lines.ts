@@ -50,6 +50,8 @@ export const LINES = {
   ask_meal_today: { en: "What did you eat today?", note: "opens meal log" },
   ask_meal_last_night: { en: "What did you eat last night?", note: "catch-up for missing dinner" },
   see_you_tomorrow: { en: "See you tomorrow. Same time?", note: "closing" },
+  see_you_yes: { en: "Super! I'll be waiting. Rest well tonight.", note: "user said yes to coming tomorrow" },
+  see_you_no: { en: "No problem. Come whenever you're ready, I'll be here.", note: "user said no or not sure about tomorrow" },
 
   // Voice command acknowledgements
   ok_pause: { en: "Okay, pausing.", note: "user said pause" },

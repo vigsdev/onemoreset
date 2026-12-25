@@ -2,7 +2,7 @@ import { speechToText } from "@/lib/sarvam/stt";
 import { decide, type PrismAnswer } from "@/lib/sarvam/prism";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
 import { fallbackDecision, type DecideRequest } from "@/lib/workout/decide";
-import { INTENTS, type Intent, type ReplyResult } from "@/lib/workout/reply";
+import { INTENTS, QUESTION_TEXT, TOMORROW_INTENTS, type Intent, type Question, type ReplyResult } from "@/lib/workout/reply";
 
 // The user answers "one more set?" out loud.
 // Saaras transcribes it in the chosen language, then one Prism call reads the
@@ -12,6 +12,8 @@ export async function POST(request: Request) {
   const audio = form.get("audio");
   const lang = String(form.get("lang") ?? "ta-IN") as LangCode;
   const ctx = JSON.parse(String(form.get("context") ?? "{}")) as DecideRequest;
+  const question: Question = form.get("question") === "tomorrow" ? "tomorrow" : "one_more";
+  const intents = question === "tomorrow" ? TOMORROW_INTENTS : INTENTS;
   if (!(audio instanceof Blob) || !(lang in LANGUAGES)) {
     return Response.json({ error: "audio and a supported lang are required" }, { status: 400 });
   }
@@ -50,7 +52,7 @@ export async function POST(request: Request) {
   try {
     const s = ctx.stats;
     const state = {
-      coach_question: "One more set?",
+      coach_question: QUESTION_TEXT[question],
       user_said: transcript,
       language: LANGUAGES[lang].label,
       exercise: ctx.exercise,
@@ -64,8 +66,8 @@ export async function POST(request: Request) {
     const a = await decide(state, {
       intent: {
         type: "choice",
-        instructions: "What does the user mean by what they said, in answer to the coach asking 'One more set?'",
-        criteria: INTENTS,
+        instructions: `What does the user mean by what they said, in answer to the coach asking '${QUESTION_TEXT[question]}'`,
+        criteria: intents,
       },
       push: {
         type: "noul",
@@ -78,7 +80,7 @@ export async function POST(request: Request) {
       },
     });
     const num = (x: PrismAnswer) => (x.type === "noul" ? x.noul : x.type === "score" ? x.score : 0);
-    const intent = a.intent.type === "choice" && a.intent.choice in INTENTS ? (a.intent.choice as Intent) : "unclear";
+    const intent = a.intent.type === "choice" && a.intent.choice in intents ? (a.intent.choice as Intent) : "unclear";
     const result: ReplyResult = {
       transcript,
       intent,

@@ -35,7 +35,16 @@ const REPLY_HINT: Record<LangCode, string> = {
   "hi-IN": "“हाँ भैया” or “बस”",
   "en-IN": "“One more” or “I'm done”",
 };
+const TOMORROW_HINT: Record<LangCode, string> = {
+  "ta-IN": "“கண்டிப்பா வருவேன்” or “பாக்கலாம்”",
+  "hi-IN": "“हाँ, ज़रूर” or “देखते हैं”",
+  "en-IN": "“Yes” or “Maybe”",
+};
+/** Saved on the device when the user promises to come back. "Anna remembers you" builds on this. */
+const PROMISE_KEY = "oms:next-session";
 const INTENT_LABEL: Record<Intent, string> = {
+  yes: "See you tomorrow",
+  no: "Another day",
   more: "One more set",
   done: "Done for today",
   tired: "Feeling tired",
@@ -77,6 +86,8 @@ export default function WorkoutPage() {
   const mic = useVoiceReply();
   const [heard, setHeard] = useState<ReplyResult | null>(null);
   const [hold, setHold] = useState(false);
+  /** The anna asked "See you tomorrow. Same time?" and is waiting for the answer. */
+  const [askTomorrow, setAskTomorrow] = useState(false);
   const lastReq = useRef<DecideRequest | null>(null);
   const askedFor = useRef("");
   const tries = useRef(0);
@@ -99,6 +110,7 @@ export default function WorkoutPage() {
       setDecision(null);
       setHeard(null);
       setHold(false);
+      setAskTomorrow(false);
       setSetNumber(n);
       go("set");
       say([{ kind: "line", id: n === 1 ? "lets_go" : "get_ready", priority: 0 }]);
@@ -143,18 +155,24 @@ export default function WorkoutPage() {
       go("done");
       voice.stop();
       say([{ kind: "line", id: closing, priority: 0 }]);
+      if (closing === "see_you_tomorrow") {
+        tries.current = 0;
+        setAskTomorrow(true);
+      }
     },
     [go, say, voice],
   );
 
   // Listen for a spoken answer, send it to Saaras + Prism, then act on what they meant.
   const listenAndAct = async () => {
+    const question = askTomorrow ? "tomorrow" : "one_more";
     const blob = await mic.listen();
     if (!blob) return;
     const form = new FormData();
     form.append("audio", blob, blob.type.includes("mp4") ? "reply.mp4" : "reply.webm");
     form.append("lang", lang);
     form.append("context", JSON.stringify(lastReq.current ?? {}));
+    form.append("question", question);
     let r: ReplyResult;
     try {
       const res = await fetch("/api/reply", { method: "POST", body: form });
@@ -171,6 +189,33 @@ export default function WorkoutPage() {
     const askAgain = () => {
       if (++tries.current < 3) askedFor.current = ""; // auto-listen again once the anna stops talking
     };
+    if (question === "tomorrow") {
+      switch (r.intent) {
+        case "yes": {
+          const next = new Date(Date.now() + 24 * 60 * 60 * 1000);
+          localStorage.setItem(PROMISE_KEY, JSON.stringify({ at: next.toISOString(), exercise, lang }));
+          say([{ kind: "line", id: "see_you_yes", priority: 0 }]);
+          setAskTomorrow(false);
+          break;
+        }
+        case "no":
+          say([{ kind: "line", id: "see_you_no", priority: 0 }]);
+          setAskTomorrow(false);
+          break;
+        case "pain":
+          say([{ kind: "line", id: "safety_stop", priority: 0 }]);
+          setAskTomorrow(false);
+          break;
+        case "repeat":
+          say([{ kind: "line", id: "see_you_tomorrow", priority: 0 }]);
+          askAgain();
+          break;
+        default:
+          say([{ kind: "line", id: "didnt_catch", priority: 0 }]);
+          askAgain();
+      }
+      return;
+    }
     switch (r.intent) {
       case "more":
         startSet(setNumber + 1);
@@ -180,6 +225,8 @@ export default function WorkoutPage() {
         else {
           setBonus(null);
           say([{ kind: "line", id: "see_you_tomorrow", priority: 0 }]);
+          tries.current = 0;
+          setAskTomorrow(true);
         }
         break;
       case "pain":
@@ -210,9 +257,11 @@ export default function WorkoutPage() {
   const offerOpen =
     (phase === "rest" && !!decision && decision.safety < 0.5) ||
     (phase === "done" && !!bonus && bonus !== "pending" && bonus.safety < 0.5 && bonus.push >= 0.4);
+  const tomorrowOpen = phase === "done" && askTomorrow;
+  const listenOpen = offerOpen || tomorrowOpen;
   useEffect(() => {
-    if (!offerOpen || voice.speaking || mic.state !== "idle") return;
-    const key = `${phase}-${setNumber}`;
+    if (!listenOpen || voice.speaking || mic.state !== "idle") return;
+    const key = tomorrowOpen ? "tomorrow" : `${phase}-${setNumber}`;
     if (askedFor.current === key) return;
     // Mark it asked only when listening starts: if the anna speaks again within the delay, this effect reruns and retries.
     const id = setTimeout(() => {
@@ -220,7 +269,7 @@ export default function WorkoutPage() {
       void listenRef.current();
     }, 400);
     return () => clearTimeout(id);
-  }, [offerOpen, voice.speaking, mic.state, phase, setNumber]);
+  }, [listenOpen, tomorrowOpen, voice.speaking, mic.state, phase, setNumber]);
 
   // Rest countdown. Between planned sets it starts the next set by itself; after the last set it waits for a choice.
   // The tick handler lives in a ref so the interval always sees the latest set number and decision.
@@ -333,6 +382,8 @@ export default function WorkoutPage() {
                 void mic.prepare();
                 askedFor.current = "";
                 tries.current = 0;
+                setAskTomorrow(false);
+                setHeard(null);
                 setSets([]);
                 startSet(1);
               }}
@@ -527,14 +578,14 @@ export default function WorkoutPage() {
       )}
 
       {/* Voice reply status */}
-      {(phase === "rest" || phase === "done") && (offerOpen || mic.state !== "idle" || heard) && (
+      {(phase === "rest" || phase === "done") && (listenOpen || mic.state !== "idle" || heard) && (
         <VoiceReply
           state={mic.state}
           level={mic.level}
           available={mic.available}
-          hint={REPLY_HINT[lang]}
+          hint={tomorrowOpen ? TOMORROW_HINT[lang] : REPLY_HINT[lang]}
           heard={heard}
-          canListen={offerOpen}
+          canListen={listenOpen}
           onListen={() => {
             tries.current = 0;
             void listenRef.current();

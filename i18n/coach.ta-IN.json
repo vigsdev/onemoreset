@@ -197,6 +197,20 @@
     "anna": "நாளைக்கு பாக்கலாம். அதே டைம்க்கு வருவீங்களா?",
     "chosen": "anna"
   },
+  "see_you_yes": {
+    "en": "Super! I'll be waiting. Rest well tonight.",
+    "mayura": "",
+    "anna": "சூப்பர்! நான் காத்திருப்பேன். நல்லா ரெஸ்ட் எடுங்க.",
+    "chosen": "anna",
+    "note": "hand-written"
+  },
+  "see_you_no": {
+    "en": "No problem. Come whenever you're ready, I'll be here.",
+    "mayura": "",
+    "anna": "பரவாயில்ல. எப்போ ரெடியோ அப்போ வாங்க, நான் இங்கேயே இருப்பேன்.",
+    "chosen": "anna",
+    "note": "hand-written"
+  },
   "ok_pause": {
     "en": "Okay, pausing.",
     "mayura": "சரி, pause பண்றேன்.",
