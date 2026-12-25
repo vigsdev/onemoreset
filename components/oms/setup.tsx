@@ -206,7 +206,8 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
 
   // Anna explains the suggested plan once, as soon as it's ready.
   useEffect(() => {
-    const req: PlanRequest = { lang, name: saved.name, age: saved.age, why: saved.why, tested: saved.baseline.squat, plan: suggested };
+    const session = buildSession({ age: saved.age, why: saved.why, minutes: saved.minutes ?? 10 }, suggested.exercise, suggested.firstDay);
+    const req: PlanRequest = { lang, name: saved.name, age: saved.age, why: saved.why, tested: saved.baseline.squat, plan: suggested, session };
     let live = true;
     fetch("/api/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(req) })
       .then(r => (r.ok ? (r.json() as Promise<PlanResponse>) : null))
