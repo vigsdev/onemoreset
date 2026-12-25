@@ -8,7 +8,7 @@ const rep = (count: number): EngineEvent => ({
   count,
   rep: { t: 0, durationMs: 1500, minAngle: 90, flags: [], quality: 100 },
 });
-const ids = (us: Utterance[]) => us.map(u => (u.kind === "count" ? u.n : u.id));
+const ids = (us: Utterance[]) => us.map(u => (u.kind === "count" ? u.n : u.kind === "line" ? u.id : "custom"));
 
 describe("CoachBrain", () => {
   it("counts every rep and adds cues near the end of a set", () => {

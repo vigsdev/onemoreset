@@ -1,0 +1,116 @@
+import { chat, CHAT_FAST } from "@/lib/sarvam/chat";
+import { textToSpeech } from "@/lib/sarvam/tts";
+import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
+import { DEFAULT_VOICE } from "@/lib/coach/voice-config";
+import type { Summary } from "@/lib/progress/plan";
+
+// "Anna remembers you": Sarvam 105B writes one personal line from the user's history,
+// and Bulbul speaks it in the anna's voice. Used when a workout starts and when it ends.
+
+export type GreetRequest = {
+  lang: LangCode;
+  moment: "start" | "finish";
+  summary: Summary;
+  /** Only for "finish": what was done in this workout. */
+  workout?: { totalReps: number; sets: number; formScore: number; bonusSets: number };
+};
+export type GreetResponse = { text: string; audio: string; ms: { chat: number; tts: number } };
+
+const PERSONA: Record<LangCode, string> = {
+  "ta-IN":
+    "Write in Tamil script, spoken Chennai Tamil, respectful plural (நீங்க, பண்ணீங்க). Write English words in Tamil script like the examples. Example lines: 'வொர்க்அவுட் முடிஞ்சது! உங்களை நினைச்சு பெருமைப்படுறேன்.' 'நோ ப்ராப்ளம். கொஞ்சம் மூச்சு வாங்கிட்டு அப்புறம் பாப்போம்.'",
+  "hi-IN":
+    "Write in Devanagari, everyday spoken Hindi, respectful (आप, कीजिए). You are their भैया, so never call them भैया. Example lines: 'वर्कआउट पूरा हुआ! मुझे आप पर गर्व है।' 'कोई बात नहीं। थोड़ा आराम कर लीजिए, फिर देखते हैं।'",
+  "en-IN": "Write in simple Indian English. Example lines: 'Workout complete! I'm proud of you.' 'No problem. Take a breather, then we'll see.'",
+};
+
+const EXERCISE_NAME = { squat: "squats", pushup: "push-ups" } as const;
+
+function facts(r: GreetRequest) {
+  const s = r.summary;
+  const f: string[] = [`Exercise: ${EXERCISE_NAME[s.exercise]}.`];
+  if (s.totalWorkouts === 0 && r.moment === "start") f.push("This is their very first workout with you.");
+  if (s.yesterday) f.push(`Yesterday they did ${s.yesterday} ${EXERCISE_NAME[s.exercise]}.`);
+  else if (s.lastWorkoutDay) f.push(`Their last ${EXERCISE_NAME[s.exercise]} workout was on ${s.lastWorkoutDay}, not yesterday.`);
+  if (s.streak >= 2) f.push(`They are on a ${s.streak}-day streak.`);
+  if (s.promisedToday && r.moment === "start") f.push("Yesterday they promised you they would come back today, and they kept the promise.");
+  if (s.challenge) {
+    const c = s.challenge;
+    f.push(`Their goal: ${c.goal} ${EXERCISE_NAME[s.exercise]} in a day, by day ${c.days}. Today is day ${Math.min(c.day, c.days)}.`);
+    f.push(`Today's target: ${c.target}. Done so far today: ${s.doneToday}.`);
+  }
+  if (r.moment === "finish" && r.workout) {
+    const w = r.workout;
+    f.push(`They just finished: ${w.totalReps} ${EXERCISE_NAME[s.exercise]} in ${w.sets} sets, form score ${w.formScore} out of 100.`);
+    if (w.bonusSets) f.push(`They did ${w.bonusSets} extra set(s) beyond the plan when you asked "one more set?".`);
+    if (s.yesterday && s.doneToday > s.yesterday) f.push(`That is ${s.doneToday - s.yesterday} more than yesterday.`);
+    if (s.challenge) {
+      const total = s.doneToday;
+      const t = s.challenge.target;
+      f.push(total >= t ? `They hit today's target (${total} of ${t}).` : `Today's total is ${total} of the ${t} target, ${t - total} to go.`);
+      if (total < s.challenge.goal) f.push(`${s.challenge.goal - total} more than today's total would reach the goal.`);
+    }
+  }
+  return f.join("\n");
+}
+
+/** Numbers the line uses must come from the facts, so the anna never makes up stats. */
+function numbersOk(line: string, known: string) {
+  const allowed = new Set(known.match(/\d+/g) ?? []);
+  return (line.match(/\d+/g) ?? []).every(n => allowed.has(n));
+}
+
+async function writeLine(r: GreetRequest, known: string) {
+  const rules = [
+    "You are 'anna', a warm older-brother workout coach in a home fitness app. Encouraging, a little playful, never shaming.",
+    PERSONA[r.lang],
+    r.moment === "start"
+      ? "Write a spoken greeting for the start of the workout: 1 or 2 short sentences, at most 14 words in total. Pick the one or two most motivating facts."
+      : "Write a spoken wrap-up for the end of the workout: 1 or 2 short sentences, at most 16 words in total. React to today compared with before, or progress to the goal. Do not say the workout is complete: another line already says that.",
+    "Use ONLY the facts given. If a fact is not given (a target, a goal, the time of day), do not mention it. Never invent numbers. Write numbers as digits.",
+    "Do not start with a greeting word like hello or good morning.",
+    "Reply with the line only: no quotes, no emoji, no explanation.",
+  ].join("\n");
+  for (const temperature of [0.6, 0.3]) {
+    const line = (
+      await chat({
+        model: CHAT_FAST,
+        temperature,
+        maxTokens: 100,
+        reasoningEffort: "none",
+        messages: [
+          { role: "system", content: rules },
+          { role: "user", content: known },
+        ],
+      })
+    )
+      .replace(/^["'“”]+|["'“”]+$/g, "")
+      .split("\n")[0]
+      .trim();
+    if (line && numbersOk(line, known) && line.split(/\s+/).length <= 22) return line;
+    console.warn("greet: rejected line:", line);
+  }
+  return "";
+}
+
+export async function POST(request: Request) {
+  const r = (await request.json()) as GreetRequest;
+  if (!(r.lang in LANGUAGES)) return Response.json({ error: "unsupported lang" }, { status: 400 });
+  const t0 = Date.now();
+  try {
+    const known = facts(r);
+    const text = await writeLine(r, known);
+    if (!text) throw new Error("empty line");
+    const t1 = Date.now();
+    const audio = await textToSpeech({ text, lang: r.lang, speaker: DEFAULT_VOICE[r.lang], pace: 1.05 });
+    const res: GreetResponse = {
+      text,
+      audio: `data:audio/mpeg;base64,${audio.toString("base64")}`,
+      ms: { chat: t1 - t0, tts: Date.now() - t1 },
+    };
+    return Response.json(res);
+  } catch (e) {
+    console.error("greet failed:", (e as Error).message);
+    return Response.json({ error: "greet failed" }, { status: 502 });
+  }
+}

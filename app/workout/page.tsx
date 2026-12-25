@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { PoseCamera, type CameraStatus } from "@/components/oms/pose-camera";
 import { SquatEngine } from "@/lib/pose/engines/squat";
@@ -16,6 +18,9 @@ import { summarizeSet, workoutFormScore, type SetStats } from "@/lib/workout/sta
 import { fallbackDecision, type Decision, type DecideRequest } from "@/lib/workout/decide";
 import type { Intent, ReplyResult } from "@/lib/workout/reply";
 import { useVoiceReply, type ListenState } from "@/lib/coach/use-voice-reply";
+import { summary } from "@/lib/progress/plan";
+import { loadProgress, saveWorkout, setPromise } from "@/lib/progress/store";
+import type { GreetRequest, GreetResponse } from "@/app/api/greet/route";
 
 type Exercise = "squat" | "pushup";
 type Phase = "setup" | "set" | "celebrate" | "rest" | "done";
@@ -40,8 +45,6 @@ const TOMORROW_HINT: Record<LangCode, string> = {
   "hi-IN": "“हाँ, ज़रूर” or “देखते हैं”",
   "en-IN": "“Yes” or “Maybe”",
 };
-/** Saved on the device when the user promises to come back. "Anna remembers you" builds on this. */
-const PROMISE_KEY = "oms:next-session";
 const INTENT_LABEL: Record<Intent, string> = {
   yes: "See you tomorrow",
   no: "Another day",
@@ -54,12 +57,39 @@ const INTENT_LABEL: Record<Intent, string> = {
 };
 const CELEBRATE_MS = 2200;
 
-export default function WorkoutPage() {
-  // Setup choices
-  const [exercise, setExercise] = useState<Exercise>("squat");
-  const [lang, setLang] = useState<LangCode>("ta-IN");
-  const [targetReps, setTargetReps] = useState(10);
-  const [totalSets, setTotalSets] = useState(3);
+export default function Page() {
+  return (
+    <Suspense fallback={<main className="fixed inset-0 bg-black" />}>
+      <WorkoutPage />
+    </Suspense>
+  );
+}
+
+const num = (v: string | null, min: number, max: number, fallback: number) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
+};
+
+/** Asks the 105B + Bulbul route for a personal line. Null if it fails, so callers fall back to fixed lines. */
+async function personalLine(req: GreetRequest): Promise<GreetResponse | null> {
+  try {
+    const r = await fetch("/api/greet", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(req) });
+    return r.ok ? ((await r.json()) as GreetResponse) : null;
+  } catch {
+    return null;
+  }
+}
+
+function WorkoutPage() {
+  // Setup choices: defaults can come from the home screen's plan (?ex=squat&sets=3&reps=10&lang=ta-IN).
+  const params = useSearchParams();
+  const [exercise, setExercise] = useState<Exercise>(() => (params.get("ex") === "pushup" ? "pushup" : "squat"));
+  const [lang, setLang] = useState<LangCode>(() => {
+    const l = params.get("lang");
+    return l && l in LANGUAGES ? (l as LangCode) : "ta-IN";
+  });
+  const [targetReps, setTargetReps] = useState(() => num(params.get("reps"), 1, 30, 10));
+  const [totalSets, setTotalSets] = useState(() => num(params.get("sets"), 1, 6, 3));
 
   // Workout state
   const engine = useMemo(() => (exercise === "squat" ? new SquatEngine() : new PushupEngine()), [exercise]);
@@ -93,11 +123,68 @@ export default function WorkoutPage() {
   const tries = useRef(0);
   const micBusy = useRef(false);
   const flagTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // "Anna remembers you"
+  const workoutAt = useRef("");
+  const setsRef = useRef<SetStats[]>([]);
+  const greeting = useRef<GreetResponse | null>(null);
 
   const go = useCallback((p: Phase) => {
     phaseRef.current = p;
     setPhase(p);
   }, []);
+
+  // Write the personal greeting while the user is on the setup screen, so it plays the moment they start.
+  useEffect(() => {
+    if (phase !== "setup") return;
+    greeting.current = null;
+    let live = true;
+    const id = setTimeout(async () => {
+      const g = await personalLine({ lang, moment: "start", summary: summary(loadProgress(), new Date(), exercise) });
+      if (live) greeting.current = g;
+    }, 600);
+    return () => {
+      live = false;
+      clearTimeout(id);
+    };
+  }, [phase, lang, exercise]);
+
+  /** Saves this workout (all sets so far) to the device. Called again if a bonus set is added. */
+  const save = useCallback(() => {
+    const all = setsRef.current;
+    const total = all.reduce((n, x) => n + x.reps, 0);
+    if (!workoutAt.current || total === 0) return;
+    saveWorkout({
+      at: workoutAt.current,
+      exercise,
+      lang,
+      sets: all.map(x => ({ reps: x.reps, formScore: x.formScore })),
+      totalReps: total,
+      formScore: workoutFormScore(all),
+      bonusSets: Math.max(0, all.length - totalSets),
+    });
+  }, [exercise, lang, totalSets]);
+
+  /** End of the workout: a personal wrap-up from 105B + Bulbul, then "See you tomorrow. Same time?" and listen. */
+  const wrapUp = useCallback(async () => {
+    const all = setsRef.current;
+    const total = all.reduce((n, x) => n + x.reps, 0);
+    const line =
+      total > 0
+        ? await personalLine({
+            lang,
+            moment: "finish",
+            summary: summary(loadProgress(), new Date(), exercise),
+            workout: { totalReps: total, sets: all.length, formScore: workoutFormScore(all), bonusSets: Math.max(0, all.length - totalSets) },
+          })
+        : null;
+    if (phaseRef.current !== "done") return;
+    say([
+      ...(line ? [{ kind: "custom" as const, url: line.audio, priority: 0 as const }] : []),
+      { kind: "line", id: "see_you_tomorrow", priority: 0 },
+    ]);
+    tries.current = 0;
+    setAskTomorrow(true);
+  }, [lang, exercise, totalSets, say]);
 
   const startSet = useCallback(
     (n: number) => {
@@ -113,14 +200,17 @@ export default function WorkoutPage() {
       setAskTomorrow(false);
       setSetNumber(n);
       go("set");
-      say([{ kind: "line", id: n === 1 ? "lets_go" : "get_ready", priority: 0 }]);
+      const g = n === 1 ? greeting.current : null;
+      greeting.current = null;
+      say([g ? { kind: "custom", url: g.audio, priority: 0 } : { kind: "line", id: n === 1 ? "lets_go" : "get_ready", priority: 0 }]);
     },
     [engine, brain, targetReps, go, say],
   );
 
   const finishSet = useCallback(() => {
     const stats = summarizeSet(reps.current, targetReps, shallow.current);
-    setSets(prev => [...prev, stats]);
+    setsRef.current = [...setsRef.current, stats];
+    setSets(setsRef.current);
     go("celebrate");
     // Ask Prism while the set summary shows, so the answer is ready on the next screen.
     const req: DecideRequest = { exercise, setNumber, totalSets, stats };
@@ -134,11 +224,13 @@ export default function WorkoutPage() {
         // Planned workout done: celebrate first, then Prism decides whether to offer a bonus set.
         setBonus("pending");
         go("done");
+        save();
         say([{ kind: "line", id: "workout_done", priority: 0 }]);
         const d = await ask;
         setBonus(d);
         if (d.safety >= 0.5) say([{ kind: "line", id: "safety_stop", priority: 0 }]);
         else if (d.push >= 0.4) say(CoachBrain.decisionLines(d.push, d.safety));
+        else void wrapUp();
         return;
       }
       setRestLeft(REST_SECONDS);
@@ -147,20 +239,19 @@ export default function WorkoutPage() {
       setDecision(d);
       say(CoachBrain.decisionLines(d.push, d.safety));
     }, CELEBRATE_MS);
-  }, [exercise, setNumber, totalSets, targetReps, go, say]);
+  }, [exercise, setNumber, totalSets, targetReps, go, say, save, wrapUp]);
 
   const finishWorkout = useCallback(
-    (closing: "workout_done" | "see_you_tomorrow" | "safety_stop" = "workout_done") => {
+    (how: "normal" | "pain" = "normal") => {
       setBonus(null);
       go("done");
       voice.stop();
-      say([{ kind: "line", id: closing, priority: 0 }]);
-      if (closing === "see_you_tomorrow") {
-        tries.current = 0;
-        setAskTomorrow(true);
-      }
+      save();
+      if (how === "pain") return say([{ kind: "line", id: "safety_stop", priority: 0 }]);
+      say([{ kind: "line", id: "workout_done", priority: 0 }]);
+      void wrapUp();
     },
-    [go, say, voice],
+    [go, say, voice, save, wrapUp],
   );
 
   // Listen for a spoken answer, send it to Saaras + Prism, then act on what they meant.
@@ -193,7 +284,7 @@ export default function WorkoutPage() {
       switch (r.intent) {
         case "yes": {
           const next = new Date(Date.now() + 24 * 60 * 60 * 1000);
-          localStorage.setItem(PROMISE_KEY, JSON.stringify({ at: next.toISOString(), exercise, lang }));
+          setPromise({ at: next.toISOString(), exercise, lang });
           say([{ kind: "line", id: "see_you_yes", priority: 0 }]);
           setAskTomorrow(false);
           break;
@@ -221,16 +312,14 @@ export default function WorkoutPage() {
         startSet(setNumber + 1);
         break;
       case "done":
-        if (where === "rest") finishWorkout("see_you_tomorrow");
+        if (where === "rest") finishWorkout();
         else {
           setBonus(null);
-          say([{ kind: "line", id: "see_you_tomorrow", priority: 0 }]);
-          tries.current = 0;
-          setAskTomorrow(true);
+          void wrapUp();
         }
         break;
       case "pain":
-        finishWorkout("safety_stop");
+        finishWorkout("pain");
         break;
       case "tired":
         setHold(true);
@@ -314,6 +403,18 @@ export default function WorkoutPage() {
     [brain, say, targetReps, finishSet],
   );
 
+  // Dev only: press R during a set to simulate a rep, to test the flow without a camera.
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development" || phase !== "set") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "r" && e.key !== "R") return;
+      const rep: Rep = { t: performance.now(), durationMs: 1500, minAngle: 92, flags: [], quality: 88 };
+      onEvent({ type: "rep", count: reps.current.length + 1, rep });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase, onEvent]);
+
   const onStatus = useCallback((s: CameraStatus, m?: string) => {
     setStatus(s);
     setMessage(m);
@@ -363,14 +464,14 @@ export default function WorkoutPage() {
               ))}
             </Choice>
             <Choice label="Reps per set">
-              {[2, 5, 10, 15].map(n => (
+              {[...new Set([2, 5, 10, 15, 20, targetReps])].sort((a, b) => a - b).map(n => (
                 <Pill key={n} on={n === targetReps} onClick={() => setTargetReps(n)}>
                   {n}
                 </Pill>
               ))}
             </Choice>
             <Choice label="Sets">
-              {[1, 2, 3].map(n => (
+              {[...new Set([1, 2, 3, 4, 5, totalSets])].sort((a, b) => a - b).map(n => (
                 <Pill key={n} on={n === totalSets} onClick={() => setTotalSets(n)}>
                   {n}
                 </Pill>
@@ -385,6 +486,8 @@ export default function WorkoutPage() {
                 setAskTomorrow(false);
                 setHeard(null);
                 setSets([]);
+                setsRef.current = [];
+                workoutAt.current = new Date().toISOString();
                 startSet(1);
               }}
               className="mt-2 rounded-full px-10 py-4 text-xl font-semibold text-black"
@@ -567,12 +670,21 @@ export default function WorkoutPage() {
               </p>
             )}
 
-            <button
-              onClick={() => go("setup")}
-              className="mt-4 rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
-            >
-              New workout
-            </button>
+            <div className="mt-4 flex gap-3">
+              <Link
+                href="/"
+                onClick={() => voice.stop()}
+                className="rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
+              >
+                Home
+              </Link>
+              <button
+                onClick={() => go("setup")}
+                className="rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
+              >
+                New workout
+              </button>
+            </div>
           </div>
         </div>
       )}

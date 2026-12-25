@@ -6,7 +6,9 @@ import type { LineId } from "./lines";
 
 export type Utterance =
   | { kind: "count"; n: number; priority: 0 }
-  | { kind: "line"; id: LineId; priority: 0 | 1 | 2 };
+  | { kind: "line"; id: LineId; priority: 0 | 1 | 2 }
+  /** A line written and spoken live (105B + Bulbul), e.g. a personal greeting. `url` is a data: URL. */
+  | { kind: "custom"; url: string; priority: 0 | 1 | 2 };
 
 /** 0 = must say now (counts), 1 = form cues and warnings, 2 = encouragement (droppable). */
 const line = (id: LineId, priority: 0 | 1 | 2): Utterance => ({ kind: "line", id, priority });
