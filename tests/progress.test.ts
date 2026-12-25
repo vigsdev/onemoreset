@@ -49,7 +49,7 @@ describe("streak and summary", () => {
 
   it("summarizes what the anna should know", () => {
     const s = summary(
-      { workouts: [w("2026-12-25", 30), w("2026-12-26", 10, "pushup")], challenge: c, promise: { at: day("2026-12-26").toISOString(), exercise: "squat", lang: "ta-IN" } },
+      { workouts: [w("2026-12-25", 30), w("2026-12-26", 10, "pushup")], meals: [], challenge: c, promise: { at: day("2026-12-26").toISOString(), exercise: "squat", lang: "ta-IN" } },
       day("2026-12-26", 18),
       "squat",
     );

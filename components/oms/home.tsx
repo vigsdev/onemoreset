@@ -5,6 +5,7 @@ import { use, useState } from "react";
 import { browser } from "react-dom";
 import { basePlan, dayKey, repsByDay, splitTarget, summary, type Challenge, type Exercise } from "@/lib/progress/plan";
 import { loadProgress, setChallenge } from "@/lib/progress/store";
+import { MealLog } from "./meal-log";
 
 const NAME: Record<Exercise, string> = { squat: "squats", pushup: "push-ups" };
 const GOALS: Record<Exercise, number[]> = { squat: [50, 100, 150], pushup: [20, 30, 50] };
@@ -19,6 +20,8 @@ export function Home() {
   const s = summary(progress, now, exercise);
   const lang = progress.workouts.at(-1)?.lang ?? "ta-IN";
   const refresh = () => setProgress(loadProgress());
+  const [mealOpen, setMealOpen] = useState(false);
+  const todayMeals = (progress.meals ?? []).filter(m => m.day === dayKey(now));
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-8 p-8">
@@ -46,6 +49,41 @@ export function Home() {
             refresh();
           }}
         />
+      )}
+
+      <section className="flex flex-col gap-4 rounded-3xl bg-white/5 p-6">
+        <div className="flex items-center justify-between gap-4">
+          <span className="flex flex-col">
+            <span className="text-sm font-medium uppercase tracking-wide text-white/50">Protein today</span>
+            <span className="text-4xl font-bold tabular-nums">{s.proteinToday} g</span>
+          </span>
+          <button
+            onClick={() => setMealOpen(true)}
+            className="flex items-center gap-3 rounded-2xl bg-white/10 px-5 py-3 text-lg font-semibold hover:bg-white/15"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+            </svg>
+            Tell anna what you ate
+          </button>
+        </div>
+        {todayMeals.length > 0 && (
+          <ul className="flex flex-col gap-1 text-white/70">
+            {todayMeals.map(m => (
+              <li key={m.at + m.meal} className="flex justify-between gap-4">
+                <span className="capitalize">{m.meal}</span>
+                <span className="truncate text-right">
+                  {m.items.map(i => (i.quantity > 1 ? `${i.quantity} ${i.native}` : i.native)).join(", ")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {mealOpen && (
+        <MealLog lang={lang} onClose={() => setMealOpen(false)} onSaved={() => (setMealOpen(false), refresh())} />
       )}
 
       {progress.workouts.length > 0 && (
