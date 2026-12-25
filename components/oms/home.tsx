@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/oms/logo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useState } from "react";
@@ -52,7 +53,7 @@ function HomeScreen() {
       <header className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">
-            <span style={{ color: "var(--accent)" }}>⚡</span> OneMoreSet
+            <Logo />
           </h1>
           {profile?.name && <p className="mt-1 text-white/55">{t("hi_name", { name: profile.name })}</p>}
         </div>

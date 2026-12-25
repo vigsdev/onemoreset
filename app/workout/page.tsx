@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/oms/logo";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -500,7 +501,7 @@ function WorkoutPage() {
       {/* Top bar */}
       {phase !== "setup" && (
         <div className="pointer-events-none absolute left-6 top-6 flex items-center gap-3 rounded-full bg-black/60 px-4 py-2 backdrop-blur">
-          <span className="text-lg font-semibold">⚡ OneMoreSet</span>
+          <span className="text-lg font-semibold"><Logo size={28} /></span>
           <span className="text-sm text-white/70">
             {t(EXERCISES[exercise].label)} · {t("set_of", { i: setNumber, n: totalSets })}
           </span>
@@ -513,7 +514,7 @@ function WorkoutPage() {
         <div className="absolute inset-0 grid place-items-center overflow-auto p-8">
           <div className="flex w-full max-w-xl flex-col gap-7">
             <h1 className="text-4xl font-bold">
-              <span style={{ color: "var(--accent)" }}>⚡</span> OneMoreSet
+              <Logo />
             </h1>
             {test ? (
               <div className="flex flex-col gap-3">
@@ -833,7 +834,7 @@ function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   );
 }
 
-/** A short saffron and white burst for the finish screen. */
+/** A short lime and white burst for the finish screen. */
 function Confetti() {
   const bits = useMemo(
     () =>

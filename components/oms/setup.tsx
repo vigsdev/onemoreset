@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/oms/logo";
 import { EX, EXERCISE_IDS } from "@/lib/exercises";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -59,7 +60,7 @@ function SetupScreen() {
     <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col gap-8 p-6 pt-10 sm:p-8">
       <header className="flex items-center justify-between">
         <span className="text-xl font-bold">
-          <span style={{ color: "var(--accent)" }}>⚡</span> OneMoreSet
+          <Logo />
         </span>
         <span className="text-sm text-white/45">
           {t("step_of", { i: i + 1, n: ORDER.length })}
@@ -215,7 +216,7 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col gap-7 p-6 pt-10 sm:p-8">
       <span className="text-xl font-bold">
-        <span style={{ color: "var(--accent)" }}>⚡</span> OneMoreSet
+        <Logo />
       </span>
       <div className="flex flex-col gap-2">
         <p className="text-white/55">{saved.name ? t("plan_for", { name: saved.name }) : t("plan_for_anon")}</p>

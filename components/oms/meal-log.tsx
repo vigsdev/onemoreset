@@ -100,7 +100,7 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
         aria-modal="true"
         aria-label={t("meal_dialog")}
         onClick={e => e.stopPropagation()}
-        className="flex max-h-[92vh] w-full max-w-xl flex-col gap-5 overflow-y-auto rounded-t-[30px] bg-[#12100e] px-6 pb-8 pt-3"
+        className="flex max-h-[92vh] w-full max-w-xl flex-col gap-5 overflow-y-auto rounded-t-[30px] bg-[#0e0e0e] px-6 pb-8 pt-3"
       >
         <span aria-hidden className="mx-auto h-1.5 w-11 rounded-full bg-white/20" />
 
@@ -117,8 +117,8 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
               aria-label={listening ? t("meal_done_talking") : t("meal_talk")}
               className="relative mx-auto flex h-32 w-32 items-center justify-center rounded-full text-black transition-transform disabled:opacity-60"
               style={{
-                background: "radial-gradient(circle at 35% 35%, #ffd29e, var(--accent) 55%, #a64f06)",
-                boxShadow: `0 0 ${30 + mic.level * 60}px rgb(255 138 31 / ${0.35 + mic.level * 0.4})`,
+                background: "radial-gradient(circle at 35% 35%, #efffb8, var(--accent) 55%, #5f7e00)",
+                boxShadow: `0 0 ${30 + mic.level * 60}px rgb(184 244 8 / ${0.35 + mic.level * 0.4})`,
                 transform: `scale(${1 + mic.level * 0.12})`,
               }}
             >
@@ -174,7 +174,7 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
                   </span>
                   <span className="flex items-center gap-3">
                     <span className="flex flex-col items-end">
-                      <span className="font-semibold" style={{ color: "#ffb066" }}>{t("meal_protein_g", { n: it.protein })}</span>
+                      <span className="font-semibold" style={{ color: "var(--accent-strong)" }}>{t("meal_protein_g", { n: it.protein })}</span>
                       <span className="text-sm text-white/45">{t("kcal_n", { n: it.kcal })}</span>
                     </span>
                     <button
@@ -190,7 +190,7 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
             </ul>
             <div className="flex items-center justify-between rounded-2xl px-5 py-4" style={{ background: "var(--accent-subtle)" }}>
               <span className="flex flex-col">
-                <span className="text-sm" style={{ color: "#ffb066" }}>{t("protein")}</span>
+                <span className="text-sm" style={{ color: "var(--accent-strong)" }}>{t("protein")}</span>
                 <span className="text-4xl font-bold tabular-nums">{sum.protein} g</span>
               </span>
               <span className="flex flex-col items-end">

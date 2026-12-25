@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/oms/logo";
 import { useEffect, useRef, useState } from "react";
 import { useVoiceReply } from "@/lib/coach/use-voice-reply";
 import { DEFAULT_VOICE } from "@/lib/coach/voice-config";
@@ -109,8 +110,8 @@ export function CheckInCard({
           aria-label={listening ? t("meal_done_talking") : t("meal_talk")}
           className="grid h-20 w-20 shrink-0 place-items-center rounded-full text-black transition-transform disabled:opacity-60"
           style={{
-            background: "radial-gradient(circle at 35% 35%, #ffd29e, var(--accent) 55%, #a64f06)",
-            boxShadow: `0 0 ${20 + mic.level * 50}px rgb(255 138 31 / ${0.3 + mic.level * 0.4})`,
+            background: "radial-gradient(circle at 35% 35%, #efffb8, var(--accent) 55%, #5f7e00)",
+            boxShadow: `0 0 ${20 + mic.level * 50}px rgb(184 244 8 / ${0.3 + mic.level * 0.4})`,
             transform: `scale(${1 + mic.level * 0.12})`,
           }}
         >
@@ -152,8 +153,8 @@ export function CheckInCard({
 export function CheckInReply({ t, text, audio, onRedo }: { t: T; text: string; audio: string | null; onRedo: () => void }) {
   return (
     <div className="flex items-start gap-4 rounded-2xl bg-white/5 px-5 py-4">
-      <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-black" style={{ background: "var(--accent)" }} aria-hidden>
-        ⚡
+      <span className="mt-1 shrink-0" aria-hidden>
+        <Logo size={36} name={false} />
       </span>
       <div className="flex flex-1 flex-col gap-2">
         <p className="text-lg leading-snug">{text}</p>

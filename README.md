@@ -1,4 +1,4 @@
-# ⚡ OneMoreSet
+# OneMoreSet
 
 **A workout coach in your browser. It watches you, counts your reps and talks to you in Tamil, Hindi or English.**
 
