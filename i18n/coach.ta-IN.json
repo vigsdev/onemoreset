@@ -264,5 +264,53 @@
     "mayura": "நாளைக்கு கொஞ்சம் extra protein add பண்ணுங்க. Dal, curd இல்ல eggs.",
     "anna": "நாளைக்கு இன்னும் கொஞ்சம் புரோட்டீன் சேர்த்துக்கோங்க. பருப்பு, தயிர் இல்லனா முட்டை.",
     "chosen": "anna"
+  },
+  "test_intro": {
+    "en": "Thirty-second check. As many squats as you can. Step back, and I'll start the clock when I can see you.",
+    "mayura": "முப்பது செகண்ட் டெஸ்ட். முடிஞ்ச அளவுக்கு ஸ்குவாட்ஸ் பண்ணுங்க. கொஞ்சம் பின்னாடி போங்க, உங்கள பாத்ததும் டைமர் ஆரம்பிக்கும்.",
+    "anna": "முப்பது செகண்ட் டெஸ்ட். முடிஞ்ச அளவுக்கு ஸ்குவாட்ஸ் பண்ணுங்க. கொஞ்சம் பின்னாடி போங்க, உங்கள பாத்ததும் டைமர் ஆரம்பிக்கும்.",
+    "chosen": "anna"
+  },
+  "test_go": {
+    "en": "I can see you. Thirty seconds, go!",
+    "mayura": "சூப்பர், தெரியுறீங்க! முப்பது செகண்ட், ஸ்டார்ட்!",
+    "anna": "சூப்பர், தெரியுறீங்க! முப்பது செகண்ட், ஸ்டார்ட்!",
+    "chosen": "anna"
+  },
+  "test_done": {
+    "en": "Time's up! Nicely done. Let me make your plan.",
+    "mayura": "டைம் ஓவர்! சூப்பரா பண்ணீங்க. இப்போ உங்க பிளான் ரெடி பண்றேன்.",
+    "anna": "டைம் ஓவர்! சூப்பரா பண்ணீங்க. இப்போ உங்க பிளான் ரெடி பண்றேன்.",
+    "chosen": "anna"
+  },
+  "checkin_ask": {
+    "en": "Hi! How are you feeling today? Tell me, and I'll set today's workout.",
+    "mayura": "வணக்கம்! இன்னைக்கு எப்படி இருக்கீங்க? சொல்லுங்க, அதுக்கு ஏத்த மாதிரி இன்னைக்கு workout ரெடி பண்றேன்.",
+    "anna": "வணக்கம்! இன்னைக்கு எப்படி இருக்கீங்க? சொல்லுங்க, அதுக்கு ஏத்த மாதிரி இன்னைக்கு workout ரெடி பண்றேன்.",
+    "chosen": "anna"
+  },
+  "walk_go": {
+    "en": "Go slow, ten minutes is enough. Come back and tell me when you're done.",
+    "mayura": "மெதுவா நடங்க, பத்து நிமிஷம் போதும். முடிஞ்சதும் வந்து சொல்லுங்க.",
+    "anna": "மெதுவா நடங்க, பத்து நிமிஷம் போதும். முடிஞ்சதும் வந்து சொல்லுங்க.",
+    "chosen": "anna"
+  },
+  "walk_back": {
+    "en": "You walked! That's what counts today. Rest well, see you tomorrow.",
+    "mayura": "நடந்துட்டு வந்துட்டீங்க! இன்னைக்கு அது தான் முக்கியம். நல்லா ரெஸ்ட் எடுங்க, நாளைக்கு பாக்கலாம்.",
+    "anna": "நடந்துட்டு வந்துட்டீங்க! இன்னைக்கு அது தான் முக்கியம். நல்லா ரெஸ்ட் எடுங்க, நாளைக்கு பாக்கலாம்.",
+    "chosen": "anna"
+  },
+  "arms_up": {
+    "en": "Arms all the way up!",
+    "mayura": "கைய முழுசா மேல தூக்குங்க!",
+    "anna": "கைய முழுசா மேல தூக்குங்க!",
+    "chosen": "anna"
+  },
+  "sit_down": {
+    "en": "Sit all the way down, then stand up tall.",
+    "mayura": "முழுசா உக்காருங்க, அப்புறம் நேரா எழுந்திருங்க.",
+    "anna": "முழுசா உக்காருங்க, அப்புறம் நேரா எழுந்திருங்க.",
+    "chosen": "anna"
   }
 }

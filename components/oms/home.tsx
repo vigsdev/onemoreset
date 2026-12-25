@@ -1,49 +1,115 @@
 "use client";
 
+import { Logo } from "@/components/oms/logo";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { browser } from "react-dom";
 import { basePlan, dayKey, repsByDay, splitTarget, summary, type Challenge, type Exercise } from "@/lib/progress/plan";
 import { loadProgress, setChallenge } from "@/lib/progress/store";
 import { MealLog } from "./meal-log";
+import { suggestPlan } from "@/lib/progress/profile";
+import { ui } from "@/lib/i18n/ui";
+import { EX, EXERCISE_IDS } from "@/lib/exercises";
+import { CheckInCard, CheckInReply, RestWalk } from "./checkin";
+import { saveCheckIn } from "@/lib/progress/store";
+import type { CheckInResponse } from "@/app/api/checkin/route";
 
-const NAME: Record<Exercise, string> = { squat: "squats", pushup: "push-ups" };
-const GOALS: Record<Exercise, number[]> = { squat: [50, 100, 150], pushup: [20, 30, 50] };
+type T = ReturnType<typeof ui>;
+const exName = (t: T, e: Exercise) => t(EX[e].plural);
+const setsText = (t: T, n: number) => (n === 1 ? t("sets_one") : t("sets_n", { n }));
+const GOALS = Object.fromEntries(EXERCISE_IDS.map(e => [e, EX[e].goals])) as Record<Exercise, number[]>;
 
 /** Home: today's target, the goal plan, streak and recent workouts. Progress lives in localStorage. */
 export function Home() {
+  // Progress lives in localStorage, outside React. Next keeps visited pages mounted (Activity), so start fresh
+  // on each new visit: otherwise coming back from a workout shows the numbers from before it.
+  const { bfcacheId } = useRouter();
+  return <HomeScreen key={bfcacheId} />;
+}
+
+function HomeScreen() {
   use(browser("Progress is stored in localStorage."));
   const [now] = useState(() => new Date());
   const [progress, setProgress] = useState(() => loadProgress());
   const c = progress.challenge;
   const exercise: Exercise = c?.exercise ?? "squat";
   const s = summary(progress, now, exercise);
-  const lang = progress.workouts.at(-1)?.lang ?? "ta-IN";
+  // The language they picked in setup wins; before setup, the last workout's; before anything, English text.
+  const picked = progress.profile?.lang ?? progress.workouts.at(-1)?.lang;
+  const lang = picked ?? "ta-IN";
+  const t = ui(picked ?? "en-IN");
   const refresh = () => setProgress(loadProgress());
   const [mealOpen, setMealOpen] = useState(false);
+  const [pickOwn, setPickOwn] = useState(false);
+  const [reply, setReply] = useState<CheckInResponse | null>(null);
+  const [redo, setRedo] = useState(false);
+  const profile = progress.profile;
+  const proteinGoal = profile ? suggestPlan(profile).proteinG : null;
   const todayMeals = (progress.meals ?? []).filter(m => m.day === dayKey(now));
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-8 p-8">
       <header className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">
-          <span style={{ color: "var(--accent)" }}>⚡</span> OneMoreSet
-        </h1>
+        <div>
+          <h1 className="text-3xl font-bold">
+            <Logo />
+          </h1>
+          {profile?.name && <p className="mt-1 text-white/55">{t("hi_name", { name: profile.name })}</p>}
+        </div>
         {s.streak > 0 && (
-          <span className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold">🔥 {s.streak}-day streak</span>
+          <span className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold">{t("streak", { n: s.streak })}</span>
         )}
       </header>
 
       {s.promisedToday && s.doneToday === 0 && (
         <p className="rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent-subtle)] px-5 py-3 text-lg">
-          You told anna you&apos;d be here today 🤝
+          {t("promised")}
         </p>
       )}
 
+      {c && s.challenge && (!s.checkin || redo) && (
+        <CheckInCard
+          t={t}
+          lang={lang}
+          s={s}
+          proteinGoal={proteinGoal}
+          onDone={r => (setReply(r), setRedo(false), refresh())}
+        />
+      )}
+      {c && s.challenge && s.checkin && !redo && (reply?.text || s.checkin.reply) && (
+        <CheckInReply t={t} text={reply?.text || s.checkin.reply!} audio={reply?.audio ?? null} onRedo={() => setRedo(true)} />
+      )}
+
       {c && s.challenge ? (
-        <TodayCard c={c} s={s} lang={lang} now={now} progress={progress} onReset={() => (setChallenge(undefined), refresh())} />
+        <TodayCard t={t} c={c} s={s} lang={lang} now={now} progress={progress} onReset={() => (setChallenge(undefined), refresh())}
+          onRefresh={refresh}
+          onRestAnyway={() => {
+            if (s.checkin) saveCheckIn(s.checkin.day, { ...s.checkin, feeling: "okay", reply: undefined });
+            setReply(null);
+            refresh();
+          }}
+        />
+      ) : !pickOwn ? (
+        <section className="flex flex-col gap-5 rounded-3xl bg-white/5 p-7">
+          <div>
+            <p className="text-2xl font-bold">{t("plan_card_title")}</p>
+            <p className="mt-1 text-white/60">{t("plan_card_body")}</p>
+          </div>
+          <Link
+            href="/setup"
+            className="rounded-full px-8 py-4 text-center text-xl font-semibold text-black"
+            style={{ background: "var(--accent)" }}
+          >
+            {t("make_plan")}
+          </Link>
+          <button onClick={() => setPickOwn(true)} className="text-white/50 underline-offset-4 hover:underline">
+            {t("pick_own")}
+          </button>
+        </section>
       ) : (
         <GoalPicker
+          t={t}
           onStart={(ex, goal, days) => {
             setChallenge({ exercise: ex, goal, days, startedOn: dayKey(now) });
             refresh();
@@ -54,8 +120,11 @@ export function Home() {
       <section className="flex flex-col gap-4 rounded-3xl bg-white/5 p-6">
         <div className="flex items-center justify-between gap-4">
           <span className="flex flex-col">
-            <span className="text-sm font-medium uppercase tracking-wide text-white/50">Protein today</span>
-            <span className="text-4xl font-bold tabular-nums">{s.proteinToday} g</span>
+            <span className="text-sm font-medium uppercase tracking-wide text-white/50">{t("protein_today")}</span>
+            <span className="text-4xl font-bold tabular-nums">
+              {s.proteinToday}
+              {proteinGoal && <span className="text-2xl text-white/45"> / {proteinGoal}</span>} g
+            </span>
           </span>
           <button
             onClick={() => setMealOpen(true)}
@@ -65,14 +134,14 @@ export function Home() {
               <rect x="9" y="3" width="6" height="11" rx="3" />
               <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
             </svg>
-            Tell anna what you ate
+            {t("tell_meal")}
           </button>
         </div>
         {todayMeals.length > 0 && (
           <ul className="flex flex-col gap-1 text-white/70">
             {todayMeals.map(m => (
               <li key={m.at + m.meal} className="flex justify-between gap-4">
-                <span className="capitalize">{m.meal}</span>
+                <span>{t(`meal_${m.meal}`)}</span>
                 <span className="truncate text-right">
                   {m.items.map(i => (i.quantity > 1 ? `${i.quantity} ${i.native}` : i.native)).join(", ")}
                 </span>
@@ -88,17 +157,17 @@ export function Home() {
 
       {progress.workouts.length > 0 && (
         <section className="flex flex-col gap-3">
-          <p className="text-sm font-medium uppercase tracking-wide text-white/50">Recent workouts</p>
+          <p className="text-sm font-medium uppercase tracking-wide text-white/50">{t("recent")}</p>
           {[...progress.workouts]
             .reverse()
             .slice(0, 4)
             .map(w => (
               <div key={w.at} className="flex items-center justify-between rounded-2xl bg-white/5 px-5 py-3">
                 <span className="text-white/70">
-                  {new Date(w.at).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}
+                  {new Date(w.at).toLocaleDateString(picked ?? "en-IN", { weekday: "short", day: "numeric", month: "short" })}
                 </span>
                 <span className="font-semibold">
-                  {w.totalReps} {NAME[w.exercise]} · {w.sets.length} sets · form {w.formScore}
+                  {t("workout_row", { reps: w.totalReps, ex: exName(t, w.exercise), sets: setsText(t, w.sets.length), f: w.formScore })}
                   {w.bonusSets > 0 && " 🔥"}
                 </span>
               </div>
@@ -107,56 +176,74 @@ export function Home() {
       )}
 
       <Link href={`/workout?ex=${exercise}&lang=${lang}`} className="text-center text-white/50 underline-offset-4 hover:underline">
-        Just a quick workout →
+        {t("quick_workout")}
       </Link>
     </main>
   );
 }
 
 function TodayCard({
+  t,
   c,
   s,
   lang,
   now,
   progress,
   onReset,
+  onRestAnyway,
+  onRefresh,
 }: {
+  t: T;
   c: Challenge;
   s: ReturnType<typeof summary>;
   lang: string;
   now: Date;
   progress: ReturnType<typeof loadProgress>;
   onReset: () => void;
+  onRestAnyway: () => void;
+  onRefresh: () => void;
 }) {
   const ch = s.challenge!;
   const plan = basePlan(c);
   const byDay = repsByDay(progress.workouts, c.exercise);
   const left = Math.max(0, ch.target - s.doneToday);
   const next = left > 0 ? splitTarget(left) : { sets: 1, reps: Math.max(5, Math.round(ch.target / 4)) };
-  const pct = Math.min(100, Math.round((s.doneToday / ch.target) * 100));
+  const pct = ch.target ? Math.min(100, Math.round((s.doneToday / ch.target) * 100)) : 100;
   const start = new Date(`${c.startedOn}T12:00:00`);
 
   return (
     <section className="flex flex-col gap-6 rounded-3xl bg-white/5 p-7">
       <div className="flex items-baseline justify-between">
         <p className="text-white/60">
-          Day {Math.min(ch.day, c.days)} of {c.days} · {c.goal} {NAME[c.exercise]} a day
+          {t("today_header", { d: Math.min(ch.day, c.days), days: c.days, goal: c.goal, ex: exName(t, c.exercise) })}
         </p>
         <button onClick={onReset} className="text-sm text-white/40 hover:text-white/70">
-          Change goal
+          {t("change_goal")}
         </button>
       </div>
 
+      {ch.rest && s.checkin ? (
+        <RestWalk t={t} lang={lang} checkin={s.checkin} onChange={onRefresh} onWorkOut={onRestAnyway} />
+      ) : (
+      <>
       <div className="flex items-end gap-4">
         <span className="text-[120px] font-bold leading-none tabular-nums" style={{ color: "var(--accent)" }}>
           {s.doneToday}
         </span>
         <span className="pb-4 text-4xl font-bold text-white/80">/ {ch.target}</span>
-        <span className="pb-5 text-lg text-white/60">{NAME[c.exercise]} today</span>
+        <span className="pb-5 text-lg text-white/60">{t("ex_today", { ex: exName(t, c.exercise) })}</span>
       </div>
+      {ch.why && ch.why !== "same" && (
+        <p className="-mt-3 text-white/60">
+          {t(`why_${ch.why}`)}
+          {ch.target !== ch.base && <span className="text-white/40"> · {t("plan_said", { n: ch.base })}</span>}
+        </p>
+      )}
       <div className="h-3 overflow-hidden rounded-full bg-white/10">
         <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: "var(--accent)" }} />
       </div>
+      </>
+      )}
 
       <div className="grid grid-cols-5 gap-2" style={{ gridTemplateColumns: `repeat(${c.days}, minmax(0, 1fr))` }}>
         {plan.map((target, i) => {
@@ -169,7 +256,7 @@ function TodayCard({
               className="flex flex-col items-center gap-1 rounded-2xl border-2 py-3"
               style={{ borderColor: isToday ? "var(--accent)" : "transparent", background: "rgb(255 255 255 / .04)" }}
             >
-              <span className="text-xs text-white/50">Day {i + 1}</span>
+              <span className="text-xs text-white/50">{t("day_n", { n: i + 1 })}</span>
               <span className="text-xl font-bold tabular-nums">{done >= target ? "✓" : done || "·"}</span>
               <span className="text-xs text-white/40">{target}</span>
             </div>
@@ -177,45 +264,47 @@ function TodayCard({
         })}
       </div>
 
+      {!ch.rest && (
       <Link
         href={`/workout?ex=${c.exercise}&sets=${next.sets}&reps=${next.reps}&lang=${lang}`}
         className="rounded-full px-8 py-4 text-center text-xl font-semibold text-black"
         style={{ background: "var(--accent)" }}
       >
-        {left > 0 ? `Start today's workout · ${next.sets} × ${next.reps}` : "Target hit 🎉 One more set?"}
+        {left > 0 ? t("start_today", { sets: next.sets, reps: next.reps }) : t("target_hit")}
       </Link>
+      )}
     </section>
   );
 }
 
-function GoalPicker({ onStart }: { onStart: (ex: Exercise, goal: number, days: number) => void }) {
+function GoalPicker({ t, onStart }: { t: T; onStart: (ex: Exercise, goal: number, days: number) => void }) {
   const [ex, setEx] = useState<Exercise>("squat");
   const [goal, setGoal] = useState(100);
   const [days, setDays] = useState(5);
   return (
     <section className="flex flex-col gap-6 rounded-3xl bg-white/5 p-7">
       <div>
-        <p className="text-2xl font-bold">Pick a goal</p>
-        <p className="text-white/60">Start easy. Anna adds a little each day until you hit it.</p>
+        <p className="text-2xl font-bold">{t("pick_goal")}</p>
+        <p className="text-white/60">{t("pick_goal_sub")}</p>
       </div>
       <Row>
-        {(["squat", "pushup"] as Exercise[]).map(e => (
+        {EXERCISE_IDS.map(e => (
           <Pill key={e} on={e === ex} onClick={() => (setEx(e), setGoal(GOALS[e][1]))}>
-            {NAME[e]}
+            {exName(t, e)}
           </Pill>
         ))}
       </Row>
       <Row>
         {GOALS[ex].map(g => (
           <Pill key={g} on={g === goal} onClick={() => setGoal(g)}>
-            Work up to {g} a day
+            {t("work_up_to", { g })}
           </Pill>
         ))}
       </Row>
       <Row>
         {[5, 7].map(d => (
           <Pill key={d} on={d === days} onClick={() => setDays(d)}>
-            by day {d}
+            {t("by_day", { d })}
           </Pill>
         ))}
       </Row>
@@ -224,10 +313,10 @@ function GoalPicker({ onStart }: { onStart: (ex: Exercise, goal: number, days: n
         className="rounded-full px-8 py-4 text-xl font-semibold text-black"
         style={{ background: "var(--accent)" }}
       >
-        Start: work up to {goal} {NAME[ex]} a day
+        {t("start_goal", { g: goal, ex: exName(t, ex) })}
       </button>
       <p className="-mt-2 text-center text-white/50">
-        {NAME[ex][0].toUpperCase() + NAME[ex].slice(1)} each day: {basePlan({ exercise: ex, goal, days, startedOn: "" }).join(" → ")}
+        {t("each_day", { ex: t(EX[ex].label), ramp: basePlan({ exercise: ex, goal, days, startedOn: "" }).join(" → ") })}
       </p>
     </section>
   );

@@ -1,8 +1,11 @@
 import type { MealItem, MealName } from "@/lib/meal/types";
+import type { Profile } from "./profile";
+import { adjustTarget, type CheckIn } from "./checkin";
 // "Anna remembers you": workout history, streak and a goal plan, kept on the device.
 // Everything here is pure (takes `now`), so it is easy to test. Storage lives in store.ts.
 
-export type Exercise = "squat" | "pushup";
+import type { Exercise } from "@/lib/exercises";
+export type { Exercise };
 
 export type WorkoutRecord = {
   at: string; // ISO time
@@ -23,7 +26,14 @@ export type Promise_ = { at: string; exercise: Exercise; lang: string };
 /** A meal the user told the anna about. `day` is the day it was eaten (YYYY-MM-DD). */
 export type MealRecord = { at: string; day: string; meal: MealName; items: MealItem[]; transcript: string; lang: string };
 
-export type Progress = { workouts: WorkoutRecord[]; meals: MealRecord[]; challenge?: Challenge; promise?: Promise_ };
+export type Progress = {
+  workouts: WorkoutRecord[];
+  meals: MealRecord[];
+  challenge?: Challenge;
+  promise?: Promise_;
+  profile?: Profile;
+  checkins?: CheckIn[];
+};
 
 export const EMPTY: Progress = { workouts: [], meals: [] };
 
@@ -46,9 +56,9 @@ export function repsByDay(workouts: WorkoutRecord[], exercise: Exercise) {
   return m;
 }
 
-/** Consecutive days with a workout, ending today (or yesterday, if today isn't done yet). */
-export function streak(workouts: WorkoutRecord[], now: Date) {
-  const days = new Set(workouts.map(w => dayKey(w.at)));
+/** Consecutive active days (a workout, or a rest-day walk), ending today (or yesterday, if today isn't done yet). */
+export function streak(workouts: WorkoutRecord[], now: Date, walkDays: string[] = []) {
+  const days = new Set([...workouts.map(w => dayKey(w.at)), ...walkDays]);
   const today = dayKey(now);
   let d = new Date(now);
   if (!days.has(today)) d = new Date(now.getTime() - 86_400_000);
@@ -90,8 +100,9 @@ export function todayTarget(c: Challenge, workouts: WorkoutRecord[], now: Date) 
   return Math.min(target, round5(Math.max(yesterday, plan[0]) + step));
 }
 
-/** Split a daily rep target into sets: 3 sets if the reps stay at 20 or less, else more sets. */
+/** Split a daily rep target into sets: one set for 12 or fewer, else 3+ sets of at most 20. */
 export function splitTarget(target: number) {
+  if (target <= 12) return { sets: 1, reps: target }; // a few left over: one set, not "3 × 1"
   for (const sets of [3, 4, 5, 6]) {
     const reps = Math.round(target / sets);
     if (reps <= 20) return { sets, reps };
@@ -108,27 +119,42 @@ export function summary(p: Progress, now: Date, exercise: Exercise) {
   const c = p.challenge?.exercise === exercise ? p.challenge : undefined;
   const todayMeals = (p.meals ?? []).filter(m => m.day === today);
   const eaten = todayMeals.flatMap(m => m.items);
+  const yesterdayMeals = (p.meals ?? []).filter(m => m.day === yesterday).flatMap(m => m.items);
+  const daysSinceLast = last ? daysBetween(dayKey(last.at), today) : null;
+  const checkin = (p.checkins ?? []).findLast(x => x.day === today) ?? null;
+  const base = c ? todayTarget(c, p.workouts, now) : 0;
+  // How long since the last workout before today, so a workout done today doesn't change the check-in.
+  const gapBeforeToday = [...p.workouts].reverse().find(w => dayKey(w.at) !== today);
+  const adjusted = c && checkin ? adjustTarget(checkin.feeling, base, c.goal, gapBeforeToday ? daysBetween(dayKey(gapBeforeToday.at), today) : null) : null;
   return {
     exercise,
+    name: p.profile?.name?.trim() || null,
     doneToday: byDay.get(today) ?? 0,
     yesterday: byDay.get(yesterday) ?? 0,
     lastWorkoutDay: last ? dayKey(last.at) : null,
     /** 0 = earlier today, 1 = yesterday, null = never. */
-    daysSinceLast: last ? daysBetween(dayKey(last.at), today) : null,
+    daysSinceLast,
     workoutsToday: p.workouts.filter(w => w.exercise === exercise && dayKey(w.at) === today).length,
     lastFormScore: last?.formScore ?? null,
-    streak: streak(p.workouts, now),
+    streak: streak(p.workouts, now, (p.checkins ?? []).filter(x => x.walkedAt).map(x => x.day)),
     totalWorkouts: p.workouts.length,
     promisedToday: !!p.promise && dayKey(p.promise.at) === today,
     proteinToday: Math.round(eaten.reduce((n, x) => n + x.protein, 0)),
     kcalToday: Math.round(eaten.reduce((n, x) => n + x.kcal, 0)),
     mealsToday: [...new Set(todayMeals.map(m => m.meal))],
+    proteinYesterday: yesterdayMeals.length ? Math.round(yesterdayMeals.reduce((n, x) => n + x.protein, 0)) : null,
+    checkin,
     challenge: c
       ? {
           goal: c.goal,
           days: c.days,
           day: challengeDay(c, now),
-          target: todayTarget(c, p.workouts, now),
+          /** The plan's number for today, before the check-in. */
+          base,
+          /** Today's target after the check-in (0 on a rest day). */
+          target: adjusted ? adjusted.target : base,
+          rest: adjusted?.rest ?? false,
+          why: adjusted?.why ?? null,
           best: Math.max(0, ...byDay.values()),
         }
       : null,

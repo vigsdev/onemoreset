@@ -17,6 +17,8 @@ const FORM_LINE: Record<FormFlag, LineId> = {
   chest_up: "chest_up",
   go_lower: "go_lower",
   back_straight: "back_straight",
+  arms_up: "arms_up",
+  sit_down: "sit_down",
 };
 
 export type BrainOptions = {

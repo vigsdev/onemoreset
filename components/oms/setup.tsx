@@ -1,0 +1,353 @@
+"use client";
+
+import { Logo } from "@/components/oms/logo";
+import { EX, EXERCISE_IDS } from "@/lib/exercises";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { use, useEffect, useRef, useState } from "react";
+import { browser } from "react-dom";
+import type { PlanRequest, PlanResponse } from "@/app/api/plan/route";
+import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
+import { basePlan, dayKey, type Exercise } from "@/lib/progress/plan";
+import { AGES, WHYS, planToChallenge, suggestPlan, type AgeBand, type Profile, type Why } from "@/lib/progress/profile";
+import { ui, type UiKey } from "@/lib/i18n/ui";
+import { loadProgress, saveProfile, setChallenge } from "@/lib/progress/store";
+
+type Step = "lang" | "name" | "age" | "why" | "weight" | "check";
+const ORDER: Step[] = ["lang", "name", "age", "why", "weight", "check"];
+const ASK: Record<Step, UiKey> = { lang: "ask_lang", name: "ask_name", age: "ask_age", why: "ask_why", weight: "ask_weight", check: "ask_check" };
+const exName = (t: ReturnType<typeof ui>, e: Exercise) => t(EX[e].plural);
+
+/** First-run setup: a few questions, a 30-second check, then a plan anna explains out loud. */
+export function Setup() {
+  // Progress lives in localStorage, outside React. Next keeps visited pages mounted (Activity), so start fresh
+  // on each new visit: otherwise coming back from a workout shows the numbers from before it.
+  const { bfcacheId } = useRouter();
+  return <SetupScreen key={bfcacheId} />;
+}
+
+function SetupScreen() {
+  use(browser("The profile is stored in localStorage."));
+  const router = useRouter();
+  const params = useSearchParams();
+  const saved = useState(() => loadProgress().profile)[0];
+  const [step, setStep] = useState<Step>("lang");
+  // The profile the plan is built from: the saved one when coming back from the 30-second check.
+  const [planFor, setPlanFor] = useState<Profile | null>(() => (params.get("step") === "plan" && saved ? saved : null));
+  const [lang, setLang] = useState<LangCode>(() => (saved?.lang as LangCode) ?? "ta-IN");
+  const [name, setName] = useState(saved?.name ?? "");
+  const [age, setAge] = useState<AgeBand | null>(saved?.age ?? null);
+  const [why, setWhy] = useState<Why | null>(saved?.why ?? null);
+  const [weight, setWeight] = useState(saved?.weightKg ? String(saved.weightKg) : "");
+
+  const profile = (): Profile => ({
+    name: name.trim(),
+    age: age ?? "30s",
+    why: why ?? "start",
+    weightKg: Number(weight) >= 30 && Number(weight) <= 200 ? Math.round(Number(weight)) : undefined,
+    lang,
+    baseline: saved?.baseline ?? {},
+    createdAt: saved?.createdAt ?? new Date().toISOString(),
+  });
+  const t = ui(lang);
+  const next = () => setStep(ORDER[ORDER.indexOf(step) + 1]);
+  const back = () => setStep(ORDER[ORDER.indexOf(step) - 1] ?? "lang");
+
+  if (planFor) return <PlanStep saved={planFor} onDone={() => router.push("/")} onRedo={() => (setPlanFor(null), setStep("lang"))} />;
+
+  const i = ORDER.indexOf(step);
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col gap-8 p-6 pt-10 sm:p-8">
+      <header className="flex items-center justify-between">
+        <span className="text-xl font-bold">
+          <Logo />
+        </span>
+        <span className="text-sm text-white/45">
+          {t("step_of", { i: i + 1, n: ORDER.length })}
+        </span>
+      </header>
+      <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+        <div className="h-full rounded-full transition-all" style={{ width: `${((i + 1) / ORDER.length) * 100}%`, background: "var(--accent)" }} />
+      </div>
+
+      <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{step === "lang" ? "மொழி · भाषा · Language" : t(ASK[step])}</h1>
+
+      {step === "lang" && (
+        <Grid>
+          {(Object.keys(LANGUAGES) as LangCode[]).map(code => (
+            <Option key={code} on={code === lang} onClick={() => (setLang(code), next())}>
+              {LANGUAGES[code].label}
+              <span className="block text-sm font-normal text-white/50">{LANGUAGES[code].english}</span>
+            </Option>
+          ))}
+        </Grid>
+      )}
+
+      {step === "name" && (
+        <form onSubmit={e => (e.preventDefault(), next())} className="flex flex-col gap-4">
+          <label className="sr-only" htmlFor="name">{t("name_placeholder")}</label>
+          <input
+            id="name"
+            autoFocus
+            value={name}
+            onChange={e => setName(e.target.value.slice(0, 40))}
+            placeholder={t("name_placeholder")}
+            className="h-16 rounded-2xl bg-white/5 px-5 text-2xl outline-none placeholder:text-white/30 focus:ring-2 focus:ring-[var(--accent)]"
+          />
+          <Primary disabled={!name.trim()}>{t("next")}</Primary>
+        </form>
+      )}
+
+      {step === "age" && (
+        <Grid>
+          {AGES.map(a => (
+            <Option key={a} on={a === age} onClick={() => (setAge(a), next())}>
+              {t(`age_${a}`)}
+            </Option>
+          ))}
+        </Grid>
+      )}
+
+      {step === "why" && (
+        <Grid>
+          {WHYS.map(w => (
+            <Option key={w} on={w === why} onClick={() => (setWhy(w), next())}>
+              {t(`why_${w}`)}
+            </Option>
+          ))}
+        </Grid>
+      )}
+
+      {step === "weight" && (
+        <form onSubmit={e => (e.preventDefault(), next())} className="flex flex-col gap-4">
+          <div className="flex items-center gap-3">
+            <label className="sr-only" htmlFor="weight">{t("weight_label")}</label>
+            <input
+              id="weight"
+              autoFocus
+              inputMode="numeric"
+              value={weight}
+              onChange={e => setWeight(e.target.value.replace(/\D/g, "").slice(0, 3))}
+              placeholder="65"
+              className="h-16 w-40 rounded-2xl bg-white/5 px-5 text-2xl tabular-nums outline-none placeholder:text-white/30 focus:ring-2 focus:ring-[var(--accent)]"
+            />
+            <span className="text-2xl text-white/60">kg</span>
+          </div>
+          <p className="text-white/50">{t("weight_note")}</p>
+          <Primary>{weight ? t("next") : t("skip")}</Primary>
+        </form>
+      )}
+
+      {step === "check" && (
+        <div className="flex flex-col gap-5">
+          <p className="text-xl text-white/80">{t("check_body")}</p>
+          <ul className="flex flex-col gap-1 text-white/55">
+            <li>{t("tip_sideways")}</li>
+            <li>{t("tip_body")}</li>
+            <li>{t("tip_pain")}</li>
+          </ul>
+          <Primary
+            onClick={() => {
+              saveProfile(profile());
+              router.push(`/workout?test=1&ex=squat&lang=${lang}`);
+            }}
+          >
+            {t("check_start")}
+          </Primary>
+          <button
+            onClick={() => {
+              const p = profile();
+              saveProfile(p);
+              setPlanFor(p);
+            }}
+            className="text-white/50 underline-offset-4 hover:underline"
+          >
+            {t("check_skip")}
+          </button>
+        </div>
+      )}
+
+      {step !== "lang" && (
+        <button onClick={back} className="self-start text-white/40 hover:text-white/70">
+          {t("back")}
+        </button>
+      )}
+    </main>
+  );
+}
+
+function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => void; onRedo: () => void }) {
+  const lang = saved.lang as LangCode;
+  const t = ui(lang);
+  const suggested = useState(() => suggestPlan(saved))[0];
+  const [exercise, setExercise] = useState<Exercise>(suggested.exercise);
+  const [goal, setGoal] = useState(suggested.goal);
+  const [days, setDays] = useState(suggested.days);
+  const [editing, setEditing] = useState(false);
+  const [line, setLine] = useState<PlanResponse | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const ramp = basePlan({ exercise, goal, days, startedOn: "" });
+
+  // Anna explains the suggested plan once, as soon as it's ready.
+  useEffect(() => {
+    const req: PlanRequest = { lang, name: saved.name, age: saved.age, why: saved.why, tested: saved.baseline.squat, plan: suggested };
+    let live = true;
+    fetch("/api/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(req) })
+      .then(r => (r.ok ? (r.json() as Promise<PlanResponse>) : null))
+      .then(r => {
+        if (!live || !r) return;
+        setLine(r);
+        audio.current = new Audio(r.audio);
+        audio.current.play().catch(() => {}); // blocked until a tap on some browsers: the play button covers that
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+      audio.current?.pause();
+    };
+  }, [lang, saved, suggested]);
+
+  const accept = () => {
+    audio.current?.pause();
+    setChallenge(planToChallenge({ ...suggested, exercise, goal, days }, dayKey(new Date())));
+    onDone();
+  };
+
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col gap-7 p-6 pt-10 sm:p-8">
+      <span className="text-xl font-bold">
+        <Logo />
+      </span>
+      <div className="flex flex-col gap-2">
+        <p className="text-white/55">{saved.name ? t("plan_for", { name: saved.name }) : t("plan_for_anon")}</p>
+        <h1 className="text-4xl font-bold leading-tight">
+          {t("plan_goal", { goal, ex: exName(t, exercise) })}
+          <span className="block text-white/60">{t("plan_by", { days })}</span>
+        </h1>
+      </div>
+
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${days}, minmax(0, 1fr))` }}>
+        {ramp.map((n, i) => (
+          <div key={i} className="flex flex-col items-center gap-1 rounded-2xl bg-white/5 py-3">
+            <span className="text-xs text-white/45">{t("day_n", { n: i + 1 })}</span>
+            <span className="text-lg font-bold tabular-nums" style={{ color: i === ramp.length - 1 ? "var(--accent)" : undefined }}>
+              {n}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {line && (
+        <button
+          onClick={() => audio.current && ((audio.current.currentTime = 0), audio.current.play())}
+          className="flex items-start gap-3 rounded-2xl px-5 py-4 text-left text-lg leading-snug"
+          style={{ background: "var(--accent-subtle)" }}
+          aria-label={t("plan_play_again")}
+        >
+          <span aria-hidden className="mt-1 text-[var(--accent)]">▶</span>
+          <span>“{line.text}”</span>
+        </button>
+      )}
+
+      <ul className="flex flex-col gap-2 text-white/65">
+        {suggested.reasons.map(r => (
+          <li key={r.key}>· {t(r.key, { n: r.n ?? "" })}</li>
+        ))}
+      </ul>
+
+      {editing && (
+        <div className="flex flex-col gap-4 rounded-3xl bg-white/5 p-5">
+          <Row label={t("edit_exercise")}>
+            {EXERCISE_IDS.map(e => (
+              <Chip key={e} on={e === exercise} onClick={() => setExercise(e)}>{exName(t, e)}</Chip>
+            ))}
+          </Row>
+          <Row label={t("edit_goal")}>
+            <Stepper value={goal} onChange={v => setGoal(Math.min(200, Math.max(10, v)))} step={5} labels={[t("less"), t("more")]} />
+          </Row>
+          <Row label={t("edit_days")}>
+            {[5, 7].map(d => (
+              <Chip key={d} on={d === days} onClick={() => setDays(d)}>{d}</Chip>
+            ))}
+          </Row>
+        </div>
+      )}
+
+      <div className="flex gap-3">
+        {!editing && (
+          <button onClick={() => setEditing(true)} className="h-14 rounded-2xl bg-white/10 px-5 font-semibold">
+            {t("change_it")}
+          </button>
+        )}
+        <button onClick={accept} className="h-14 flex-1 rounded-2xl text-lg font-semibold text-black" style={{ background: "var(--accent)" }}>
+          {editing ? t("save_plan") : t("sounds_good")}
+        </button>
+      </div>
+      <p className="text-sm text-white/40">
+        {t("plan_disclaimer")} <button onClick={onRedo} className="underline">{t("redo_setup")}</button> ·{" "}
+        <Link href="/" className="underline">{t("home")}</Link>
+      </p>
+    </main>
+  );
+}
+
+function Grid({ children }: { children: React.ReactNode }) {
+  return <div className="grid grid-cols-2 gap-3">{children}</div>;
+}
+
+function Option({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      className="min-h-16 rounded-2xl border-2 px-5 py-4 text-left text-xl font-semibold transition-colors"
+      style={{ borderColor: on ? "var(--accent)" : "rgb(255 255 255 / .12)", background: on ? "var(--accent-subtle)" : "rgb(255 255 255 / .03)" }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Primary({ children, disabled, onClick }: { children: React.ReactNode; disabled?: boolean; onClick?: () => void }) {
+  return (
+    <button
+      type={onClick ? "button" : "submit"}
+      onClick={onClick}
+      disabled={disabled}
+      className="h-14 rounded-2xl text-lg font-semibold text-black disabled:opacity-40"
+      style={{ background: "var(--accent)" }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <span className="text-white/60">{label}</span>
+      <span className="flex gap-2">{children}</span>
+    </div>
+  );
+}
+
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      className="h-11 rounded-full border-2 px-4 font-semibold"
+      style={{ borderColor: on ? "var(--accent)" : "rgb(255 255 255 / .15)", background: on ? "var(--accent-subtle)" : "transparent" }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Stepper({ value, onChange, step, labels }: { value: number; onChange: (v: number) => void; step: number; labels: [string, string] }) {
+  return (
+    <span className="flex items-center gap-3">
+      <button onClick={() => onChange(value - step)} aria-label={labels[0]} className="h-11 w-11 rounded-full bg-white/10 text-xl">−</button>
+      <span className="w-12 text-center text-xl font-bold tabular-nums">{value}</span>
+      <button onClick={() => onChange(value + step)} aria-label={labels[1]} className="h-11 w-11 rounded-full bg-white/10 text-xl">+</button>
+    </span>
+  );
+}

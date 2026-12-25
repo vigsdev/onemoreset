@@ -7,7 +7,7 @@ export default function VoicesPage() {
   return (
     <main className="mx-auto max-w-3xl p-6 pb-24">
       <h1 className="text-3xl font-bold">
-        <span style={{ color: "var(--accent)" }}>⚡</span> Pick the anna&apos;s voice
+        Pick the anna&apos;s voice
       </h1>
       <p className="mt-2 text-white/60">
         Every voice says the same lines: &ldquo;Only three more! Chest up! Set done, super! You&apos;ve got one more set

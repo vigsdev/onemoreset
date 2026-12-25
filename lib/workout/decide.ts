@@ -1,7 +1,8 @@
+import type { Exercise } from "@/lib/exercises";
 import type { SetStats } from "./stats";
 
 export type DecideRequest = {
-  exercise: "squat" | "pushup";
+  exercise: Exercise;
   setNumber: number;
   totalSets: number;
   stats: SetStats;

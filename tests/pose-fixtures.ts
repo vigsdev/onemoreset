@@ -95,3 +95,20 @@ export function fakeKneeFrame(kneeDeg: number, visibility = 0.99): Landmark[] {
   }
   return frame;
 }
+
+/** Front view for jumping jacks: arms raised `raisedDeg` from the sides (0 = arms down, 180 = straight up). */
+export function jackFrame(raisedDeg: number, visibility = 0.99): Landmark[] {
+  const frame: Landmark[] = Array.from({ length: 33 }, () => ({ x: 0, y: 0, visibility: 0 }));
+  const set = (i: number, p: { x: number; y: number }) => (frame[i] = { ...p, visibility });
+  const A = 0.25;
+  for (const [side, s, h, w] of [
+    [-1, LM.leftShoulder, LM.leftHip, LM.leftWrist],
+    [1, LM.rightShoulder, LM.rightHip, LM.rightWrist],
+  ]) {
+    const shoulder = { x: 0.5 + side * 0.08, y: 0.35 };
+    set(s, shoulder);
+    set(h, { x: 0.5 + side * 0.06, y: 0.6 });
+    set(w, { x: shoulder.x + side * A * Math.sin(rad(raisedDeg)), y: shoulder.y + A * Math.cos(rad(raisedDeg)) });
+  }
+  return frame;
+}

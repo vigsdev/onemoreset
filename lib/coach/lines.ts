@@ -15,6 +15,17 @@ export const LINES = {
   perfect_spot: { en: "Perfect! Stay right there.", note: "placement done" },
   countdown: { en: "Three, two, one, go!", note: "start of set" },
 
+  // The 30-second check in setup
+  test_intro: { en: "Thirty-second check. As many squats as you can. Step back, and I'll start the clock when I can see you.", note: "fitness check instructions, said before it starts" },
+  test_go: { en: "I can see you. Thirty seconds, go!", note: "check clock starts" },
+  test_done: { en: "Time's up! Nicely done. Let me make your plan.", note: "check ends, plan comes next" },
+
+  // Daily check-in on home
+  checkin_ask: { en: "Hi! How are you feeling today? Tell me, and I'll set today's workout.", note: "daily check-in question, warm, on the home screen" },
+
+  walk_go: { en: "Go slow, ten minutes is enough. Come back and tell me when you're done.", note: "rest day: they start a short walk" },
+  walk_back: { en: "You walked! That's what counts today. Rest well, see you tomorrow.", note: "rest day: they came back from the walk" },
+
   // During a set
   lets_go: { en: "Let's go!", note: "start" },
   halfway: { en: "Halfway there!", note: "mid set" },
@@ -28,6 +39,8 @@ export const LINES = {
   chest_up: { en: "Chest up!", note: "squat: leaning too far forward" },
   go_lower: { en: "Go a little lower.", note: "squat: not deep enough" },
   back_straight: { en: "Keep your back straight.", note: "push-up: hips sagging or piking" },
+  arms_up: { en: "Arms all the way up!", note: "jumping jacks: arms not raised overhead" },
+  sit_down: { en: "Sit all the way down, then stand up tall.", note: "chair stands: didn't sit down fully" },
   cant_see_legs: { en: "I can't see your legs. Step back a bit.", note: "body out of frame" },
   more_light: { en: "It's a bit dark. Turn on a light so I can see you.", note: "low light" },
 

@@ -264,5 +264,53 @@
     "mayura": "कल थोड़ा और protein add कर देना। Dal, curd या eggs.",
     "anna": "कल थोड़ा और प्रोटीन ले लीजिएगा। दाल, दही या अंडे।",
     "chosen": "anna"
+  },
+  "test_intro": {
+    "en": "Thirty-second check. As many squats as you can. Step back, and I'll start the clock when I can see you.",
+    "mayura": "तीस सेकंड का टेस्ट। जितने हो सकें उतने स्क्वैट्स कीजिए। थोड़ा पीछे हटिए, आप दिखते ही टाइमर शुरू होगा।",
+    "anna": "तीस सेकंड का टेस्ट। जितने हो सकें उतने स्क्वैट्स कीजिए। थोड़ा पीछे हटिए, आप दिखते ही टाइमर शुरू होगा।",
+    "chosen": "anna"
+  },
+  "test_go": {
+    "en": "I can see you. Thirty seconds, go!",
+    "mayura": "बढ़िया, आप दिख रहे हैं! तीस सेकंड, शुरू!",
+    "anna": "बढ़िया, आप दिख रहे हैं! तीस सेकंड, शुरू!",
+    "chosen": "anna"
+  },
+  "test_done": {
+    "en": "Time's up! Nicely done. Let me make your plan.",
+    "mayura": "टाइम ख़त्म! बढ़िया किया। अब आपका प्लान बनाता हूँ।",
+    "anna": "टाइम ख़त्म! बढ़िया किया। अब आपका प्लान बनाता हूँ।",
+    "chosen": "anna"
+  },
+  "checkin_ask": {
+    "en": "Hi! How are you feeling today? Tell me, and I'll set today's workout.",
+    "mayura": "नमस्ते! आज कैसा लग रहा है? बताइए, उसी हिसाब से आज की कसरत तय करता हूँ।",
+    "anna": "नमस्ते! आज कैसा लग रहा है? बताइए, उसी हिसाब से आज की कसरत तय करता हूँ।",
+    "chosen": "anna"
+  },
+  "walk_go": {
+    "en": "Go slow, ten minutes is enough. Come back and tell me when you're done.",
+    "mayura": "धीरे-धीरे चलिए, दस मिनट काफ़ी है। लौटकर मुझे बताइए।",
+    "anna": "धीरे-धीरे चलिए, दस मिनट काफ़ी है। लौटकर मुझे बताइए।",
+    "chosen": "anna"
+  },
+  "walk_back": {
+    "en": "You walked! That's what counts today. Rest well, see you tomorrow.",
+    "mayura": "आप टहल आए! आज यही सबसे ज़रूरी था। अच्छे से आराम कीजिए, कल मिलते हैं।",
+    "anna": "आप टहल आए! आज यही सबसे ज़रूरी था। अच्छे से आराम कीजिए, कल मिलते हैं।",
+    "chosen": "anna"
+  },
+  "arms_up": {
+    "en": "Arms all the way up!",
+    "mayura": "हाथ पूरे ऊपर!",
+    "anna": "हाथ पूरे ऊपर!",
+    "chosen": "anna"
+  },
+  "sit_down": {
+    "en": "Sit all the way down, then stand up tall.",
+    "mayura": "पूरा बैठिए, फिर सीधे खड़े होइए।",
+    "anna": "पूरा बैठिए, फिर सीधे खड़े होइए।",
+    "chosen": "anna"
   }
 }

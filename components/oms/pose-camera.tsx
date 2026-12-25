@@ -16,7 +16,7 @@ type Props = {
   angleJoints?: number[];
 };
 
-const ACCENT = "#ff8a1f";
+const ACCENT = "#b8f408";
 const KNEES = [LM.leftKnee, LM.rightKnee];
 const GOOD = "#3ddc84";
 const BAD = "#ff5a4f";

@@ -1,3 +1,4 @@
+import { EX, type Exercise } from "@/lib/exercises";
 import { chat, CHAT_FAST } from "@/lib/sarvam/chat";
 import { textToSpeech } from "@/lib/sarvam/tts";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
@@ -24,11 +25,12 @@ const PERSONA: Record<LangCode, string> = {
   "en-IN": "Write in simple Indian English. Example of the style (not content to copy): 'Great, you're here! Let's push a little harder today.' 'No problem. Take a breather, then we'll see.'",
 };
 
-const EXERCISE_NAME = { squat: "squats", pushup: "push-ups" } as const;
+const EXERCISE_NAME = Object.fromEntries(Object.entries(EX).map(([k, v]) => [k, v.en])) as Record<Exercise, string>;
 
 function facts(r: GreetRequest) {
   const s = r.summary;
   const f: string[] = [`Exercise: ${EXERCISE_NAME[s.exercise]}.`];
+  if (s.name) f.push(`Their name is ${s.name}. You may use it once, naturally.`);
   if (s.totalWorkouts === 0 && r.moment === "start") f.push("This is their very first workout with you.");
   const name = EXERCISE_NAME[s.exercise];
   // Relative days only: the model doesn't know today's date, so a raw date makes it guess ("back after 2 days").
@@ -37,6 +39,17 @@ function facts(r: GreetRequest) {
   if (s.yesterday) f.push(`Yesterday they did ${s.yesterday} ${name}.`);
   else if (s.daysSinceLast !== null && s.daysSinceLast >= 2) f.push(`Their last ${name} workout was ${s.daysSinceLast} days ago.`);
   if (s.streak >= 2) f.push(`They are on a ${s.streak}-day streak.`);
+  if (s.checkin && r.moment === "start") {
+    const how: Record<string, string> = {
+      great: "they feel great",
+      okay: "they feel okay",
+      tired: "they are tired, so today is lighter",
+      sore: "their muscles are a bit sore, so today is lighter",
+      busy: "they are short on time, so today is one quick set",
+      pain: "they had some pain, but chose to work out anyway: keep it gentle",
+    };
+    f.push(`Earlier today they told you ${how[s.checkin.feeling]}.`);
+  }
   if (s.promisedToday && r.moment === "start") f.push("Yesterday they promised you they would come back today, and they kept the promise.");
   if (s.challenge) {
     const c = s.challenge;
