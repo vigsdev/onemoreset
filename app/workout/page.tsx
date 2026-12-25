@@ -190,7 +190,7 @@ export default function WorkoutPage() {
               ))}
             </Choice>
             <Choice label="Reps per set">
-              {[5, 10, 15].map(n => (
+              {[2, 5, 10, 15].map(n => (
                 <Pill key={n} on={n === targetReps} onClick={() => setTargetReps(n)}>
                   {n}
                 </Pill>
