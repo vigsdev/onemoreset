@@ -33,10 +33,11 @@ function SetupScreen() {
   const router = useRouter();
   const params = useSearchParams();
   const saved = useState(() => loadProgress().profile)[0];
+  const navLang = useState(() => loadProgress().lang)[0];
   const [step, setStep] = useState<Step>("lang");
   // The profile the plan is built from: the saved one when coming back from the 30-second check.
   const [planFor, setPlanFor] = useState<Profile | null>(() => (params.get("step") === "plan" && saved ? saved : null));
-  const [lang, setLang] = useState<LangCode>(() => (saved?.lang as LangCode) ?? "ta-IN");
+  const [lang, setLang] = useState<LangCode>(() => ((saved?.lang ?? navLang) as LangCode) ?? "ta-IN");
   const [name, setName] = useState(saved?.name ?? "");
   const [age, setAge] = useState<AgeBand | null>(saved?.age ?? null);
   const [why, setWhy] = useState<Why | null>(saved?.why ?? null);

@@ -1,6 +1,10 @@
 "use client";
 
 import { NavBar, PAGE } from "./nav";
+import { LangPicker } from "./lang-picker";
+import { InstallBanner } from "./install-banner";
+import { Welcome } from "./welcome";
+import type { LangCode } from "@/lib/sarvam/languages";
 import { SessionList, StartSession, blockHref } from "./session";
 import { todaySession } from "@/lib/progress/session";
 import Link from "next/link";
@@ -8,7 +12,7 @@ import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { browser } from "react-dom";
 import { basePlan, dayKey, repsByDay, splitTarget, summary, type Challenge, type Exercise } from "@/lib/progress/plan";
-import { loadProgress, setChallenge } from "@/lib/progress/store";
+import { loadProgress, saveLang, setChallenge } from "@/lib/progress/store";
 import { MealLog } from "./meal-log";
 import { suggestPlan } from "@/lib/progress/profile";
 import { ui } from "@/lib/i18n/ui";
@@ -38,7 +42,7 @@ function HomeScreen() {
   const exercise: Exercise = c?.exercise ?? "squat";
   const s = summary(progress, now, exercise);
   // The language they picked in setup wins; before setup, the last workout's; before anything, English text.
-  const picked = progress.profile?.lang ?? progress.workouts.at(-1)?.lang;
+  const picked = progress.lang ?? progress.profile?.lang ?? progress.workouts.at(-1)?.lang;
   const lang = picked ?? "ta-IN";
   const t = ui(picked ?? "en-IN");
   const refresh = () => setProgress(loadProgress());
@@ -55,6 +59,7 @@ function HomeScreen() {
     <NavBar
       right={
         <>
+          <LangPicker value={picked ?? "en-IN"} onChange={l => (saveLang(l), refresh())} />
           {s.streak > 0 && (
             <span className="whitespace-nowrap rounded-full bg-white/10 px-4 py-2 text-sm font-semibold">{t("streak", { n: s.streak })}</span>
           )}
@@ -73,6 +78,12 @@ function HomeScreen() {
         </>
       }
     />
+    <InstallBanner t={t} />
+    {!profile && !c && progress.workouts.length === 0 && !pickOwn ? (
+      <main className={PAGE}>
+        <Welcome t={t} lang={(picked ?? "en-IN") as LangCode} />
+      </main>
+    ) : (
     <main className={`${PAGE} grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start`}>
       <div className="flex flex-col gap-6">
       {profile?.name && <h1 className="text-3xl font-bold sm:text-4xl">{t("hi_name", { name: profile.name })}</h1>}
@@ -199,6 +210,7 @@ function HomeScreen() {
       </Link>
       </aside>
     </main>
+    )}
     </>
   );
 }

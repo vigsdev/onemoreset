@@ -289,6 +289,26 @@ const UI = {
   your_plan: { "en-IN": "Your plan", "ta-IN": "உங்க பிளான்", "hi-IN": "आपका प्लान" },
   next_now: { "en-IN": "Start now", "ta-IN": "இப்போவே ஆரம்பிக்கலாம்", "hi-IN": "अभी शुरू करें" },
   stop_here: { "en-IN": "Stop here", "ta-IN": "இதோட போதும்", "hi-IN": "यहीं रुकें" },
+  // Install banner and welcome
+  install_title: { "en-IN": "Add OMS to your home screen", "ta-IN": "OMS-ஐ home screen-ல சேருங்க", "hi-IN": "OMS को होम स्क्रीन पर जोड़ें" },
+  install_body: { "en-IN": "Opens like an app. One tap to work out.", "ta-IN": "App மாதிரி திறக்கும். ஒரே tap-ல workout.", "hi-IN": "ऐप की तरह खुलेगा। एक टैप में कसरत।" },
+  install_ios_1: { "en-IN": "Tap", "ta-IN": "கீழ இருக்குற", "hi-IN": "नीचे" },
+  install_ios_2: { "en-IN": "then “Add to Home Screen”.", "ta-IN": "தட்டி, “Add to Home Screen” தேர்ந்தெடுங்க.", "hi-IN": "दबाएँ, फिर “Add to Home Screen” चुनें।" },
+  install_btn: { "en-IN": "Install", "ta-IN": "சேர்க்கவும்", "hi-IN": "जोड़ें" },
+  not_now: { "en-IN": "Not now", "ta-IN": "இப்போ வேண்டாம்", "hi-IN": "अभी नहीं" },
+  welcome_kicker: { "en-IN": "A workout coach that talks back", "ta-IN": "பேசுற workout coach", "hi-IN": "बात करने वाला वर्कआउट कोच" },
+  welcome_title: { "en-IN": "One more set.", "ta-IN": "இன்னும் ஒரு set.", "hi-IN": "बस एक और सेट।" },
+  welcome_body: { "en-IN": "No gym, no equipment. Your camera counts the reps, and anna talks you through them in Tamil, Hindi or English.", "ta-IN": "Gym வேண்டாம், equipment வேண்டாம். Camera உங்க reps-ஐ எண்ணும், அண்ணா தமிழ்லயே பேசி கூட இருப்பார்.", "hi-IN": "न जिम, न सामान। कैमरा आपके reps गिनेगा, और भैया हिंदी में बात करते हुए साथ रहेंगे।" },
+  welcome_tap: { "en-IN": "Tap to hear anna", "ta-IN": "அண்ணா பேசுறதை கேளுங்க", "hi-IN": "भैया को सुनिए" },
+  welcome_sample: { "en-IN": "“Great, you’re here! Let’s do 15 squats today.”", "ta-IN": "“சூப்பர், வந்துட்டீங்க! இன்னைக்கு 15 ஸ்குவாட்ஸ் பண்ணலாம்.”", "hi-IN": "“बढ़िया, आप आ गए! आज 15 स्क्वैट्स करते हैं।”" },
+  how_title: { "en-IN": "How it works", "ta-IN": "எப்படி வேலை செய்யும்", "hi-IN": "कैसे काम करता है" },
+  how_1_t: { "en-IN": "Tell anna about you", "ta-IN": "உங்களைப் பத்தி சொல்லுங்க", "hi-IN": "अपने बारे में बताइए" },
+  how_1_b: { "en-IN": "Age, why you want to work out, and how much time you have. A plan comes back in a minute.", "ta-IN": "வயசு, எதுக்கு workout, தினமும் எவ்ளோ நேரம். ஒரு நிமிஷத்துல பிளான் ரெடி.", "hi-IN": "उम्र, कसरत क्यों, और रोज़ कितना समय। एक मिनट में प्लान तैयार।" },
+  how_2_t: { "en-IN": "Stand 2 metres back", "ta-IN": "2 மீட்டர் தள்ளி நில்லுங்க", "hi-IN": "2 मीटर पीछे खड़े हों" },
+  how_2_b: { "en-IN": "Phone on a table or the floor. Anna tells you when you’re in view.", "ta-IN": "Phone-ஐ table-லயோ தரையிலயோ வைங்க. நீங்க தெரியுறீங்களான்னு அண்ணா சொல்வார்.", "hi-IN": "फ़ोन टेबल या ज़मीन पर रखें। आप दिख रहे हैं या नहीं, भैया बताएँगे।" },
+  how_3_t: { "en-IN": "Anna counts and talks", "ta-IN": "அண்ணா எண்ணுவார், பேசுவார்", "hi-IN": "भैया गिनेंगे और बोलेंगे" },
+  how_3_b: { "en-IN": "Every rep out loud, a tip on form, a nudge for one more. Talk back any time.", "ta-IN": "ஒவ்வொரு rep-உம் சத்தமா, form-க்கு ஒரு tip, இன்னும் ஒன்னுக்கு ஒரு தள்ளு. எப்போ வேணாலும் பதில் சொல்லலாம்.", "hi-IN": "हर rep ज़ोर से, फ़ॉर्म पर एक टिप, एक और के लिए हौसला। कभी भी जवाब दीजिए।" },
+  privacy: { "en-IN": "The camera stays on your phone. No video is uploaded.", "ta-IN": "Camera உங்க phone-லயே இருக்கும். எந்த video-வும் upload ஆகாது.", "hi-IN": "कैमरा आपके फ़ोन पर ही रहता है। कोई वीडियो अपलोड नहीं होता।" },
 } as const satisfies Record<string, Entry>;
 
 export type UiKey = keyof typeof UI;

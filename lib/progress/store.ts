@@ -57,3 +57,9 @@ export function saveCheckIn(day: string, c: CheckIn | undefined) {
   const rest = (p.checkins ?? []).filter(x => x.day !== day);
   saveProgress({ ...p, checkins: (c ? [...rest, c] : rest).slice(-60) });
 }
+
+/** The app's language: text on screen and the anna's voice. */
+export function saveLang(lang: string) {
+  const p = loadProgress();
+  saveProgress({ ...p, lang, profile: p.profile ? { ...p.profile, lang } : undefined });
+}
