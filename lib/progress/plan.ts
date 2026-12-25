@@ -1,4 +1,5 @@
 import type { MealItem, MealName } from "@/lib/meal/types";
+import type { Profile } from "./profile";
 // "Anna remembers you": workout history, streak and a goal plan, kept on the device.
 // Everything here is pure (takes `now`), so it is easy to test. Storage lives in store.ts.
 
@@ -23,7 +24,13 @@ export type Promise_ = { at: string; exercise: Exercise; lang: string };
 /** A meal the user told the anna about. `day` is the day it was eaten (YYYY-MM-DD). */
 export type MealRecord = { at: string; day: string; meal: MealName; items: MealItem[]; transcript: string; lang: string };
 
-export type Progress = { workouts: WorkoutRecord[]; meals: MealRecord[]; challenge?: Challenge; promise?: Promise_ };
+export type Progress = {
+  workouts: WorkoutRecord[];
+  meals: MealRecord[];
+  challenge?: Challenge;
+  promise?: Promise_;
+  profile?: Profile;
+};
 
 export const EMPTY: Progress = { workouts: [], meals: [] };
 
@@ -90,8 +97,9 @@ export function todayTarget(c: Challenge, workouts: WorkoutRecord[], now: Date) 
   return Math.min(target, round5(Math.max(yesterday, plan[0]) + step));
 }
 
-/** Split a daily rep target into sets: 3 sets if the reps stay at 20 or less, else more sets. */
+/** Split a daily rep target into sets: one set for 12 or fewer, else 3+ sets of at most 20. */
 export function splitTarget(target: number) {
+  if (target <= 12) return { sets: 1, reps: target }; // a few left over: one set, not "3 × 1"
   for (const sets of [3, 4, 5, 6]) {
     const reps = Math.round(target / sets);
     if (reps <= 20) return { sets, reps };
@@ -110,6 +118,7 @@ export function summary(p: Progress, now: Date, exercise: Exercise) {
   const eaten = todayMeals.flatMap(m => m.items);
   return {
     exercise,
+    name: p.profile?.name?.trim() || null,
     doneToday: byDay.get(today) ?? 0,
     yesterday: byDay.get(yesterday) ?? 0,
     lastWorkoutDay: last ? dayKey(last.at) : null,

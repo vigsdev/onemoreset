@@ -1,34 +1,49 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { browser } from "react-dom";
 import { basePlan, dayKey, repsByDay, splitTarget, summary, type Challenge, type Exercise } from "@/lib/progress/plan";
 import { loadProgress, setChallenge } from "@/lib/progress/store";
 import { MealLog } from "./meal-log";
+import { suggestPlan } from "@/lib/progress/profile";
 
 const NAME: Record<Exercise, string> = { squat: "squats", pushup: "push-ups" };
 const GOALS: Record<Exercise, number[]> = { squat: [50, 100, 150], pushup: [20, 30, 50] };
 
 /** Home: today's target, the goal plan, streak and recent workouts. Progress lives in localStorage. */
 export function Home() {
+  // Progress lives in localStorage, outside React. Next keeps visited pages mounted (Activity), so start fresh
+  // on each new visit: otherwise coming back from a workout shows the numbers from before it.
+  const { bfcacheId } = useRouter();
+  return <HomeScreen key={bfcacheId} />;
+}
+
+function HomeScreen() {
   use(browser("Progress is stored in localStorage."));
   const [now] = useState(() => new Date());
   const [progress, setProgress] = useState(() => loadProgress());
   const c = progress.challenge;
   const exercise: Exercise = c?.exercise ?? "squat";
   const s = summary(progress, now, exercise);
-  const lang = progress.workouts.at(-1)?.lang ?? "ta-IN";
+  const lang = progress.workouts.at(-1)?.lang ?? progress.profile?.lang ?? "ta-IN";
   const refresh = () => setProgress(loadProgress());
   const [mealOpen, setMealOpen] = useState(false);
+  const [pickOwn, setPickOwn] = useState(false);
+  const profile = progress.profile;
+  const proteinGoal = profile ? suggestPlan(profile).proteinG : null;
   const todayMeals = (progress.meals ?? []).filter(m => m.day === dayKey(now));
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-8 p-8">
       <header className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">
-          <span style={{ color: "var(--accent)" }}>⚡</span> OneMoreSet
-        </h1>
+        <div>
+          <h1 className="text-3xl font-bold">
+            <span style={{ color: "var(--accent)" }}>⚡</span> OneMoreSet
+          </h1>
+          {profile?.name && <p className="mt-1 text-white/55">Hi, {profile.name}</p>}
+        </div>
         {s.streak > 0 && (
           <span className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold">🔥 {s.streak}-day streak</span>
         )}
@@ -42,6 +57,23 @@ export function Home() {
 
       {c && s.challenge ? (
         <TodayCard c={c} s={s} lang={lang} now={now} progress={progress} onReset={() => (setChallenge(undefined), refresh())} />
+      ) : !pickOwn ? (
+        <section className="flex flex-col gap-5 rounded-3xl bg-white/5 p-7">
+          <div>
+            <p className="text-2xl font-bold">Get a plan made for you</p>
+            <p className="mt-1 text-white/60">A few questions and a 30-second squat check. Anna builds your plan from there.</p>
+          </div>
+          <Link
+            href="/setup"
+            className="rounded-full px-8 py-4 text-center text-xl font-semibold text-black"
+            style={{ background: "var(--accent)" }}
+          >
+            Make my plan
+          </Link>
+          <button onClick={() => setPickOwn(true)} className="text-white/50 underline-offset-4 hover:underline">
+            Or pick a goal yourself
+          </button>
+        </section>
       ) : (
         <GoalPicker
           onStart={(ex, goal, days) => {
@@ -55,7 +87,10 @@ export function Home() {
         <div className="flex items-center justify-between gap-4">
           <span className="flex flex-col">
             <span className="text-sm font-medium uppercase tracking-wide text-white/50">Protein today</span>
-            <span className="text-4xl font-bold tabular-nums">{s.proteinToday} g</span>
+            <span className="text-4xl font-bold tabular-nums">
+              {s.proteinToday}
+              {proteinGoal && <span className="text-2xl text-white/45"> / {proteinGoal}</span>} g
+            </span>
           </span>
           <button
             onClick={() => setMealOpen(true)}

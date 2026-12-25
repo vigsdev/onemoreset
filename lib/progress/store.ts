@@ -1,5 +1,6 @@
 "use client";
 
+import type { Profile } from "./profile";
 import { EMPTY, type Challenge, type MealRecord, type Progress, type WorkoutRecord } from "./plan";
 
 const KEY = "oms:progress";
@@ -43,4 +44,8 @@ export function setPromise(promise: Progress["promise"]) {
 export function saveMeal(m: MealRecord) {
   const p = loadProgress();
   saveProgress({ ...p, meals: [...(p.meals ?? []), m].slice(-300) });
+}
+
+export function saveProfile(profile: Profile) {
+  saveProgress({ ...loadProgress(), profile });
 }

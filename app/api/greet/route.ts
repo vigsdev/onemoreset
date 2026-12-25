@@ -29,6 +29,7 @@ const EXERCISE_NAME = { squat: "squats", pushup: "push-ups" } as const;
 function facts(r: GreetRequest) {
   const s = r.summary;
   const f: string[] = [`Exercise: ${EXERCISE_NAME[s.exercise]}.`];
+  if (s.name) f.push(`Their name is ${s.name}. You may use it once, naturally.`);
   if (s.totalWorkouts === 0 && r.moment === "start") f.push("This is their very first workout with you.");
   const name = EXERCISE_NAME[s.exercise];
   // Relative days only: the model doesn't know today's date, so a raw date makes it guess ("back after 2 days").

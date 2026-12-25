@@ -33,6 +33,7 @@ describe("goal plan", () => {
   });
 
   it("splits a target into easy sets", () => {
+    expect(splitTarget(3)).toEqual({ sets: 1, reps: 3 });
     expect(splitTarget(30)).toEqual({ sets: 3, reps: 10 });
     expect(splitTarget(50)).toEqual({ sets: 3, reps: 17 });
     expect(splitTarget(100)).toEqual({ sets: 5, reps: 20 });

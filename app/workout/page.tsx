@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { PoseCamera, type CameraStatus } from "@/components/oms/pose-camera";
 import { SquatEngine } from "@/lib/pose/engines/squat";
@@ -19,7 +19,7 @@ import { fallbackDecision, type Decision, type DecideRequest } from "@/lib/worko
 import type { Intent, ReplyResult } from "@/lib/workout/reply";
 import { useVoiceReply, type ListenState } from "@/lib/coach/use-voice-reply";
 import { summary } from "@/lib/progress/plan";
-import { loadProgress, saveWorkout, setPromise } from "@/lib/progress/store";
+import { loadProgress, saveProfile, saveWorkout, setPromise } from "@/lib/progress/store";
 import type { GreetRequest, GreetResponse } from "@/app/api/greet/route";
 
 type Exercise = "squat" | "pushup";
@@ -56,6 +56,8 @@ const INTENT_LABEL: Record<Intent, string> = {
   unclear: "Didn't catch that",
 };
 const CELEBRATE_MS = 2200;
+/** The setup's fitness check: as many reps as you can in this many seconds. */
+const TEST_SECONDS = 30;
 
 export default function Page() {
   return (
@@ -83,13 +85,17 @@ async function personalLine(req: GreetRequest): Promise<GreetResponse | null> {
 function WorkoutPage() {
   // Setup choices: defaults can come from the home screen's plan (?ex=squat&sets=3&reps=10&lang=ta-IN).
   const params = useSearchParams();
+  const router = useRouter();
+  // ?test=1: the 30-second check from setup. One open-ended set, then back to setup with the count.
+  const test = params.get("test") === "1";
   const [exercise, setExercise] = useState<Exercise>(() => (params.get("ex") === "pushup" ? "pushup" : "squat"));
   const [lang, setLang] = useState<LangCode>(() => {
     const l = params.get("lang");
     return l && l in LANGUAGES ? (l as LangCode) : "ta-IN";
   });
-  const [targetReps, setTargetReps] = useState(() => num(params.get("reps"), 1, 30, 10));
-  const [totalSets, setTotalSets] = useState(() => num(params.get("sets"), 1, 6, 3));
+  const [targetReps, setTargetReps] = useState(() => (test ? 99 : num(params.get("reps"), 1, 30, 10)));
+  const [totalSets, setTotalSets] = useState(() => (test ? 1 : num(params.get("sets"), 1, 6, 3)));
+  const [testLeft, setTestLeft] = useState(TEST_SECONDS);
 
   // Workout state
   const engine = useMemo(() => (exercise === "squat" ? new SquatEngine() : new PushupEngine()), [exercise]);
@@ -135,7 +141,7 @@ function WorkoutPage() {
 
   // Write the personal greeting while the user is on the setup screen, so it plays the moment they start.
   useEffect(() => {
-    if (phase !== "setup") return;
+    if (phase !== "setup" || test) return;
     greeting.current = null;
     let live = true;
     const id = setTimeout(async () => {
@@ -146,7 +152,7 @@ function WorkoutPage() {
       live = false;
       clearTimeout(id);
     };
-  }, [phase, lang, exercise]);
+  }, [phase, lang, exercise, test]);
 
   /** Saves this workout (all sets so far) to the device. Called again if a bonus set is added. */
   const save = useCallback(() => {
@@ -382,6 +388,37 @@ function WorkoutPage() {
     return () => clearInterval(id);
   }, [phase]);
 
+  /** End of the 30-second check: save it as a workout and as the baseline, then show the plan. */
+  const finishTest = useCallback(() => {
+    if (phaseRef.current !== "set") return;
+    const stats = summarizeSet(reps.current, reps.current.length || 1, shallow.current);
+    setsRef.current = [stats];
+    setSets([stats]);
+    go("done");
+    save();
+    const profile = loadProgress().profile;
+    if (profile) saveProfile({ ...profile, baseline: { ...profile.baseline, [exercise]: reps.current.length } });
+    say([{ kind: "line", id: "workout_done", priority: 0 }]);
+    setTimeout(() => router.push("/setup?step=plan"), 2500);
+  }, [exercise, go, save, say, router]);
+
+  // The check's clock starts once the camera sees the whole body, and stops the set at zero.
+  const clockOn = test && phase === "set" && status === "running" && inView;
+  useEffect(() => {
+    if (!clockOn) return;
+    const id = setInterval(() => {
+      setTestLeft(left => {
+        if (left <= 1) {
+          clearInterval(id);
+          setTimeout(finishTest, 0);
+          return 0;
+        }
+        return left - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [clockOn, finishTest]);
+
   const onEvent = useCallback(
     (e: EngineEvent) => {
       if (phaseRef.current !== "set") return;
@@ -449,34 +486,43 @@ function WorkoutPage() {
             <h1 className="text-4xl font-bold">
               <span style={{ color: "var(--accent)" }}>⚡</span> OneMoreSet
             </h1>
-            <Choice label="Coach language">
-              {(Object.keys(LANGUAGES) as LangCode[]).map(code => (
-                <Pill key={code} on={code === lang} onClick={() => setLang(code)}>
-                  {LANGUAGES[code].label}
-                </Pill>
-              ))}
-            </Choice>
-            <Choice label="Exercise">
-              {(Object.keys(EXERCISES) as Exercise[]).map(ex => (
-                <Pill key={ex} on={ex === exercise} onClick={() => setExercise(ex)}>
-                  {EXERCISES[ex].label}
-                </Pill>
-              ))}
-            </Choice>
-            <Choice label="Reps per set">
-              {[...new Set([2, 5, 10, 15, 20, targetReps])].sort((a, b) => a - b).map(n => (
-                <Pill key={n} on={n === targetReps} onClick={() => setTargetReps(n)}>
-                  {n}
-                </Pill>
-              ))}
-            </Choice>
-            <Choice label="Sets">
-              {[...new Set([1, 2, 3, 4, 5, totalSets])].sort((a, b) => a - b).map(n => (
-                <Pill key={n} on={n === totalSets} onClick={() => setTotalSets(n)}>
-                  {n}
-                </Pill>
-              ))}
-            </Choice>
+            {test ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-3xl font-bold">30-second check</p>
+                <p className="text-xl text-white/70">As many squats as you can, with good form. The clock starts when the camera sees your whole body.</p>
+              </div>
+            ) : (
+              <>
+              <Choice label="Coach language">
+                {(Object.keys(LANGUAGES) as LangCode[]).map(code => (
+                  <Pill key={code} on={code === lang} onClick={() => setLang(code)}>
+                    {LANGUAGES[code].label}
+                  </Pill>
+                ))}
+              </Choice>
+              <Choice label="Exercise">
+                {(Object.keys(EXERCISES) as Exercise[]).map(ex => (
+                  <Pill key={ex} on={ex === exercise} onClick={() => setExercise(ex)}>
+                    {EXERCISES[ex].label}
+                  </Pill>
+                ))}
+              </Choice>
+              <Choice label="Reps per set">
+                {[...new Set([2, 5, 10, 15, 20, targetReps])].sort((a, b) => a - b).map(n => (
+                  <Pill key={n} on={n === targetReps} onClick={() => setTargetReps(n)}>
+                    {n}
+                  </Pill>
+                ))}
+              </Choice>
+              <Choice label="Sets">
+                {[...new Set([1, 2, 3, 4, 5, totalSets])].sort((a, b) => a - b).map(n => (
+                  <Pill key={n} on={n === totalSets} onClick={() => setTotalSets(n)}>
+                    {n}
+                  </Pill>
+                ))}
+              </Choice>
+              </>
+            )}
             <button
               onClick={() => {
                 voice.unlock();
@@ -493,7 +539,7 @@ function WorkoutPage() {
               className="mt-2 rounded-full px-10 py-4 text-xl font-semibold text-black"
               style={{ background: "var(--accent)" }}
             >
-              Start workout
+              {test ? "Start the check" : "Start workout"}
             </button>
             <p className="text-sm text-white/50">
               Turn your phone or laptop sideways, stand 2–3 m back so your whole body is in view. Sound on.
@@ -509,7 +555,7 @@ function WorkoutPage() {
             <span className="inherit-type" style={{ color: "var(--accent)" }}>
               <AnimatedCounter value={count} />
             </span>
-            <span className="text-[0.55em] text-white/90">/ {targetReps}</span>
+            {!test && <span className="text-[0.55em] text-white/90">/ {targetReps}</span>}
           </div>
           {flag && (
             <div className="pointer-events-none absolute left-1/2 top-8 -translate-x-1/2 rounded-full border-2 border-[var(--accent)] bg-black/70 px-5 py-2 text-xl font-semibold">
@@ -526,8 +572,16 @@ function WorkoutPage() {
               Get into push-up position, side-on to the camera
             </div>
           )}
+          {test && (
+            <div className="pointer-events-none absolute left-1/2 top-6 -translate-x-1/2 rounded-full bg-black/70 px-6 py-2 text-center backdrop-blur">
+              <span className="text-4xl font-bold tabular-nums" style={{ color: testLeft <= 5 ? "var(--accent)" : undefined }}>
+                0:{String(testLeft).padStart(2, "0")}
+              </span>
+              {testLeft === TEST_SECONDS && <span className="block text-sm text-white/60">Starts when I can see you</span>}
+            </div>
+          )}
           <button
-            onClick={finishSet}
+            onClick={test ? finishTest : finishSet}
             className="absolute bottom-6 right-6 rounded-full bg-white/10 px-4 py-2 text-sm backdrop-blur hover:bg-white/20"
           >
             End set
