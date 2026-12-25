@@ -1,5 +1,6 @@
 // Who the user is and the plan built from it. Pure functions, kept on the device.
 import type { Challenge, Exercise } from "./plan";
+import type { UiKey } from "@/lib/i18n/ui";
 
 export const AGES = ["under30", "30s", "40s", "50s", "60plus"] as const;
 export type AgeBand = (typeof AGES)[number];
@@ -41,8 +42,8 @@ export type SuggestedPlan = {
   firstDay: number;
   /** Daily protein target in grams, if we know their weight. */
   proteinG: number | null;
-  /** Short reasons shown under the plan, in the order they mattered. */
-  reasons: string[];
+  /** Short reasons shown under the plan, in the order they mattered (keys into the on-screen text). */
+  reasons: { key: UiKey; n?: number }[];
 };
 
 const round5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
@@ -58,23 +59,23 @@ const GOAL_LIMIT: Record<AgeBand, number> = { under30: 150, "30s": 150, "40s": 1
  * strange test result can't produce a plan that hurts someone.
  */
 export function suggestPlan(p: Pick<Profile, "age" | "why" | "weightKg" | "baseline">, exercise: Exercise = "squat"): SuggestedPlan {
-  const reasons: string[] = [];
+  const reasons: SuggestedPlan["reasons"] = [];
   const tested = p.baseline[exercise];
   const base = clamp(tested ?? 8, 3, 40);
-  if (tested !== undefined) reasons.push(`You did ${tested} in 30 seconds, so day 1 starts close to that.`);
+  if (tested !== undefined) reasons.push({ key: "reason_tested", n: tested });
 
   const gentle = p.why === "joints" || p.why === "start";
   const days = gentle || p.age === "50s" || p.age === "60plus" ? 7 : 5;
-  if (days === 7) reasons.push(gentle ? "7 days, to build up slowly." : "7 days, for a gentler climb.");
+  if (days === 7) reasons.push({ key: gentle ? "reason_7_gentle" : "reason_7_age" });
 
   let factor = AGE_FACTOR[p.age] * (gentle ? 0.8 : 1);
   if (p.why === "stronger") factor *= 1.1;
   const goal = clamp(round5((base / 0.3) * factor), 15, Math.min(GOAL_LIMIT[p.age], exercise === "pushup" ? 60 : 150));
-  if (p.age === "50s" || p.age === "60plus") reasons.push("A softer goal for your age. Raise it if it feels easy.");
-  if (p.why === "lose_weight") reasons.push("Daily reps add up. Pair it with your meals for weight loss.");
+  if (p.age === "50s" || p.age === "60plus") reasons.push({ key: "reason_age_soft" });
+  if (p.why === "lose_weight") reasons.push({ key: "reason_lose" });
 
   const proteinG = p.weightKg ? Math.round(clamp(p.weightKg, 30, 200) * (p.why === "stronger" ? 1.4 : 1.2)) : null;
-  if (proteinG) reasons.push(`About ${proteinG} g protein a day helps your muscles recover.`);
+  if (proteinG) reasons.push({ key: "reason_protein", n: proteinG });
 
   return { exercise, goal, days, firstDay: round5(goal * 0.3), proteinG, reasons };
 }

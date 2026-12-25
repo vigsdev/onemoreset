@@ -38,14 +38,29 @@ const numbersOk = (line: string, known: string) => {
   return (line.match(/\d+/g) ?? []).every(n => allowed.has(n));
 };
 
+/** The model often runs long. Keep whole sentences up to `maxWords`, so anna stays short without cutting mid-sentence. */
+function firstSentences(line: string, maxWords: number) {
+  const sentences = line.match(/[^.!?।]+[.!?।]*/g) ?? [];
+  let out = "";
+  for (const s of sentences) {
+    const next = (out + " " + s.trim()).trim();
+    if (next.split(/\s+/).length > maxWords) break;
+    out = next;
+  }
+  return out;
+}
+
 async function writeLine(r: PlanRequest, known: string) {
   const rules = [
     "You are 'anna', a warm older-brother workout coach. You just made this person a plan. Encouraging, never shaming.",
     STYLE[r.lang],
-    "Write what you say out loud to present the plan: 2 short sentences, at most 22 words in total. Use their name once if given. Say where they start and where they will reach, and tie it to why they are here. If they did very few in the check, reassure them.",
+    "Write what you say out loud to present the plan: 2 short sentences, at most 22 words in total. Use their name once if given. Say where they start and where they will reach, and tie it to why they are here.",
+    r.tested !== undefined && r.tested < 10 ? "They did only a few in the check: reassure them in a few words." : "",
     "Use ONLY the facts given. Never invent numbers or health claims. Write numbers as digits.",
     "Reply with the line only: no quotes, no emoji.",
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
   for (const temperature of [0.5, 0.2]) {
     const line = (
       await chat({
@@ -62,7 +77,8 @@ async function writeLine(r: PlanRequest, known: string) {
       .replace(/^["'“”]+|["'“”]+$/g, "")
       .split("\n")[0]
       .trim();
-    if (line && numbersOk(line, known) && line.split(/\s+/).length <= 26) return line;
+    const short = firstSentences(line, 26);
+    if (short && numbersOk(short, known)) return short;
     console.warn("plan: rejected line:", line);
   }
   return "";

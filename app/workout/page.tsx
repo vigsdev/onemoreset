@@ -14,6 +14,7 @@ import { Gauge } from "@/components/arc/gauge/gauge";
 import { CoachBrain } from "@/lib/coach/brain";
 import { useCoachVoice } from "@/lib/coach/use-coach-voice";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
+import { ui } from "@/lib/i18n/ui";
 import { summarizeSet, workoutFormScore, type SetStats } from "@/lib/workout/stats";
 import { fallbackDecision, type Decision, type DecideRequest } from "@/lib/workout/decide";
 import type { Intent, ReplyResult } from "@/lib/workout/reply";
@@ -96,6 +97,7 @@ function WorkoutPage() {
   const [targetReps, setTargetReps] = useState(() => (test ? 99 : num(params.get("reps"), 1, 30, 10)));
   const [totalSets, setTotalSets] = useState(() => (test ? 1 : num(params.get("sets"), 1, 6, 3)));
   const [testLeft, setTestLeft] = useState(TEST_SECONDS);
+  const t = ui(lang);
 
   // Workout state
   const engine = useMemo(() => (exercise === "squat" ? new SquatEngine() : new PushupEngine()), [exercise]);
@@ -506,8 +508,8 @@ function WorkoutPage() {
             </h1>
             {test ? (
               <div className="flex flex-col gap-3">
-                <p className="text-3xl font-bold">30-second check</p>
-                <p className="text-xl text-white/70">As many squats as you can, with good form. The clock starts when the camera sees your whole body.</p>
+                <p className="text-3xl font-bold">{t("check_title")}</p>
+                <p className="text-xl text-white/70">{t("check_body_live")}</p>
               </div>
             ) : (
               <>
@@ -557,10 +559,10 @@ function WorkoutPage() {
               className="mt-2 rounded-full px-10 py-4 text-xl font-semibold text-black"
               style={{ background: "var(--accent)" }}
             >
-              {test ? "Start the check" : "Start workout"}
+              {test ? t("check_start_short") : "Start workout"}
             </button>
             <p className="text-sm text-white/50">
-              Turn your phone or laptop sideways, stand 2–3 m back so your whole body is in view. Sound on.
+              {t("setup_tip")}
             </p>
           </div>
         </div>
@@ -595,14 +597,14 @@ function WorkoutPage() {
               <span className="text-4xl font-bold tabular-nums" style={{ color: testLeft <= 5 ? "var(--accent)" : undefined }}>
                 0:{String(testLeft).padStart(2, "0")}
               </span>
-              {!clockStarted && <span className="block text-sm text-white/60">Starts when I can see you</span>}
+              {!clockStarted && <span className="block text-sm text-white/60">{t("clock_waits")}</span>}
             </div>
           )}
           <button
             onClick={test ? finishTest : finishSet}
             className="absolute bottom-6 right-6 rounded-full bg-white/10 px-4 py-2 text-sm backdrop-blur hover:bg-white/20"
           >
-            End set
+            {t("end_set")}
           </button>
         </>
       )}
