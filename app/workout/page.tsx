@@ -208,9 +208,13 @@ function WorkoutPage() {
       go("set");
       const g = n === 1 ? greeting.current : null;
       greeting.current = null;
-      say([g ? { kind: "custom", url: g.audio, priority: 0 } : { kind: "line", id: n === 1 ? "lets_go" : "get_ready", priority: 0 }]);
+      say([
+        g
+          ? { kind: "custom", url: g.audio, priority: 0 }
+          : { kind: "line", id: test ? "test_intro" : n === 1 ? "lets_go" : "get_ready", priority: 0 },
+      ]);
     },
-    [engine, brain, targetReps, go, say],
+    [engine, brain, targetReps, go, say, test],
   );
 
   const finishSet = useCallback(() => {
@@ -398,12 +402,26 @@ function WorkoutPage() {
     save();
     const profile = loadProgress().profile;
     if (profile) saveProfile({ ...profile, baseline: { ...profile.baseline, [exercise]: reps.current.length } });
-    say([{ kind: "line", id: "workout_done", priority: 0 }]);
-    setTimeout(() => router.push("/setup?step=plan"), 2500);
+    say([{ kind: "line", id: "test_done", priority: 0 }]);
+    setTimeout(() => router.push("/setup?step=plan"), 4500); // after "Time's up… let me make your plan"
   }, [exercise, go, save, say, router]);
 
-  // The check's clock starts once the camera sees the whole body, and stops the set at zero.
-  const clockOn = test && phase === "set" && status === "running" && inView;
+  // The check's clock starts once anna has finished explaining it and the camera sees the whole body.
+  // It pauses if they step out of view, and ends the set at zero.
+  const [clockStarted, setClockStarted] = useState(false);
+  const canStart = test && phase === "set" && status === "running" && inView && !voice.speaking;
+  if (canStart && !clockStarted) {
+    setClockStarted(true);
+    say([{ kind: "line", id: "test_go", priority: 0 }]);
+  }
+  const clockOn = clockStarted && phase === "set" && inView;
+  const tenSaid = useRef(false);
+  useEffect(() => {
+    if (test && clockOn && testLeft === 10 && !tenSaid.current) {
+      tenSaid.current = true;
+      say([{ kind: "line", id: "ten_seconds", priority: 1 }]);
+    }
+  }, [test, clockOn, testLeft, say]);
   useEffect(() => {
     if (!clockOn) return;
     const id = setInterval(() => {
@@ -577,7 +595,7 @@ function WorkoutPage() {
               <span className="text-4xl font-bold tabular-nums" style={{ color: testLeft <= 5 ? "var(--accent)" : undefined }}>
                 0:{String(testLeft).padStart(2, "0")}
               </span>
-              {testLeft === TEST_SECONDS && <span className="block text-sm text-white/60">Starts when I can see you</span>}
+              {!clockStarted && <span className="block text-sm text-white/60">Starts when I can see you</span>}
             </div>
           )}
           <button

@@ -15,6 +15,11 @@ export const LINES = {
   perfect_spot: { en: "Perfect! Stay right there.", note: "placement done" },
   countdown: { en: "Three, two, one, go!", note: "start of set" },
 
+  // The 30-second check in setup
+  test_intro: { en: "Thirty-second check. As many squats as you can. Step back, and I'll start the clock when I can see you.", note: "fitness check instructions, said before it starts" },
+  test_go: { en: "I can see you. Thirty seconds, go!", note: "check clock starts" },
+  test_done: { en: "Time's up! Nicely done. Let me make your plan.", note: "check ends, plan comes next" },
+
   // During a set
   lets_go: { en: "Let's go!", note: "start" },
   halfway: { en: "Halfway there!", note: "mid set" },

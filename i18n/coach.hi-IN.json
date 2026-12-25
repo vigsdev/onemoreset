@@ -264,5 +264,23 @@
     "mayura": "कल थोड़ा और protein add कर देना। Dal, curd या eggs.",
     "anna": "कल थोड़ा और प्रोटीन ले लीजिएगा। दाल, दही या अंडे।",
     "chosen": "anna"
+  },
+  "test_intro": {
+    "en": "Thirty-second check. As many squats as you can. Step back, and I'll start the clock when I can see you.",
+    "mayura": "तीस सेकंड का टेस्ट। जितने हो सकें उतने स्क्वैट्स कीजिए। थोड़ा पीछे हटिए, आप दिखते ही टाइमर शुरू होगा।",
+    "anna": "तीस सेकंड का टेस्ट। जितने हो सकें उतने स्क्वैट्स कीजिए। थोड़ा पीछे हटिए, आप दिखते ही टाइमर शुरू होगा।",
+    "chosen": "anna"
+  },
+  "test_go": {
+    "en": "I can see you. Thirty seconds, go!",
+    "mayura": "बढ़िया, आप दिख रहे हैं! तीस सेकंड, शुरू!",
+    "anna": "बढ़िया, आप दिख रहे हैं! तीस सेकंड, शुरू!",
+    "chosen": "anna"
+  },
+  "test_done": {
+    "en": "Time's up! Nicely done. Let me make your plan.",
+    "mayura": "टाइम ख़त्म! बढ़िया किया। अब आपका प्लान बनाता हूँ।",
+    "anna": "टाइम ख़त्म! बढ़िया किया। अब आपका प्लान बनाता हूँ।",
+    "chosen": "anna"
   }
 }
