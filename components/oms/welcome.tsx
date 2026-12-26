@@ -35,14 +35,14 @@ export function Welcome({ t, lang }: { t: T; lang: LangCode }) {
           <p className="t-body max-w-xl text-lg sm:text-xl">{t("welcome_body")}</p>
           <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center">
             <Link
-              href="/setup"
+              href={`/workout?ex=squat&reps=5&sets=1&lang=${lang}&go=1&first=1`}
               className="rounded-full px-10 py-4 text-center text-xl font-semibold text-black"
               style={{ background: "var(--accent)" }}
             >
-              {t("make_plan")}
+              {t("try_first")}
             </Link>
-            <Link href={`/workout?ex=squat&lang=${lang}`} className="text-center text-white/55 underline-offset-4 hover:underline">
-              {t("quick_workout")}
+            <Link href="/setup" className="text-center text-white/55 underline-offset-4 hover:underline">
+              {t("make_plan")} →
             </Link>
           </div>
         </div>

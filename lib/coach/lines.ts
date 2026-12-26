@@ -24,6 +24,7 @@ export const LINES = {
   checkin_ask: { en: "Hi! How are you feeling today? Tell me, and I'll set today's workout.", note: "daily check-in question, warm, on the home screen" },
 
   walk_go: { en: "Go slow, ten minutes is enough. Come back and tell me when you're done.", note: "rest day: they start a short walk" },
+  about_you: { en: "Tell me a little about you. Your name, your age, and how many minutes you have each day.", note: "setup by voice: the coach asks, the user answers out loud" },
   welcome: { en: "Hi, I'm your anna! I'll count every rep and keep you going. Let's make your plan.", note: "first screen, tap the orb to hear the coach" },
   walk_back: { en: "You walked! That's what counts today. Rest well, see you tomorrow.", note: "rest day: they came back from the walk" },
 

@@ -1,0 +1,326 @@
+{
+  "greet": {
+    "en": "Vanakkam! I'm your anna. Let's get you moving.",
+    "mayura": "ਵਣੱਕਮ! ਮੈਂ ਤੁਹਾਡੀ ਵੀਰ ਜੀ ਹਾਂ। ਆਓ ਤੁਹਾਨੂੰ ਹੁਣੇ ਤੁਰਦੇ ਕਰੀਏ।",
+    "anna": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਤੁਹਾਡਾ ਵੀਰ ਜੀ ਹਾਂ। ਚੱਲੋ ਸ਼ੁਰੂ ਕਰੀਏ।",
+    "chosen": "anna"
+  },
+  "turn_phone": {
+    "en": "Turn your phone sideways and lean it against the wall.",
+    "mayura": "ਆਪਣੇ ਫ਼ੋਨ ਨੂੰ ਪਾਸੇ ਵੱਲ ਮੋੜੋ ਅਤੇ ਇਸ ਨੂੰ ਕੰਧ ਨਾਲ ਲਗਾਓ।",
+    "anna": "ਫ਼ੋਨ ਨੂੰ ਟੇਢਾ ਕਰਕੇ ਕੰਧ ਨਾਲ ਲਗਾਓ ਜੀ।",
+    "chosen": "anna"
+  },
+  "step_back": {
+    "en": "Step back a little. I need to see you from head to toe.",
+    "mayura": "ਥੋੜ੍ਹਾ ਪਿੱਛੇ ਹਟੋ। ਮੈਨੂੰ ਤੁਹਾਨੂੰ ਸਿਰ ਤੋਂ ਪੈਰਾਂ ਤੱਕ ਦੇਖਣ ਦੀ ਲੋੜ ਹੈ।",
+    "anna": "ਥੋੜ੍ਹਾ ਪਿੱਛੇ ਹਟੋ। ਮੈਨੂੰ ਸਿਰ ਤੋਂ ਪੈਰਾਂ ਤੱਕ ਦੇਖਣਾ ਹੈ।",
+    "chosen": "anna"
+  },
+  "move_left": {
+    "en": "Move a little to your left.",
+    "mayura": "ਥੋੜ੍ਹਾ ਜਿਹਾ ਆਪਣੇ ਖੱਬੇ ਪਾਸੇ ਵੱਲ ਵਧੋ।",
+    "anna": "ਥੋੜ੍ਹਾ ਆਪਣੀ ਖੱਬੀ ਪਾਸੇ ਹੋਵੋ।",
+    "chosen": "anna"
+  },
+  "move_right": {
+    "en": "Move a little to your right.",
+    "mayura": "ਥੋੜ੍ਹਾ ਜਿਹਾ ਆਪਣੇ ਸੱਜੇ ਪਾਸੇ ਵੱਲ ਵਧੋ।",
+    "anna": "ਥੋੜ੍ਹਾ ਆਪਣੀ ਸੱਜੀ ਪਾਸੇ ਹੋਵੋ।",
+    "chosen": "anna"
+  },
+  "perfect_spot": {
+    "en": "Perfect! Stay right there.",
+    "mayura": "ਸ਼ਾਨਦਾਰ! ਉੱਥੇ ਹੀ ਰਹੋ।",
+    "anna": "ਬਹੁਤ ਵਧੀਆ! ਉੱਥੇ ਹੀ ਰਹੋ ਜੀ।",
+    "chosen": "anna"
+  },
+  "countdown": {
+    "en": "Three, two, one, go!",
+    "mayura": "ਤਿੰਨ, ਦੋ, ਇੱਕ, ਚੱਲੋ!",
+    "anna": "ਤਿੰਨ, ਦੋ, ਇੱਕ, ਸ਼ੁਰੂ!",
+    "chosen": "anna"
+  },
+  "test_intro": {
+    "en": "Thirty-second check. As many squats as you can. Step back, and I'll start the clock when I can see you.",
+    "mayura": "ਬੱਤੀਵੀਂ ਚੈੱਕ। ਜਿੰਨੇ ਸਕੁਐਟ ਕਰ ਸਕਦੀ ਹੈ ਕਰ। ਪਿੱਛੇ ਹਟ, ਅਤੇ ਮੈਂ ਘੜੀ ਉਦੋਂ ਸ਼ੁਰੂ ਕਰਾਂਗੀ ਜਦੋਂ ਮੈਂ ਤੈਨੂੰ ਦੇਖ ਸਕਾਂਗੀ।",
+    "anna": "ਤੀਹ ਸੈਕਿੰਡ ਦਾ ਚੈੱਕ। ਜਿੰਨੇ squats ਹੋ ਸਕਣ ਕਰਨੇ ਨੇ। ਪਿੱਛੇ ਹਟੋ, ਤੇ ਜਦੋਂ ਮੈਂ ਤੁਹਾਨੂੰ ਦੇਖਾਂਗਾ ਤਾਂ ਘੜੀ ਸ਼ੁਰੂ ਕਰਾਂਗਾ ਜੀ।",
+    "chosen": "anna"
+  },
+  "test_go": {
+    "en": "I can see you. Thirty seconds, go!",
+    "mayura": "ਮੈਂ ਤੈਨੂੰ ਵੇਖ ਸਕਦੀ ਹਾਂ। ਤੀਹ ਸਕਿੰਟ, ਚੱਲੋ!",
+    "anna": "ਮੈਂ ਤੁਹਾਨੂੰ ਦੇਖ ਰਿਹਾ ਹਾਂ। ਤੀਹ ਸੈਕਿੰਡ, ਸ਼ੁਰੂ!",
+    "chosen": "anna"
+  },
+  "test_done": {
+    "en": "Time's up! Nicely done. Let me make your plan.",
+    "mayura": "ਸਮਾਂ ਖਤਮ! ਵਧੀਆ ਕੀਤਾ। ਮੈਨੂੰ ਤੁਹਾਡੀ ਯੋਜਨਾ ਬਣਾਉਣ ਦਿਓ।",
+    "anna": "ਸਮਾਂ ਪੂਰਾ! ਬਹੁਤ ਵਧੀਆ। ਹੁਣ ਮੈਂ ਤੁਹਾਡਾ ਪਲਾਨ ਬਣਾਉਂਦਾ ਹਾਂ ਜੀ।",
+    "chosen": "anna"
+  },
+  "checkin_ask": {
+    "en": "Hi! How are you feeling today? Tell me, and I'll set today's workout.",
+    "mayura": "ਹੈਲੋ! ਅੱਜ ਤੁਸੀਂ ਕਿਵੇਂ ਮਹਿਸੂਸ ਕਰ ਰਹੇ ਹੋ? ਮੈਨੂੰ ਦੱਸੋ, ਅਤੇ ਮੈਂ ਅੱਜ ਦੀ ਕਸਰਤ ਤੈਅ ਕਰਾਂਗੀ।",
+    "anna": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ! ਅੱਜ ਕਿਵੇਂ ਮਹਿਸੂਸ ਕਰ ਰਹੇ ਹੋ? ਦੱਸੋ, ਤੇ ਮੈਂ ਅੱਜ ਦੀ ਕਸਰਤ ਸੈੱਟ ਕਰਾਂਗਾ ਜੀ।",
+    "chosen": "anna"
+  },
+  "walk_go": {
+    "en": "Go slow, ten minutes is enough. Come back and tell me when you're done.",
+    "mayura": "ਹੌਲੀ ਚੱਲੋ, ਦਸ ਮਿੰਟ ਕਾਫੀ ਹਨ। ਵਾਪਸ ਆ ਕੇ ਦੱਸਣਾ ਜਦੋਂ ਤੁਸੀਂ ਕਰ ਲਵੋ।",
+    "anna": "ਹੌਲੀ ਚੱਲੋ, ਦਸ ਮਿੰਟ ਕਾਫ਼ੀ ਨੇ। ਜਦੋਂ ਹੋ ਜਾਵੇ ਤਾਂ ਵਾਪਸ ਆ ਕੇ ਦੱਸਿਓ ਜੀ।",
+    "chosen": "anna"
+  },
+  "welcome": {
+    "en": "Hi, I'm your anna! I'll count every rep and keep you going. Let's make your plan.",
+    "mayura": "ਹੈਲੋ, ਮੈਂ ਤੁਹਾਡੀ ਵੀਰ ਜੀ ਹਾਂ! ਮੈਂ ਹਰ ਰੈਪ ਗਿਣਾਂਗੀ ਅਤੇ ਤੁਹਾਨੂੰ ਜਾਰੀ ਰੱਖਾਂਗੀ। ਆਓ ਤੁਹਾਡੀ ਯੋਜਨਾ ਬਣਾਈਏ।",
+    "anna": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਤੁਹਾਡਾ ਵੀਰ ਜੀ ਹਾਂ! ਮੈਂ ਹਰ rep ਗਿਣਾਂਗਾ ਤੇ ਤੁਹਾਡਾ ਹੌਸਲਾ ਵਧਾਉਂਦਾ ਰਹਾਂਗਾ ਜੀ। ਚੱਲੋ ਪਲਾਨ ਬਣਾਈਏ।",
+    "chosen": "anna"
+  },
+  "walk_back": {
+    "en": "You walked! That's what counts today. Rest well, see you tomorrow.",
+    "mayura": "ਤੂੰ ਤੁਰ ਗਈ! ਅੱਜ ਇਹੀ ਮਹੱਤਵਪੂਰਨ ਹੈ। ਚੰਗੀ ਤਰ੍ਹਾਂ ਆਰਾਮ ਕਰ, ਕੱਲ੍ਹ ਮਿਲਾਂਗੀ।",
+    "anna": "ਤੁਸੀਂ ਤੁਰ ਲਏ! ਅੱਜ ਇਹੀ ਕਾਫ਼ੀ ਹੈ ਜੀ। ਆਰਾਮ ਕਰੋ, ਕੱਲ੍ਹ ਮਿਲਦੇ ਹਾਂ ਜੀ।",
+    "chosen": "anna"
+  },
+  "lets_go": {
+    "en": "Let's go!",
+    "mayura": "ਚੱਲੋ ਚੱਲੀਏ!",
+    "anna": "ਚੱਲੋ ਸ਼ੁਰੂ ਕਰੀਏ!",
+    "chosen": "anna"
+  },
+  "halfway": {
+    "en": "Halfway there!",
+    "mayura": "ਅੱਧਾ ਰਸਤਾ ਪੂਰਾ ਹੋ ਗਿਆ!",
+    "anna": "ਅੱਧਾ ਕੰਮ ਹੋ ਗਿਆ!",
+    "chosen": "anna"
+  },
+  "three_more": {
+    "en": "Only three more!",
+    "mayura": "ਸਿਰਫ਼ ਤਿੰਨ ਹੋਰ!",
+    "anna": "ਬੱਸ ਤਿੰਨ ਹੋਰ!",
+    "chosen": "anna"
+  },
+  "two_more": {
+    "en": "Two more!",
+    "mayura": "ਦੋ ਹੋਰ!",
+    "anna": "ਦੋ ਹੋਰ!",
+    "chosen": "anna"
+  },
+  "last_one": {
+    "en": "Last one! Make it count!",
+    "mayura": "ਆਖਰੀ ਵਾਰ! ਇਸਨੂੰ ਸਾਰਥਕ ਬਣਾਓ!",
+    "anna": "ਆਖਰੀ ਵਾਲਾ! ਪੂਰਾ ਜ਼ੋਰ ਲਾਓ ਜੀ।",
+    "chosen": "anna"
+  },
+  "keep_going": {
+    "en": "Nice, keep going!",
+    "mayura": "ਸ਼ਾਬਾਸ਼, ਜਾਰੀ ਰੱਖੋ!",
+    "anna": "ਵਧੀਆ, ਜਾਰੀ ਰੱਖੋ ਜੀ।",
+    "chosen": "anna"
+  },
+  "slow_steady": {
+    "en": "Slow and steady.",
+    "mayura": "ਹੌਲੀ ਅਤੇ ਸਥਿਰ।",
+    "anna": "ਹੌਲੀ ਤੇ ਲਗਾਤਾਰ।",
+    "chosen": "anna"
+  },
+  "chest_up": {
+    "en": "Chest up!",
+    "mayura": "ਛਾਤੀ ਉੱਚੀ ਕਰੋ!",
+    "anna": "ਛਾਤੀ ਉੱਪਰ ਰੱਖੋ ਜੀ!",
+    "chosen": "anna"
+  },
+  "go_lower": {
+    "en": "Go a little lower.",
+    "mayura": "ਥੋੜ੍ਹਾ ਹੋਰ ਹੇਠਾਂ ਜਾਓ।",
+    "anna": "ਥੋੜ੍ਹਾ ਹੋਰ ਹੇਠਾਂ ਜਾਓ ਜੀ।",
+    "chosen": "anna"
+  },
+  "back_straight": {
+    "en": "Keep your back straight.",
+    "mayura": "ਆਪਣੀ ਪਿੱਠ ਸਿੱਧੀ ਰੱਖੋ।",
+    "anna": "ਆਪਣੀ ਪਿੱਠ ਸਿੱਧੀ ਰੱਖੋ ਜੀ।",
+    "chosen": "anna"
+  },
+  "arms_up": {
+    "en": "Arms all the way up!",
+    "mayura": "ਬਾਂਹਾਂ ਪੂਰੀ ਤਰ੍ਹਾਂ ਉੱਪਰ!",
+    "anna": "ਬਾਹਾਂ ਪੂਰੀਆਂ ਉੱਪਰ ਕਰੋ ਜੀ!",
+    "chosen": "anna"
+  },
+  "sit_down": {
+    "en": "Sit all the way down, then stand up tall.",
+    "mayura": "ਹੇਠਾਂ ਬੈਠੋ, ਫਿਰ ਲੰਬੇ ਖੜ੍ਹੇ ਹੋਵੋ।",
+    "anna": "ਪੂਰੀ ਤਰ੍ਹਾਂ ਬੈਠੋ, ਫਿਰ ਸਿੱਧੇ ਖੜ੍ਹੇ ਹੋਵੋ ਜੀ।",
+    "chosen": "anna"
+  },
+  "cant_see_legs": {
+    "en": "I can't see your legs. Step back a bit.",
+    "mayura": "ਮੈਨੂੰ ਤੁਹਾਡੀਆਂ ਲੱਤਾਂ ਨਹੀਂ ਦਿਸ ਰਹੀਆਂ। ਥੋੜ੍ਹਾ ਪਿੱਛੇ ਹਟ ਜਾਓ।",
+    "anna": "ਮੈਨੂੰ ਤੁਹਾਡੀਆਂ ਲੱਤਾਂ ਨਹੀਂ ਦਿਖ ਰਹੀਆਂ। ਥੋੜ੍ਹਾ ਪਿੱਛੇ ਹਟੋ ਜੀ।",
+    "chosen": "anna"
+  },
+  "more_light": {
+    "en": "It's a bit dark. Turn on a light so I can see you.",
+    "mayura": "ਥੋੜ੍ਹਾ ਹਨੇਰਾ ਹੈ। ਇੱਕ ਲਾਈਟ ਚਲਾਓ ਤਾਂ ਜੋ ਮੈਂ ਤੁਹਾਨੂੰ ਵੇਖ ਸਕਾਂ।",
+    "anna": "ਥੋੜ੍ਹਾ ਹਨੇਰਾ ਹੈ। ਲਾਈਟ ਜਗਾਓ ਤਾਂ ਜੋ ਮੈਂ ਤੁਹਾਨੂੰ ਦੇਖ ਸਕਾਂ ਜੀ।",
+    "chosen": "anna"
+  },
+  "set_done": {
+    "en": "Set done! Super!",
+    "mayura": "ਸੈੱਟ ਹੋ ਗਿਆ! ਸ਼ਾਨਦਾਰ!",
+    "anna": "ਸੈੱਟ ਪੂਰਾ! ਬਹੁਤ ਵਧੀਆ!",
+    "chosen": "anna"
+  },
+  "great_set": {
+    "en": "That was a great set!",
+    "mayura": "ਇਹ ਬਹੁਤ ਵਧੀਆ ਸੈੱਟ ਸੀ!",
+    "anna": "ਉਹ ਬਹੁਤ ਵਧੀਆ ਸੈੱਟ ਸੀ!",
+    "chosen": "anna"
+  },
+  "rest_now": {
+    "en": "Rest now. Take a deep breath.",
+    "mayura": "ਹੁਣ ਆਰਾਮ ਕਰੋ। ਇੱਕ ਡੂੰਘਾ ਸਾਹ ਲਓ।",
+    "anna": "ਹੁਣ ਆਰਾਮ ਕਰੋ ਜੀ। ਲੰਮਾ ਸਾਹ ਲਓ।",
+    "chosen": "anna"
+  },
+  "ten_seconds": {
+    "en": "Ten seconds left.",
+    "mayura": "ਦਸ ਸਕਿੰਟ ਬਾਕੀ ਹਨ।",
+    "anna": "ਦਸ ਸੈਕਿੰਡ ਬਾਕੀ ਨੇ।",
+    "chosen": "anna"
+  },
+  "get_ready": {
+    "en": "Get ready.",
+    "mayura": "ਤਿਆਰ ਹੋ ਜਾਓ।",
+    "anna": "ਤਿਆਰ ਹੋ ਜਾਓ ਜੀ।",
+    "chosen": "anna"
+  },
+  "one_more_set": {
+    "en": "One more set?",
+    "mayura": "ਇੱਕ ਹੋਰ ਸੈੱਟ?",
+    "anna": "ਇੱਕ ਸੈੱਟ ਹੋਰ?",
+    "chosen": "anna"
+  },
+  "one_more_strong": {
+    "en": "You've got one more set in you. Come on!",
+    "mayura": "ਤੁਹਾਡੇ ਵਿੱਚ ਇੱਕ ਹੋਰ ਸੈੱਟ ਹੈ। ਆਓ!",
+    "anna": "ਤੁਹਾਡੇ ਅੰਦਰ ਇੱਕ ਸੈੱਟ ਹੋਰ ਬਾਕੀ ਹੈ ਜੀ। ਆਓ!",
+    "chosen": "anna"
+  },
+  "one_more_ask": {
+    "en": "One more set? Your choice.",
+    "mayura": "ਇੱਕ ਹੋਰ ਸੈੱਟ? ਤੁਹਾਡੀ ਪਸੰਦ।",
+    "anna": "ਇੱਕ ਸੈੱਟ ਹੋਰ? ਤੁਹਾਡੀ ਮਰਜ਼ੀ ਹੈ ਜੀ।",
+    "chosen": "anna"
+  },
+  "enough_today": {
+    "en": "Great work today. That's enough, rest now.",
+    "mayura": "ਅੱਜ ਬਹੁਤ ਵਧੀਆ ਕੰਮ ਕੀਤਾ। ਬੱਸ ਕਰੋ, ਹੁਣ ਆਰਾਮ ਕਰੋ।",
+    "anna": "ਅੱਜ ਬਹੁਤ ਵਧੀਆ ਕੰਮ ਕੀਤਾ ਜੀ। ਬਸ ਹੁਣ ਬਹੁਤ ਹੋ ਗਿਆ, ਆਰਾਮ ਕਰੋ ਜੀ।",
+    "chosen": "anna"
+  },
+  "safety_stop": {
+    "en": "Let's stop here. Never push through pain.",
+    "mayura": "ਆਓ ਇੱਥੇ ਰੁਕਦੇ ਹਾਂ। ਕਦੇ ਵੀ ਦਰਦ ਵਿੱਚੋਂ ਲੰਘੋ ਨਾ।",
+    "anna": "ਇੱਥੇ ਹੀ ਰੁਕਦੇ ਹਾਂ ਜੀ। ਦਰਦ ਵਿੱਚ ਕਦੇ ਜ਼ੋਰ ਨਹੀਂ ਲਾਉਣਾ।",
+    "chosen": "anna"
+  },
+  "workout_done": {
+    "en": "Workout complete! I'm proud of you.",
+    "mayura": "ਕਸਰਤ ਪੂਰੀ ਹੋ ਗਈ! ਮੈਨੂੰ ਤੇਰੇ 'ਤੇ ਮਾਣ ਹੈ।",
+    "anna": "ਕਸਰਤ ਪੂਰੀ ਹੋ ਗਈ! ਮੈਨੂੰ ਤੁਹਾਡੇ 'ਤੇ ਮਾਣ ਹੈ ਜੀ।",
+    "chosen": "anna"
+  },
+  "ask_meal_today": {
+    "en": "What did you eat today?",
+    "mayura": "ਤੂੰ ਅੱਜ ਕੀ ਖਾਧਾ?",
+    "anna": "ਅੱਜ ਤੁਸੀਂ ਕੀ ਖਾਧਾ ਜੀ?",
+    "chosen": "anna"
+  },
+  "ask_meal_last_night": {
+    "en": "What did you eat last night?",
+    "mayura": "ਤੂੰ ਕੱਲ੍ਹ ਰਾਤ ਕੀ ਖਾਧਾ?",
+    "anna": "ਕੱਲ੍ਹ ਰਾਤ ਤੁਸੀਂ ਕੀ ਖਾਧਾ ਸੀ ਜੀ?",
+    "chosen": "anna"
+  },
+  "see_you_tomorrow": {
+    "en": "See you tomorrow. Same time?",
+    "mayura": "ਕੱਲ੍ਹ ਮਿਲਦੇ ਹਾਂ। ਉਹੀ ਵੇਲਾ?",
+    "anna": "ਕੱਲ੍ਹ ਮਿਲਦੇ ਹਾਂ ਜੀ। ਉਸੇ ਸਮੇਂ?",
+    "chosen": "anna"
+  },
+  "see_you_yes": {
+    "en": "Super! I'll be waiting. Rest well tonight.",
+    "mayura": "ਸ਼ਾਨਦਾਰ! ਮੈਂ ਇੰਤਜ਼ਾਰ ਕਰਾਂਗੀ। ਅੱਜ ਰਾਤ ਚੰਗੀ ਤਰ੍ਹਾਂ ਆਰਾਮ ਕਰੋ।",
+    "anna": "ਬਹੁਤ ਵਧੀਆ! ਮੈਂ ਉਡੀਕ ਕਰਾਂਗਾ ਜੀ। ਅੱਜ ਰਾਤ ਵਧੀਆ ਆਰਾਮ ਕਰੋ ਜੀ।",
+    "chosen": "anna"
+  },
+  "see_you_no": {
+    "en": "No problem. Come whenever you're ready, I'll be here.",
+    "mayura": "ਕੋਈ ਗੱਲ ਨਹੀਂ। ਜਦੋਂ ਤੂੰ ਤਿਆਰ ਹੋਵੇਂ ਆ ਜਾ, ਮੈਂ ਇੱਥੇ ਹੋਵਾਂਗੀ।",
+    "anna": "ਕੋਈ ਗੱਲ ਨਹੀਂ ਜੀ। ਜਦੋਂ ਵੀ ਤਿਆਰ ਹੋਵੋ ਆ ਜਾਓ, ਮੈਂ ਇੱਥੇ ਹੀ ਹਾਂ ਜੀ।",
+    "chosen": "anna"
+  },
+  "ok_pause": {
+    "en": "Okay, pausing.",
+    "mayura": "ਠੀਕ ਹੈ, ਰੁਕ ਰਹੀ ਹਾਂ।",
+    "anna": "ਠੀਕ ਹੈ, ਰੋਕ ਰਿਹਾ ਹਾਂ ਜੀ।",
+    "chosen": "anna"
+  },
+  "ok_resume": {
+    "en": "Back to it!",
+    "mayura": "ਵਾਪਸ ਕੰਮ 'ਤੇ!",
+    "anna": "ਵਾਪਸ ਸ਼ੁਰੂ ਕਰਦੇ ਹਾਂ ਜੀ!",
+    "chosen": "anna"
+  },
+  "ok_next": {
+    "en": "Okay, next exercise.",
+    "mayura": "ਠੀਕ ਹੈ, ਅਗਲੀ ਕਸਰਤ।",
+    "anna": "ਠੀਕ ਹੈ, ਅਗਲੀ ਕਸਰਤ ਜੀ।",
+    "chosen": "anna"
+  },
+  "ok_repeat": {
+    "en": "Let me say that again.",
+    "mayura": "ਮੈਨੂੰ ਇਹ ਫਿਰ ਤੋਂ ਕਹਿਣ ਦਿਓ।",
+    "anna": "ਮੈਂ ਦੁਬਾਰਾ ਦੱਸਦਾ ਹਾਂ ਜੀ।",
+    "chosen": "anna"
+  },
+  "didnt_catch": {
+    "en": "Sorry, I didn't catch that. Say it again?",
+    "mayura": "ਮਾਫ਼ ਕਰਨਾ, ਮੈਨੂੰ ਸਮਝ ਨਹੀਂ ਆਇਆ। ਦੁਬਾਰਾ ਕਹੋ?",
+    "anna": "ਮਾਫ਼ ਕਰਨਾ, ਮੈਨੂੰ ਸਮਝ ਨਹੀਂ ਆਇਆ। ਦੁਬਾਰਾ ਦੱਸੋਗੇ ਜੀ?",
+    "chosen": "anna"
+  },
+  "tired_ok": {
+    "en": "No problem. Take a breather, then we'll see.",
+    "mayura": "ਕੋਈ ਗੱਲ ਨਹੀਂ। ਥੋੜ੍ਹਾ ਸਾਹ ਲੈ, ਫੇਰ ਵੇਖਾਂਗੇ।",
+    "anna": "ਕੋਈ ਗੱਲ ਨਹੀਂ ਜੀ। ਥੋੜ੍ਹਾ ਸਾਹ ਲੈ ਲਓ, ਫਿਰ ਦੇਖਦੇ ਹਾਂ ਜੀ।",
+    "chosen": "anna"
+  },
+  "meal_logged": {
+    "en": "Got it. Meal logged.",
+    "mayura": "ਮੈਨੂੰ ਸਮਝ ਆ ਗਈ। ਖਾਣਾ ਦਰਜ ਹੋ ਗਿਆ।",
+    "anna": "ਠੀਕ ਹੈ। ਖਾਣਾ ਲੌਗ ਹੋ ਗਿਆ ਹੈ ਜੀ।",
+    "chosen": "anna"
+  },
+  "protein_good": {
+    "en": "Good protein today!",
+    "mayura": "ਅੱਜ ਵਧੀਆ ਪ੍ਰੋਟੀਨ!",
+    "anna": "ਅੱਜ ਵਧੀਆ ਪ੍ਰੋਟੀਨ ਲਿਆ ਜੀ!",
+    "chosen": "anna"
+  },
+  "protein_low": {
+    "en": "Add a little more protein tomorrow. Dal, curd or eggs.",
+    "mayura": "ਕੱਲ੍ਹ ਥੋੜ੍ਹਾ ਹੋਰ ਪ੍ਰੋਟੀਨ ਸ਼ਾਮਲ ਕਰੋ। ਦਾਲ, ਦਹੀਂ ਜਾਂ ਅੰਡੇ।",
+    "anna": "ਕੱਲ੍ਹ ਥੋੜ੍ਹਾ ਹੋਰ ਪ੍ਰੋਟੀਨ ਲੈਣਾ ਜੀ। ਦਾਲ, ਦਹੀਂ ਜਾਂ ਆਂਡੇ।",
+    "chosen": "anna"
+  },
+  "about_you": {
+    "en": "Tell me a little about you. Your name, your age, and how many minutes you have each day.",
+    "mayura": "ਮੈਨੂੰ ਆਪਣੇ ਬਾਰੇ ਥੋੜ੍ਹਾ ਦੱਸੋ। ਤੁਹਾਡਾ ਨਾਮ, ਤੁਹਾਡੀ ਉਮਰ, ਅਤੇ ਤੁਹਾਡੇ ਕੋਲ ਹਰ ਰੋਜ਼ ਕਿੰਨੇ ਮਿੰਟ ਹੁੰਦੇ ਹਨ।",
+    "anna": "ਮੈਨੂੰ ਆਪਣੇ ਬਾਰੇ ਥੋੜ੍ਹਾ ਦੱਸੋ ਜੀ। ਤੁਹਾਡਾ ਨਾਮ, ਤੁਹਾਡੀ ਉਮਰ, ਅਤੇ ਤੁਹਾਡੇ ਕੋਲ ਹਰ ਰੋਜ਼ ਕਿੰਨੇ ਮਿੰਟ ਹੁੰਦੇ ਹਨ ਜੀ।",
+    "chosen": "anna"
+  }
+}

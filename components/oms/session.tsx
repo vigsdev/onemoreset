@@ -6,7 +6,7 @@ import type { ui } from "@/lib/i18n/ui";
 type T = ReturnType<typeof ui>;
 
 /** URL that starts one block of a session. */
-export const blockHref = (b: Block, lang: string) => `/workout?ex=${b.exercise}&sets=${b.sets}&reps=${b.reps}&lang=${lang}&session=1`;
+export const blockHref = (b: Block, lang: string) => `/workout?ex=${b.exercise}&sets=${b.sets}&reps=${b.reps}&lang=${lang}&session=1&go=1`;
 
 /** Today's session as a list: warm-up, main, finisher, with the time it takes. */
 /** `minutes`: the time they picked. Early days run shorter on purpose, and the list says so. */

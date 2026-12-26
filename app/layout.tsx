@@ -1,5 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Inter, Noto_Sans_Devanagari, Noto_Sans_Kannada, Noto_Sans_Malayalam, Noto_Sans_Tamil, Noto_Sans_Telugu } from "next/font/google";
+import {
+  Geist_Mono,
+  Inter,
+  Noto_Sans_Bengali,
+  Noto_Sans_Devanagari,
+  Noto_Sans_Gujarati,
+  Noto_Sans_Gurmukhi,
+  Noto_Sans_Kannada,
+  Noto_Sans_Malayalam,
+  Noto_Sans_Oriya,
+  Noto_Sans_Tamil,
+  Noto_Sans_Telugu,
+} from "next/font/google";
 import "@/components/arc/foundation.css";
 import "./globals.css";
 
@@ -12,9 +24,13 @@ const devanagari = Noto_Sans_Devanagari({ variable: "--font-noto-devanagari", su
 const telugu = Noto_Sans_Telugu({ variable: "--font-noto-telugu", subsets: ["telugu"], preload: false });
 const kannada = Noto_Sans_Kannada({ variable: "--font-noto-kannada", subsets: ["kannada"], preload: false });
 const malayalam = Noto_Sans_Malayalam({ variable: "--font-noto-malayalam", subsets: ["malayalam"], preload: false });
+const bengali = Noto_Sans_Bengali({ variable: "--font-noto-bengali", subsets: ["bengali"], preload: false });
+const gujarati = Noto_Sans_Gujarati({ variable: "--font-noto-gujarati", subsets: ["gujarati"], preload: false });
+const gurmukhi = Noto_Sans_Gurmukhi({ variable: "--font-noto-gurmukhi", subsets: ["gurmukhi"], preload: false });
+const oriya = Noto_Sans_Oriya({ variable: "--font-noto-oriya", subsets: ["oriya"], preload: false });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
-const fonts = [inter, tamil, devanagari, telugu, kannada, malayalam, geistMono].map(f => f.variable).join(" ");
+const fonts = [inter, tamil, devanagari, telugu, kannada, malayalam, bengali, gujarati, gurmukhi, oriya, geistMono].map(f => f.variable).join(" ");
 
 export const metadata: Metadata = {
   title: "OneMoreSet",

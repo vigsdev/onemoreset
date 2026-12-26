@@ -5,6 +5,7 @@ import { TextShimmer } from "@/components/arc/text-shimmer/text-shimmer";
 import { ActionButton, EditIcon, HomeIcon, ReplayIcon } from "./icons";
 import { NavBar, PAGE } from "./nav";
 import { SessionList } from "./session";
+import { VoiceSetup } from "./voice-setup";
 import { MINUTES, buildSession, type Minutes } from "@/lib/progress/session";
 import { EX, EXERCISE_IDS } from "@/lib/exercises";
 import Link from "next/link";
@@ -18,9 +19,9 @@ import { AGES, WHYS, planToChallenge, suggestPlan, type AgeBand, type Profile, t
 import { ui, type UiKey } from "@/lib/i18n/ui";
 import { loadProgress, saveProfile, setChallenge } from "@/lib/progress/store";
 
-type Step = "lang" | "name" | "age" | "why" | "minutes" | "weight" | "check";
-const ORDER: Step[] = ["lang", "name", "age", "why", "minutes", "weight", "check"];
-const ASK: Record<Step, UiKey> = { lang: "ask_lang", name: "ask_name", age: "ask_age", why: "ask_why", minutes: "ask_minutes", weight: "ask_weight", check: "ask_check" };
+type Step = "lang" | "voice" | "name" | "age" | "why" | "minutes" | "weight" | "check";
+const ORDER: Step[] = ["lang", "voice", "name", "age", "why", "minutes", "weight", "check"];
+const ASK: Record<Step, UiKey> = { lang: "ask_lang", voice: "ask_voice", name: "ask_name", age: "ask_age", why: "ask_why", minutes: "ask_minutes", weight: "ask_weight", check: "ask_check" };
 const exName = (t: ReturnType<typeof ui>, e: Exercise) => t(EX[e].plural);
 
 /** First-run setup: a few questions, a 30-second check, then a plan anna explains out loud. */
@@ -72,7 +73,7 @@ function SetupScreen() {
         <div className="h-full rounded-full transition-all" style={{ width: `${((i + 1) / ORDER.length) * 100}%`, background: "var(--accent)" }} />
       </div>
 
-      <InViewTitle key={step} as="h1" className="t-heading" text={step === "lang" ? "மொழி · भाषा · భాష · ಭಾಷೆ · ഭാഷ · Language" : t(ASK[step])} />
+      <InViewTitle key={step} as="h1" className="t-heading" text={step === "lang" ? "மொழி · भाषा · Language" : t(ASK[step])} />
 
       {step === "lang" && (
         <Grid>
@@ -83,6 +84,25 @@ function SetupScreen() {
             </Option>
           ))}
         </Grid>
+      )}
+
+      {step === "voice" && (
+        <VoiceSetup
+          t={t}
+          lang={lang}
+          onType={next}
+          onFilled={f => {
+            const now = { name: f.name ?? name, age: f.age ?? age, why: f.why ?? why, minutes: f.minutes ?? minutes };
+            if (f.name) setName(f.name);
+            if (f.age) setAge(f.age);
+            if (f.why) setWhy(f.why);
+            if (f.minutes) setMinutes(f.minutes);
+            if (f.weightKg) setWeight(String(f.weightKg));
+            // Ask only what is still missing; weight is optional, so skip it when the rest is there.
+            const missing = (["name", "age", "why", "minutes"] as const).find(k => !now[k]);
+            setStep(missing ?? "check");
+          }}
+        />
       )}
 
       {step === "name" && (
@@ -344,7 +364,7 @@ function PlanStep({ saved, onDone, onRedo }: { saved: Profile; onDone: () => voi
 }
 
 function Grid({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-3">{children}</div>;
+  return <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{children}</div>;
 }
 
 function Option({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {

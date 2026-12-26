@@ -25,7 +25,7 @@ import { summarizeSet, workoutFormScore, type SetStats } from "@/lib/workout/sta
 import { fallbackDecision, type Decision, type DecideRequest } from "@/lib/workout/decide";
 import type { Intent, ReplyResult } from "@/lib/workout/reply";
 import { useVoiceReply, type ListenState } from "@/lib/coach/use-voice-reply";
-import { summary } from "@/lib/progress/plan";
+import { challengeDay, streak, summary, todayTarget } from "@/lib/progress/plan";
 import { loadProgress, saveProfile, saveWorkout, setPromise } from "@/lib/progress/store";
 import { todaySession, type Block } from "@/lib/progress/session";
 import { blockHref } from "@/components/oms/session";
@@ -53,6 +53,11 @@ const REPLY_HINT: Record<LangCode, string> = {
   "te-IN": "“ఇంకోటి అన్నా” or “చాలు”",
   "kn-IN": "“ಇನ್ನೊಂದು ಅಣ್ಣ” or “ಸಾಕು”",
   "ml-IN": "“ഒന്നൂടെ ചേട്ടാ” or “മതി”",
+  "bn-IN": "“আরেকটা দাদা” or “ব্যস”",
+  "mr-IN": "“अजून एक दादा” or “बस”",
+  "gu-IN": "“હજી એક ભાઈ” or “બસ”",
+  "pa-IN": "“ਇੱਕ ਹੋਰ ਵੀਰ ਜੀ” or “ਬੱਸ”",
+  "od-IN": "“ଆଉ ଗୋଟେ ଭାଇନା” or “ବାସ୍”",
   "en-IN": "“One more” or “I'm done”",
 };
 const TOMORROW_HINT: Record<LangCode, string> = {
@@ -61,6 +66,11 @@ const TOMORROW_HINT: Record<LangCode, string> = {
   "te-IN": "“తప్పకుండా వస్తాను” or “చూద్దాం”",
   "kn-IN": "“ಖಂಡಿತ ಬರ್ತೀನಿ” or “ನೋಡೋಣ”",
   "ml-IN": "“ഉറപ്പായും വരാം” or “നോക്കാം”",
+  "bn-IN": "“অবশ্যই আসব” or “দেখি”",
+  "mr-IN": "“नक्की येईन” or “बघू”",
+  "gu-IN": "“ચોક્કસ આવીશ” or “જોઈએ”",
+  "pa-IN": "“ਜ਼ਰੂਰ ਆਵਾਂਗਾ” or “ਦੇਖਦੇ ਹਾਂ”",
+  "od-IN": "“ନିଶ୍ଚୟ ଆସିବି” or “ଦେଖିବା”",
   "en-IN": "“Yes” or “Maybe”",
 };
 const INTENT_LABEL: Record<Intent, UiKey> = {
@@ -108,6 +118,10 @@ function WorkoutPage() {
   const test = params.get("test") === "1";
   // ?session=1: one block of today's session. When it ends, the next block is offered instead of the wrap-up.
   const inSession = params.get("session") === "1";
+  // ?go=1: start straight away with the numbers in the link (from the plan, or "try 5 squats" on the welcome).
+  const autoGo = params.get("go") === "1";
+  // ?first=1: the welcome's first try, before any setup. The finish screen offers to make a plan.
+  const first = params.get("first") === "1";
   const [nextUp, setNextUp] = useState<Block | null>(null);
   const [exercise, setExercise] = useState<Exercise>(() => {
     const ex = params.get("ex");
@@ -510,6 +524,35 @@ function WorkoutPage() {
 
   const onStatus = useCallback((s: CameraStatus) => setStatus(s), []);
 
+  const begin = () => {
+    voice.unlock();
+    void mic.prepare();
+    askedFor.current = "";
+    tries.current = 0;
+    setAskTomorrow(false);
+    setHeard(null);
+    setSets([]);
+    setsRef.current = [];
+    workoutAt.current = new Date().toISOString();
+    startSet(1);
+  };
+  // ?go=1 skips the choices: the tap that brought them here counts for sound and camera.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!autoGo || autoStarted.current) return;
+    autoStarted.current = true;
+    begin();
+  });
+
+  /** For the finish screen: the streak with today counted, and tomorrow's target if there is a plan. */
+  const after = useMemo(() => {
+    if (phase !== "done") return null;
+    const p = loadProgress();
+    const now = new Date();
+    const c = p.challenge;
+    const tomorrow = c && challengeDay(c, now) < c.days ? todayTarget(c, p.workouts, new Date(now.getTime() + 86_400_000)) : 0;
+    return { streak: streak(p.workouts, now), tomorrow, exercise: c?.exercise ?? exercise };
+  }, [phase, exercise]);
   const last = sets[sets.length - 1];
   const totalReps = sets.reduce((s, x) => s + x.reps, 0);
   const isLastPlanned = setNumber >= totalSets;
@@ -577,18 +620,7 @@ function WorkoutPage() {
               </>
             )}
             <button
-              onClick={() => {
-                voice.unlock();
-                void mic.prepare();
-                askedFor.current = "";
-                tries.current = 0;
-                setAskTomorrow(false);
-                setHeard(null);
-                setSets([]);
-                setsRef.current = [];
-                workoutAt.current = new Date().toISOString();
-                startSet(1);
-              }}
+              onClick={begin}
               className="mt-2 rounded-full px-10 py-4 text-xl font-semibold text-black"
               style={{ background: "var(--accent)" }}
             >
@@ -750,8 +782,8 @@ function WorkoutPage() {
             {nextUp && <NextBlock t={t} block={nextUp} lang={lang} onStop={() => (voice.stop(), setNextUp(null))} />}
 
             {/* Prism bonus offer */}
-            {bonus === "pending" && <TextShimmer as="p" className="t-body mt-4">{t("checking_more")}</TextShimmer>}
-            {bonus && bonus !== "pending" && bonus.safety < 0.5 && bonus.push >= 0.4 && (
+            {!first && bonus === "pending" && <TextShimmer as="p" className="t-body mt-4">{t("checking_more")}</TextShimmer>}
+            {!first && bonus && bonus !== "pending" && bonus.safety < 0.5 && bonus.push >= 0.4 && (
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -777,27 +809,52 @@ function WorkoutPage() {
                 </div>
               </motion.div>
             )}
-            {bonus && bonus !== "pending" && (bonus.safety >= 0.5 || bonus.push < 0.4) && (
+            {!first && bonus && bonus !== "pending" && (bonus.safety >= 0.5 || bonus.push < 0.4) && (
               <p className="mt-4 text-white/60">
                 {bonus.safety >= 0.5 ? t("stop_rest") : t("enough_rest")}
               </p>
             )}
 
-            <div className="mt-4 flex gap-3">
-              <Link
-                href="/"
-                onClick={() => voice.stop()}
-                className="rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
-              >
-                {t("home")}
-              </Link>
-              <button
-                onClick={() => go("setup")}
-                className="rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
-              >
-                {t("new_workout")}
-              </button>
-            </div>
+            {!first && after && (
+              <div className="flex flex-wrap justify-center gap-2 text-sm font-semibold">
+                {after.streak > 0 && <span className="rounded-full bg-white/10 px-4 py-2">{t("streak", { n: after.streak })}</span>}
+                {after.tomorrow > 0 && (
+                  <span className="rounded-full px-4 py-2 text-black" style={{ background: "var(--accent)" }}>
+                    {t("tomorrow_target", { n: after.tomorrow, ex: t(EX[after.exercise].plural) })}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {first ? (
+              <div className="mt-4 flex flex-col items-center gap-4">
+                <p className="t-title max-w-md">{t("first_done")}</p>
+                <Link
+                  href="/setup"
+                  onClick={() => voice.stop()}
+                  className="rounded-full px-10 py-4 text-xl font-semibold text-black"
+                  style={{ background: "var(--accent)" }}
+                >
+                  {t("make_plan")}
+                </Link>
+              </div>
+            ) : (
+              <div className="mt-4 flex gap-3">
+                <Link
+                  href="/"
+                  onClick={() => voice.stop()}
+                  className="rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
+                >
+                  {t("home")}
+                </Link>
+                <button
+                  onClick={() => go("setup")}
+                  className="rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
+                >
+                  {t("new_workout")}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

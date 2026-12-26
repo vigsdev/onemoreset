@@ -8,10 +8,10 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { LINES, type LineId } from "../lib/coach/lines";
 import { UI_EN, type UiKey } from "../lib/i18n/ui";
-import { translate } from "../lib/sarvam/translate";
+import { translate as translateOnce } from "../lib/sarvam/translate";
 import { chat, CHAT_SMART } from "../lib/sarvam/chat";
 
-type Target = { code: "te-IN" | "kn-IN" | "ml-IN"; name: string; coach: string; respect: string; style: string; example: string };
+type Target = { code: "te-IN" | "kn-IN" | "ml-IN" | "bn-IN" | "mr-IN" | "gu-IN" | "pa-IN" | "od-IN"; name: string; coach: string; respect: string; style: string; example: string };
 
 const TARGETS: Target[] = [
   {
@@ -38,14 +38,68 @@ const TARGETS: Target[] = [
     style: "everyday spoken Malayalam, not bookish. Gym words like squats, set, plan can be written in Malayalam script.",
     example: "'Only three more!' -> 'ഇനി മൂന്നെണ്ണം കൂടി മാത്രം!', 'Chest up!' -> 'നെഞ്ച് നിവർത്തൂ!'",
   },
+  {
+    code: "bn-IN",
+    name: "Bengali",
+    coach: "দাদা (dada)",
+    respect: "আপনি / করুন, never তুই / তুমি / কর",
+    style: "everyday spoken Bengali (Kolkata), not bookish (চলিত ভাষা, not সাধু). Gym words like squats, set, plan can be written in Bengali script.",
+    example: "'Only three more!' -> 'আর মাত্র তিনটে!', 'Chest up!' -> 'বুকটা সোজা রাখুন!'",
+  },
+  {
+    code: "mr-IN",
+    name: "Marathi",
+    coach: "दादा (dada)",
+    respect: "तुम्ही / करा, never तू / कर",
+    style: "everyday spoken Marathi (Pune/Mumbai), not bookish. Gym words like squats, set, plan can be written in Devanagari.",
+    example: "'Only three more!' -> 'फक्त तीन अजून!', 'Chest up!' -> 'छाती वर ठेवा!'",
+  },
+  {
+    code: "gu-IN",
+    name: "Gujarati",
+    coach: "મોટાભાઈ (motabhai)",
+    respect: "તમે / કરો, never તું / કર",
+    style: "everyday spoken Gujarati, not bookish. Gym words like squats, set, plan can be written in Gujarati script.",
+    example: "'Only three more!' -> 'બસ ત્રણ વધુ!', 'Chest up!' -> 'છાતી ઊંચી રાખો!'",
+  },
+  {
+    code: "pa-IN",
+    name: "Punjabi",
+    coach: "ਵੀਰ ਜੀ (veer ji)",
+    respect: "ਤੁਸੀਂ / ਕਰੋ ਜੀ, never ਤੂੰ / ਕਰ",
+    style: "everyday spoken Punjabi in Gurmukhi script, warm, not bookish. Gym words like squats, set, plan can be written in Gurmukhi.",
+    example: "'Only three more!' -> 'ਬੱਸ ਤਿੰਨ ਹੋਰ!', 'Chest up!' -> 'ਛਾਤੀ ਉੱਤੇ ਰੱਖੋ ਜੀ!'",
+  },
+  {
+    code: "od-IN",
+    name: "Odia",
+    coach: "ଭାଇନା (bhaina)",
+    respect: "ଆପଣ / କରନ୍ତୁ, never ତୁ / କର",
+    style: "everyday spoken Odia, not bookish. Gym words like squats, set, plan can be written in Odia script.",
+    example: "'Only three more!' -> 'ଆଉ ମାତ୍ର ତିନିଟା!', 'Chest up!' -> 'ଛାତି ସିଧା ରଖନ୍ତୁ!'",
+  },
 ];
+
+/** Translate, waiting and retrying when the API says to slow down. */
+async function translate(opts: Parameters<typeof translateOnce>[0]): Promise<string> {
+  for (let i = 0; ; i++) {
+    try {
+      return await translateOnce(opts);
+    } catch (e) {
+      if (i >= 4 || !/rate limit|429/i.test((e as Error).message)) throw e;
+      await new Promise(r => setTimeout(r, 2000 * (i + 1)));
+    }
+  }
+}
 
 const read = <T>(f: string, empty: T): T => (existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as T) : empty);
 const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(",");
 
 /** The English source, with the coach's name as this language says it. */
+const COACH_EN: Partial<Record<Target["code"], string>> = { "ml-IN": "chettan", "bn-IN": "dada", "mr-IN": "dada", "gu-IN": "motabhai", "pa-IN": "veer ji", "od-IN": "bhaina" };
 function source(en: string, t: Target) {
-  return t.code === "ml-IN" ? en.replace(/\banna\b/g, "chettan").replace(/\bAnna\b/g, "Chettan") : en;
+  const c = COACH_EN[t.code];
+  return c ? en.replace(/\banna\b/g, c).replace(/\bAnna\b/g, c[0].toUpperCase() + c.slice(1)) : en;
 }
 
 async function uiFor(t: Target) {

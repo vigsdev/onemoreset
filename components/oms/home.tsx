@@ -276,7 +276,7 @@ function TodayCard({
         (firstOpen ? (
           <StartSession t={t} href={blockHref(firstOpen, lang)} label={done.some(Boolean) ? t("continue_session", { ex: exName(t, firstOpen.exercise), sets: firstOpen.sets, reps: firstOpen.reps }) : undefined} />
         ) : (
-          <StartSession t={t} href={`/workout?ex=${c.exercise}&sets=${next.sets}&reps=${next.reps}&lang=${lang}`} label={t("target_hit")} />
+          <StartSession t={t} href={`/workout?ex=${c.exercise}&sets=${next.sets}&reps=${next.reps}&lang=${lang}&go=1`} label={t("target_hit")} />
         ))}
     </section>
   );
