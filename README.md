@@ -17,7 +17,7 @@ Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hack
 **Dec 26, afternoon: scan your food**
 - Take a photo of your plate and anna works out what’s on it: rice, sambar, poriyal, dal. Each dish comes back with protein and calories, in your language. Remove anything he got wrong, then save.
 - Or take a photo of a pack’s nutrition table. He reads the exact protein per serving and shows you the line he read.
-- Both use **Sarvam Vision**, new in this update.
+- Both use **Sarvam Document AI** (the Sarvam Vision model), new in this update.
 - If your browser can’t open the camera, the workout now says so in plain words instead of showing an error.
 
 **Dec 26, morning: a new home and daily sessions**
@@ -58,7 +58,7 @@ Your camera never leaves your device. Rep counting runs in the browser with Medi
 | **Sarvam Prism** | Decides “one more set?” from how the set went, and reads what you meant when you answer. |
 | **Mayura** | First-draft translation of the coach’s lines into colloquial Tamil and Hindi. |
 | **Sarvam Translate** (`sarvam-translate:v1`) | Every screen in Telugu, Kannada and Malayalam, and the first draft of anna’s lines in them. |
-| **Sarvam Vision** | Reads a photo of your plate (which dishes, how much) or a pack’s nutrition table (exact protein per serving). |
+| **Sarvam Document AI** (`sarvam-vision-v1`) | Reads a photo of your plate (which dishes, how much) or a pack’s nutrition table (exact protein per serving). |
 
 ## Run it locally
 
