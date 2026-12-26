@@ -315,6 +315,19 @@ const UI = {
   min_unit: { "en-IN": "min", "ta-IN": "நிமிஷம்", "hi-IN": "मिनट" },
   rest_label: { "en-IN": "Rest day", "ta-IN": "ஓய்வு நாள்", "hi-IN": "आराम का दिन" },
   plan_thinking: { "en-IN": "Anna is looking at your plan", "ta-IN": "அண்ணா உங்க பிளானை பாக்குறார்", "hi-IN": "भैया आपका प्लान देख रहे हैं" },
+  label_scan: { "en-IN": "Scan a food label", "ta-IN": "பாக்கெட் லேபிளை ஸ்கேன் பண்ணுங்க", "hi-IN": "पैकेट का लेबल स्कैन करें" },
+  label_reading: { "en-IN": "Reading the label", "ta-IN": "லேபிளை படிக்குறோம்", "hi-IN": "लेबल पढ़ रहे हैं" },
+  label_from: { "en-IN": "From the label", "ta-IN": "லேபிள்ல இருந்து", "hi-IN": "लेबल से" },
+  label_photo: { "en-IN": "Your photo of the label", "ta-IN": "நீங்க எடுத்த லேபிள் போட்டோ", "hi-IN": "आपकी लेबल वाली फ़ोटो" },
+  label_line_serving: { "en-IN": "{p} g protein · {k} kcal per serving ({g} g)", "ta-IN": "ஒரு சர்விங்ல ({g} g) {p} g புரோட்டீன் · {k} kcal", "hi-IN": "एक सर्विंग ({g} g) में {p} g प्रोटीन · {k} kcal" },
+  label_line_serving_nog: { "en-IN": "{p} g protein · {k} kcal per serving", "ta-IN": "ஒரு சர்விங்ல {p} g புரோட்டீன் · {k} kcal", "hi-IN": "एक सर्विंग में {p} g प्रोटीन · {k} kcal" },
+  label_line_100: { "en-IN": "{p} g protein · {k} kcal per 100 g", "ta-IN": "100 g-ல {p} g புரோட்டீன் · {k} kcal", "hi-IN": "100 g में {p} g प्रोटीन · {k} kcal" },
+  label_how_much: { "en-IN": "How much did you have?", "ta-IN": "எவ்வளவு சாப்பிட்டீங்க?", "hi-IN": "आपने कितना खाया?" },
+  label_add: { "en-IN": "Add to today", "ta-IN": "சேர்க்கலாம்", "hi-IN": "आज में जोड़ें" },
+  label_retake: { "en-IN": "Retake", "ta-IN": "திரும்ப எடுக்கலாம்", "hi-IN": "फिर से लें" },
+  label_product: { "en-IN": "Packaged food", "ta-IN": "பாக்கெட் உணவு", "hi-IN": "पैकेट वाला खाना" },
+  label_fail: { "en-IN": "Couldn’t find protein on that. Try a closer photo of the nutrition table.", "ta-IN": "அதுல புரோட்டீன் கண்டுபிடிக்க முடியல. Nutrition table-ஐ கிட்ட வச்சு ஒரு போட்டோ எடுங்க.", "hi-IN": "इसमें प्रोटीन नहीं मिला। न्यूट्रिशन टेबल की पास से फ़ोटो लीजिए।" },
+  unit_serving: { "en-IN": "serving", "ta-IN": "சர்விங்", "hi-IN": "सर्विंग" },
 } as const satisfies Record<string, Entry>;
 
 export type UiKey = keyof typeof UI;
