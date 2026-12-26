@@ -333,7 +333,7 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
               {items.map((it, i) => (
                 <li key={i} className="flex items-center justify-between gap-3 rounded-2xl bg-white/5 px-4 py-3">
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-base font-semibold">
+                    <span className="line-clamp-2 text-base font-semibold">
                       {it.native}
                       {lang === "en-IN" && it.native !== it.name && <span className="font-normal text-white/50"> · {it.name}</span>}
                     </span>
@@ -342,10 +342,10 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
                       {it.daysAgo ? ` · ${t("meal_yesterday")}` : ""}
                     </span>
                   </span>
-                  <span className="flex items-center gap-3">
+                  <span className="flex shrink-0 items-center gap-3">
                     <span className="flex flex-col items-end">
-                      <span className="font-semibold" style={{ color: "var(--accent-strong)" }}>{t("meal_protein_g", { n: it.protein })}</span>
-                      <span className="t-small">{t("kcal_n", { n: it.kcal })}</span>
+                      <span className="whitespace-nowrap font-semibold tabular-nums" style={{ color: "var(--accent-strong)" }}>{it.protein} g</span>
+                      <span className="t-small whitespace-nowrap">{t("kcal_n", { n: it.kcal })}</span>
                     </span>
                     <button
                       onClick={() => setItems(items.filter((_, j) => j !== i))}
@@ -372,15 +372,17 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
             <div className="flex gap-3">
               <button
                 onClick={() => (setStep("idle"), setItems([]), setResult(null), setFromLabel(false), setFromPlate(false))}
-                className="flex h-14 items-center gap-2 rounded-2xl bg-white/10 px-5 font-semibold"
+                aria-label={t("meal_again")}
+                className="flex h-14 shrink-0 items-center gap-2 rounded-2xl bg-white/10 px-5 font-semibold"
               >
                 <MicIcon className="text-[var(--accent)]" />
-                {t("meal_again")}
+                {/* Icon only on phones, so Save keeps its room. */}
+                <span className="hidden sm:inline">{t("meal_again")}</span>
               </button>
               <button
                 onClick={save}
                 disabled={!items.length}
-                className="h-14 flex-1 rounded-2xl text-lg font-semibold text-black disabled:opacity-40"
+                className="h-14 flex-1 whitespace-nowrap rounded-2xl text-lg font-semibold text-black disabled:opacity-40"
                 style={{ background: "var(--accent)" }}
               >
                 {t("save")}
