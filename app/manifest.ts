@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "OneMoreSet",
     short_name: "OMS",
-    description: "A workout coach that counts your reps and talks to you in Tamil, Hindi or English.",
+    description: "A workout coach that counts your reps and talks to you in Tamil, Hindi, Telugu, Kannada, Malayalam or English.",
     start_url: "/",
     scope: "/",
     display: "standalone",

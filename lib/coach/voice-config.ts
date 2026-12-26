@@ -5,6 +5,9 @@ import type { Utterance } from "./brain";
 export const DEFAULT_VOICE: Record<LangCode, string> = {
   "ta-IN": "arun_ta_customer",
   "hi-IN": "ratan_hi_sports",
+  "te-IN": "srinath_te_customer",
+  "kn-IN": "darshan_kn_customer",
+  "ml-IN": "sreejith_ml_customer",
   "en-IN": "ashwin_en_sports_energetic",
 };
 

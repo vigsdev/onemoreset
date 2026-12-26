@@ -21,6 +21,13 @@ export const VOICE_CANDIDATES: Voice[] = [
   { id: "tarun_hi_conversational", lang: "hi-IN", gender: "male", style: "conversational" },
   { id: "aditya_hi_conversational", lang: "hi-IN", gender: "male", style: "conversational" },
   { id: "ritu_hi_customer_warm", lang: "hi-IN", gender: "female", style: "customer, warm" },
+  // Telugu, Kannada, Malayalam (from the live roster, Dec 26)
+  { id: "srinath_te_customer", lang: "te-IN", gender: "male", style: "customer" },
+  { id: "charan_te_companion", lang: "te-IN", gender: "male", style: "companion" },
+  { id: "darshan_kn_customer", lang: "kn-IN", gender: "male", style: "customer" },
+  { id: "chetan_kn_conversation", lang: "kn-IN", gender: "male", style: "conversation" },
+  { id: "sreejith_ml_customer", lang: "ml-IN", gender: "male", style: "customer" },
+  { id: "midhun_ml_companion", lang: "ml-IN", gender: "male", style: "companion" },
   // English (Indian)
   { id: "ashwin_en_sports_energetic", lang: "en-IN", gender: "male", style: "sports, energetic" },
   { id: "shubh_en_sports", lang: "en-IN", gender: "male", style: "sports" },

@@ -1,9 +1,15 @@
 // Everything the app shows on screen, in the user's language. Hand-written Tamil and Hindi, in the same
 // spoken register as anna: everyday words, workout words (squats, plan, set) in the native script.
+// Telugu, Kannada and Malayalam come from i18n/ui.<lang>.json, drafted with Sarvam Translate
+// (scripts/gen-langs.ts); a missing key falls back to English.
 // Use: const t = ui(lang); t("next"), t("reason_tested", { n: 12 }).
+import te from "../../i18n/ui.te-IN.json";
+import kn from "../../i18n/ui.kn-IN.json";
+import ml from "../../i18n/ui.ml-IN.json";
 
 type Lang = "ta-IN" | "hi-IN" | "en-IN";
 type Entry = Record<Lang, string>;
+const EXTRA: Record<string, Partial<Record<string, string>>> = { "te-IN": te, "kn-IN": kn, "ml-IN": ml };
 
 const UI = {
   // Shared
@@ -301,7 +307,7 @@ const UI = {
   not_now: { "en-IN": "Not now", "ta-IN": "இப்போ வேண்டாம்", "hi-IN": "अभी नहीं" },
   welcome_kicker: { "en-IN": "A workout coach that talks back", "ta-IN": "பேசுற workout coach", "hi-IN": "बात करने वाला वर्कआउट कोच" },
   welcome_title: { "en-IN": "One more set.", "ta-IN": "இன்னும் ஒரு set.", "hi-IN": "बस एक और सेट।" },
-  welcome_body: { "en-IN": "No gym, no equipment. Your camera counts the reps, and anna talks you through them in Tamil, Hindi or English.", "ta-IN": "Gym வேண்டாம், equipment வேண்டாம். Camera உங்க reps-ஐ எண்ணும், அண்ணா தமிழ்லயே பேசி கூட இருப்பார்.", "hi-IN": "न जिम, न सामान। कैमरा आपके reps गिनेगा, और भैया हिंदी में बात करते हुए साथ रहेंगे।" },
+  welcome_body: { "en-IN": "No gym, no equipment. Your camera counts the reps, and anna talks you through them in your own language.", "ta-IN": "Gym வேண்டாம், equipment வேண்டாம். Camera உங்க reps-ஐ எண்ணும், அண்ணா தமிழ்லயே பேசி கூட இருப்பார்.", "hi-IN": "न जिम, न सामान। कैमरा आपके reps गिनेगा, और भैया हिंदी में बात करते हुए साथ रहेंगे।" },
   welcome_tap: { "en-IN": "Tap to hear anna", "ta-IN": "அண்ணா பேசுறதை கேளுங்க", "hi-IN": "भैया को सुनिए" },
   welcome_sample: { "en-IN": "“Great, you’re here! Let’s do 15 squats today.”", "ta-IN": "“சூப்பர், வந்துட்டீங்க! இன்னைக்கு 15 ஸ்குவாட்ஸ் பண்ணலாம்.”", "hi-IN": "“बढ़िया, आप आ गए! आज 15 स्क्वैट्स करते हैं।”" },
   how_title: { "en-IN": "How it works", "ta-IN": "எப்படி வேலை செய்யும்", "hi-IN": "कैसे काम करता है" },
@@ -337,9 +343,13 @@ const UI = {
 
 export type UiKey = keyof typeof UI;
 
-/** Text for one language. Unknown languages fall back to English; {name} placeholders are filled from vars. */
+/** The English source of every string, for translation scripts. */
+export const UI_EN = Object.fromEntries(Object.entries(UI).map(([k, v]) => [k, v["en-IN"]])) as Record<UiKey, string>;
+
+/** Text for one language. Unknown languages and missing keys fall back to English; {name} placeholders are filled from vars. */
 export function ui(lang: string) {
+  const extra = EXTRA[lang];
   const l: Lang = lang === "ta-IN" || lang === "hi-IN" ? lang : "en-IN";
   return (key: UiKey, vars: Record<string, string | number> = {}) =>
-    UI[key][l].replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? `{${k}}`));
+    (extra?.[key] ?? UI[key][l]).replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? `{${k}}`));
 }

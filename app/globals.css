@@ -146,7 +146,7 @@ html[data-theme="dark"] body {
 :root {
   /* Inter first (English, numbers), then one Noto Sans per Indian script. */
   --font-app: var(--font-inter), var(--font-noto-tamil), var(--font-noto-devanagari), var(--font-noto-telugu),
-    var(--font-noto-kannada), ui-sans-serif, system-ui, sans-serif;
+    var(--font-noto-kannada), var(--font-noto-malayalam), ui-sans-serif, system-ui, sans-serif;
   --font-geist: var(--font-app);
 }
 body {

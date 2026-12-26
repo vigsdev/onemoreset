@@ -1,6 +1,6 @@
 # OneMoreSet
 
-**A workout coach in your browser. It watches you, counts your reps and talks to you in Tamil, Hindi or English.**
+**A workout coach in your browser. It watches you, counts your reps and talks to you in Tamil, Hindi, Telugu, Kannada, Malayalam or English.**
 
 Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon) · Track: **Resolution 02 · Hit the Gym**
 
@@ -8,10 +8,16 @@ Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hack
 
 ## Updates
 
+**Dec 26, evening: three more languages**
+- Anna now speaks **Telugu, Kannada and Malayalam** too (in Malayalam he’s your *chettan*). Pick one in the switch at the top or on the first setup screen.
+- Every screen, every rep count and every coaching cue is in that language, with its own voice. You can answer him in it, mixed with English if you like.
+- Screen text was drafted with **Sarvam Translate** and polished with Sarvam 105B (the respectful “you”, anna as an older brother). Anna’s lines were rewritten in a warm, spoken register with Sarvam 105B and voiced with Bulbul.
+- These are first drafts. If you speak one of them and something sounds off, open an issue.
+
 **Dec 26, afternoon: scan your food**
 - Take a photo of your plate and anna works out what’s on it: rice, sambar, poriyal, dal. Each dish comes back with protein and calories, in your language. Remove anything he got wrong, then save.
 - Or take a photo of a pack’s nutrition table. He reads the exact protein per serving and shows you the line he read.
-- Both use **Sarvam Vision**, new in this update.
+- Both use **Sarvam Document AI** (the Sarvam Vision model), new in this update.
 - If your browser can’t open the camera, the workout now says so in plain words instead of showing an error.
 
 **Dec 26, morning: a new home and daily sessions**
@@ -51,7 +57,8 @@ Your camera never leaves your device. Rep counting runs in the browser with Medi
 | **Sarvam 105B** | Writes the greeting and wrap-up from your real numbers (today’s target, yesterday, your streak), and rewrites the coach’s lines in a warm, spoken register. |
 | **Sarvam Prism** | Decides “one more set?” from how the set went, and reads what you meant when you answer. |
 | **Mayura** | First-draft translation of the coach’s lines into colloquial Tamil and Hindi. |
-| **Sarvam Vision** | Reads a photo of your plate (which dishes, how much) or a pack’s nutrition table (exact protein per serving). |
+| **Sarvam Translate** (`sarvam-translate:v1`) | Every screen in Telugu, Kannada and Malayalam, and the first draft of anna’s lines in them. |
+| **Sarvam Document AI** (`sarvam-vision-v1`) | Reads a photo of your plate (which dishes, how much) or a pack’s nutrition table (exact protein per serving). |
 
 ## Run it locally
 

@@ -1,4 +1,5 @@
 import { chat, CHAT_FAST } from "@/lib/sarvam/chat";
+import { SOUTH_STYLE } from "@/lib/coach/style";
 import { textToSpeech } from "@/lib/sarvam/tts";
 import { transliterate } from "@/lib/sarvam/translate";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
@@ -21,6 +22,7 @@ const STYLE: Record<LangCode, string> = {
   "hi-IN":
     "Write in Devanagari, everyday spoken Hindi, respectful (आप). You are their भैया, so never call them भैया. Style example (not content): 'बढ़िया! आज थोड़ा से शुरू करेंगे, फिर रोज़ थोड़ा बढ़ाएँगे।'",
   "en-IN": "Write in simple Indian English. Style example (not content): 'Great! We start small today and add a little every day.'",
+  ...SOUTH_STYLE,
 };
 
 const NAME = Object.fromEntries(Object.entries(EX).map(([k, v]) => [k, v.en])) as Record<Exercise, string>;

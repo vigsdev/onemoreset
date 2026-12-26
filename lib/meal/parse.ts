@@ -27,7 +27,7 @@ const isLatin = (s: string) => /^[\x00-\x7F\s]*$/.test(s);
 function prompt(lang: LangCode, hour: number) {
   const script = lang === "en-IN" ? "English (same as name)" : `${LANGUAGES[lang].label} script, the food name only, no numbers or quantity words`;
   return (
-    "You turn what an Indian user says they ate into a food log. They may mix Tamil, Hindi and English.\n" +
+    "You turn what an Indian user says they ate into a food log. They may mix their own language (Tamil, Hindi, Telugu, Kannada, Malayalam) with English.\n" +
     'Return ONLY JSON, nothing else: {"items":[{"name":"the food as the user named it, in English letters, lowercase (roti, chapati, toast, idli)",' +
     `"native":"the food in ${script}",` +
     '"quantity":number,"unit":"piece|bowl|glass|cup|plate|slice|tbsp|serving","kcal":number,"protein":number,' +

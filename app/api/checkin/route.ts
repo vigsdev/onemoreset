@@ -1,4 +1,5 @@
 import { speechToText } from "@/lib/sarvam/stt";
+import { SOUTH_STYLE } from "@/lib/coach/style";
 import { decide } from "@/lib/sarvam/prism";
 import { chat, CHAT_FAST } from "@/lib/sarvam/chat";
 import { textToSpeech } from "@/lib/sarvam/tts";
@@ -43,6 +44,7 @@ const STYLE: Record<LangCode, string> = {
   "hi-IN":
     "Write in Devanagari, everyday spoken Hindi, respectful (आप). You are their भैया, so never call them भैया. Style example (not content): 'कोई बात नहीं, आज थोड़ा हल्का करते हैं।'",
   "en-IN": "Write in simple Indian English. Style example (not content): 'No problem, we'll keep it light today.'",
+  ...SOUTH_STYLE,
 };
 
 const CHANGE: Record<Adjusted["why"], string> = {

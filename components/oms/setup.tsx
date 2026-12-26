@@ -72,7 +72,7 @@ function SetupScreen() {
         <div className="h-full rounded-full transition-all" style={{ width: `${((i + 1) / ORDER.length) * 100}%`, background: "var(--accent)" }} />
       </div>
 
-      <InViewTitle key={step} as="h1" className="t-heading" text={step === "lang" ? "மொழி · भाषा · Language" : t(ASK[step])} />
+      <InViewTitle key={step} as="h1" className="t-heading" text={step === "lang" ? "மொழி · भाषा · భాష · ಭಾಷೆ · ഭാഷ · Language" : t(ASK[step])} />
 
       {step === "lang" && (
         <Grid>
