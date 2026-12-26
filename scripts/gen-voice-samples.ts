@@ -7,14 +7,11 @@ import { textToSpeech } from "../lib/sarvam/tts";
 import { LINES } from "../lib/coach/lines";
 
 type Coach = Record<string, { anna: string }>;
-const coach = {
-  "ta-IN": JSON.parse(readFileSync("i18n/coach.ta-IN.json", "utf8")) as Coach,
-  "hi-IN": JSON.parse(readFileSync("i18n/coach.hi-IN.json", "utf8")) as Coach,
-};
+const coachFor = (lang: string) => JSON.parse(readFileSync(`i18n/coach.${lang}.json`, "utf8")) as Coach;
 const ids = ["three_more", "chest_up", "set_done", "one_more_strong"] as const;
 
-function script(lang: "ta-IN" | "hi-IN" | "en-IN") {
-  return ids.map(id => (lang === "en-IN" ? LINES[id].en : coach[lang][id].anna)).join(" ");
+function script(lang: string) {
+  return ids.map(id => (lang === "en-IN" ? LINES[id].en : coachFor(lang)[id].anna)).join(" ");
 }
 
 async function main() {

@@ -1,4 +1,5 @@
 import { EX, type Exercise } from "@/lib/exercises";
+import { SOUTH_STYLE } from "@/lib/coach/style";
 import { chat, CHAT_FAST } from "@/lib/sarvam/chat";
 import { textToSpeech } from "@/lib/sarvam/tts";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
@@ -30,6 +31,7 @@ const PERSONA: Record<LangCode, string> = {
   "hi-IN":
     "Write in Devanagari, everyday spoken Hindi, respectful (आप, कीजिए). You are their भैया, so never call them भैया. Example of the style (not content to copy): 'बढ़िया, आप आ गए! आज थोड़ा और ज़ोर लगाते हैं।' 'कोई बात नहीं। थोड़ा आराम कर लीजिए, फिर देखते हैं।'",
   "en-IN": "Write in simple Indian English. Example of the style (not content to copy): 'Great, you're here! Let's push a little harder today.' 'No problem. Take a breather, then we'll see.'",
+  ...SOUTH_STYLE,
 };
 
 const EXERCISE_NAME = Object.fromEntries(Object.entries(EX).map(([k, v]) => [k, v.en])) as Record<Exercise, string>;

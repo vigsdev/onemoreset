@@ -1,0 +1,320 @@
+{
+  "greet": {
+    "en": "Vanakkam! I'm your anna. Let's get you moving.",
+    "mayura": "வணக்கம்! நான் உன் அண்ணி. உன்னை நகர்த்தலாம்.",
+    "anna": "నమస్కారం! నేను మీ అన్న. రండి, కదలిక మొదలుపెడదాం.",
+    "chosen": "anna"
+  },
+  "turn_phone": {
+    "en": "Turn your phone sideways and lean it against the wall.",
+    "mayura": "మీ ఫోన్‌ను పక్కకు తిప్పి గోడకు ఆనించండి.",
+    "anna": "మీ ఫోన్‌ను పక్కకు తిప్పి గోడకు ఆనించండి.",
+    "chosen": "anna"
+  },
+  "step_back": {
+    "en": "Step back a little. I need to see you from head to toe.",
+    "mayura": "కొంచెం వెనక్కి తగ్గు. నేను నిన్ను తల నుండి కాలి వరకు చూడాలి.",
+    "anna": "కొంచెం వెనక్కి అడుగు వేయండి. మీరు తల నుండి కాలి వరకు నాకు కనిపించాలి.",
+    "chosen": "anna"
+  },
+  "move_left": {
+    "en": "Move a little to your left.",
+    "mayura": "కొంచెం మీ ఎడమవైపుకు జరగండి.",
+    "anna": "కొంచెం మీ ఎడమ వైపుకు జరపండి.",
+    "chosen": "anna"
+  },
+  "move_right": {
+    "en": "Move a little to your right.",
+    "mayura": "కొంచెం కుడివైపుకు జరగండి.",
+    "anna": "కొంచెం మీ కుడి వైపుకు జరపండి.",
+    "chosen": "anna"
+  },
+  "perfect_spot": {
+    "en": "Perfect! Stay right there.",
+    "mayura": "అద్భుతం! అక్కడే ఉండండి.",
+    "anna": "పర్ఫెక్ట్! అక్కడే ఉండండి.",
+    "chosen": "anna"
+  },
+  "countdown": {
+    "en": "Three, two, one, go!",
+    "mayura": "మూడు, రెండు, ఒకటి, వెళ్ళు!",
+    "anna": "మూడు, రెండు, ఒకటి, వెళ్ళండి!",
+    "chosen": "anna"
+  },
+  "test_intro": {
+    "en": "Thirty-second check. As many squats as you can. Step back, and I'll start the clock when I can see you.",
+    "mayura": "ముప్పై రెండో చెక్. వీలైనన్ని స్క్వాట్స్ చేయండి. వెనక్కి తగ్గండి, నేను మిమ్మల్ని చూడగలిగినప్పుడు గడియారం ప్రారంభిస్తాను.",
+    "anna": "ముప్పై సెకన్ల చెక్. మీకు వీలైనన్ని స్క్వాట్స్ చేయండి. కొంచెం వెనక్కి అడుగు వేసి, మీరు నాకు పూర్తిగా కనిపించిన వెంటనే నేను క్లాక్ స్టార్ట్ చేస్తాను.",
+    "chosen": "anna"
+  },
+  "test_go": {
+    "en": "I can see you. Thirty seconds, go!",
+    "mayura": "నేను నిన్ను చూడగలను. ముప్పై సెకన్లు, వెళ్ళు!",
+    "anna": "మీరు నాకు కనిపిస్తున్నారు. ముప్పై సెకన్లు, వెళ్ళండి!",
+    "chosen": "anna"
+  },
+  "test_done": {
+    "en": "Time's up! Nicely done. Let me make your plan.",
+    "mayura": "సమయం ముగిసింది! చాలా బాగా చేసావు. నేను నీ ప్రణాళికను తయారు చేస్తాను.",
+    "anna": "సమయం అయిపోయింది! చాలా బాగా చేశారు. మీ ప్లాన్ తయారు చేస్తాను.",
+    "chosen": "anna"
+  },
+  "checkin_ask": {
+    "en": "Hi! How are you feeling today? Tell me, and I'll set today's workout.",
+    "mayura": "హాయ్! ఈ రోజు ఎలా ఉంది? చెప్పు, నేను ఈ రోజు వ్యాయామం సెట్ చేస్తాను.",
+    "anna": "నమస్కారం! ఈ రోజు మీకు ఎలా అనిపిస్తోంది? చెప్పండి, నేను ఈ రోజు వర్కవుట్ సెట్ చేస్తాను.",
+    "chosen": "anna"
+  },
+  "walk_go": {
+    "en": "Go slow, ten minutes is enough. Come back and tell me when you're done.",
+    "mayura": "నెమ్మదిగా వెళ్ళు, పది నిమిషాలు సరిపోతాయి. తిరిగి వచ్చి పూర్తయిన తర్వాత చెప్పు.",
+    "anna": "నెమ్మదిగా చేయండి, పది నిమిషాలు సరిపోతుంది. పూర్తయ్యాక వచ్చి నాకు చెప్పండి.",
+    "chosen": "anna"
+  },
+  "welcome": {
+    "en": "Hi, I'm your anna! I'll count every rep and keep you going. Let's make your plan.",
+    "mayura": "హాయ్, నేను నీ అన్న! నేను ప్రతి రెప్ లెక్కిస్తాను మరియు నిన్ను కొనసాగిస్తాను. నీ ప్రణాళికను చేద్దాం.",
+    "anna": "నమస్కారం, నేను మీ అన్నని! నేను ప్రతి రెప్ లెక్కిస్తూ మిమ్మల్ని ముందుకు నడిపిస్తాను. మీ ప్లాన్ తయారు చేద్దాం.",
+    "chosen": "anna"
+  },
+  "walk_back": {
+    "en": "You walked! That's what counts today. Rest well, see you tomorrow.",
+    "mayura": "నువ్వు నడిచావు! అదే ముఖ్యం ఈ రోజు. బాగా విశ్రామం తీసుకో, రేపు కలుద్దాం.",
+    "anna": "మీరు నడిచారు! ఈ రోజుకి అదే ముఖ్యం. బాగా విశ్రాంతి తీసుకోండి, రేపు కలుద్దాం.",
+    "chosen": "anna"
+  },
+  "lets_go": {
+    "en": "Let's go!",
+    "mayura": "వెళ్దాం పద!",
+    "anna": "పదండి!",
+    "chosen": "anna"
+  },
+  "halfway": {
+    "en": "Halfway there!",
+    "mayura": "సగం దూరం చేరుకున్నాము!",
+    "anna": "సగం పూర్తయింది!",
+    "chosen": "anna"
+  },
+  "three_more": {
+    "en": "Only three more!",
+    "mayura": "ఇంకా మూడు మాత్రమే!",
+    "anna": "ఇంక మూడే!",
+    "chosen": "anna"
+  },
+  "two_more": {
+    "en": "Two more!",
+    "mayura": "మరి ఇద్దరు!",
+    "anna": "ఇంకొక రెండు!",
+    "chosen": "anna"
+  },
+  "last_one": {
+    "en": "Last one! Make it count!",
+    "mayura": "చివరిది! దీన్ని సద్వినియోగం చేసుకోండి!",
+    "anna": "లాస్ట్ వన్! బాగా చేయండి!",
+    "chosen": "anna"
+  },
+  "keep_going": {
+    "en": "Nice, keep going!",
+    "mayura": "బాగుంది, కొనసాగించండి!",
+    "anna": "బాగుంది, అలాగే కొనసాగించండి!",
+    "chosen": "anna"
+  },
+  "slow_steady": {
+    "en": "Slow and steady.",
+    "mayura": "నెమ్మదిగా మరియు స్థిరంగా.",
+    "anna": "నెమ్మదిగా, స్థిరంగా చేయండి.",
+    "chosen": "anna"
+  },
+  "chest_up": {
+    "en": "Chest up!",
+    "mayura": "గుండెను పైకి ఎత్తుకోండి!",
+    "anna": "ఛాతీ పైకి పెట్టండి!",
+    "chosen": "anna"
+  },
+  "go_lower": {
+    "en": "Go a little lower.",
+    "mayura": "కొంచెం క్రిందికి వెళ్ళు.",
+    "anna": "కొంచెం కిందకు వెళ్లండి.",
+    "chosen": "anna"
+  },
+  "back_straight": {
+    "en": "Keep your back straight.",
+    "mayura": "మీ వీపును నిటారుగా ఉంచుకోండి.",
+    "anna": "మీ వీపు నిటారుగా ఉంచండి.",
+    "chosen": "anna"
+  },
+  "arms_up": {
+    "en": "Arms all the way up!",
+    "mayura": "చేతులు పూర్తిగా పైకి ఎత్తండి!",
+    "anna": "చేతులు పూర్తిగా పైకి ఎత్తండి!",
+    "chosen": "anna"
+  },
+  "sit_down": {
+    "en": "Sit all the way down, then stand up tall.",
+    "mayura": "పూర్తిగా కూర్చోండి, ఆపై నిటారుగా నిలబడండి.",
+    "anna": "పూర్తిగా కింద కూర్చుని, ఆ తర్వాత నిటారుగా నిలబడండి.",
+    "chosen": "anna"
+  },
+  "cant_see_legs": {
+    "en": "I can't see your legs. Step back a bit.",
+    "mayura": "నాకు మీ కాళ్ళు కనిపించడం లేదు. కొంచెం వెనక్కి తగ్గండి.",
+    "anna": "మీ కాళ్లు నాకు కనిపించడం లేదు. కొంచెం వెనక్కి అడుగు వేయండి.",
+    "chosen": "anna"
+  },
+  "more_light": {
+    "en": "It's a bit dark. Turn on a light so I can see you.",
+    "mayura": "కొంచెం చీకటిగా ఉంది. నేను నిన్ను చూడడానికి లైట్ వెలిగించు.",
+    "anna": "కొంచెం చీకటిగా ఉంది. నాకు మీరు కనిపించేలా లైట్ వేయండి.",
+    "chosen": "anna"
+  },
+  "set_done": {
+    "en": "Set done! Super!",
+    "mayura": "సెట్ పూర్తయింది! అద్భుతం!",
+    "anna": "సెట్ పూర్తయింది! సూపర్!",
+    "chosen": "anna"
+  },
+  "great_set": {
+    "en": "That was a great set!",
+    "mayura": "అది అద్భుతమైన సెట్!",
+    "anna": "అది చాలా మంచి సెట్!",
+    "chosen": "anna"
+  },
+  "rest_now": {
+    "en": "Rest now. Take a deep breath.",
+    "mayura": "ఇప్పుడు విశ్రాంతి తీసుకోండి. ఒకసారి గట్టిగా ఊపిరి పీల్చుకోండి.",
+    "anna": "ఇప్పుడు విశ్రాంతి తీసుకోండి. దీర్ఘంగా శ్వాస తీసుకోండి.",
+    "chosen": "anna"
+  },
+  "ten_seconds": {
+    "en": "Ten seconds left.",
+    "mayura": "పది సెకన్లు మిగిలి ఉన్నాయి.",
+    "anna": "పది సెకన్లు మిగిలి ఉన్నాయి.",
+    "chosen": "anna"
+  },
+  "get_ready": {
+    "en": "Get ready.",
+    "mayura": "సిద్ధంగా ఉండండి.",
+    "anna": "సిద్ధంగా ఉండండి.",
+    "chosen": "anna"
+  },
+  "one_more_set": {
+    "en": "One more set?",
+    "mayura": "మరో సెట్ కావాలా?",
+    "anna": "ఇంకొక సెట్ చేద్దామా?",
+    "chosen": "anna"
+  },
+  "one_more_strong": {
+    "en": "You've got one more set in you. Come on!",
+    "mayura": "నీకు ఇంకొక సెట్ మిగిలి ఉంది. రా!",
+    "anna": "మీలో ఇంకొక సెట్ చేసే శక్తి ఉంది. రండి!",
+    "chosen": "anna"
+  },
+  "one_more_ask": {
+    "en": "One more set? Your choice.",
+    "mayura": "మరో సెట్ కావాలా? మీ ఇష్టం.",
+    "anna": "ఇంకొక సెట్ చేద్దామా? అది మీ ఇష్టం.",
+    "chosen": "anna"
+  },
+  "enough_today": {
+    "en": "Great work today. That's enough, rest now.",
+    "mayura": "ఈ రోజు చాలా బాగా పనిచేశారు. అంతే చాలు, ఇప్పుడు విశ్రాంతి తీసుకోండి.",
+    "anna": "ఈ రోజు చాలా బాగా చేశారు. సరిపోతుంది, ఇప్పుడు విశ్రాంతి తీసుకోండి.",
+    "chosen": "anna"
+  },
+  "safety_stop": {
+    "en": "Let's stop here. Never push through pain.",
+    "mayura": "ఇక్కడితో ఆపుదాం. నొప్పిని భరించలేక ముందుకు వెళ్లకూడదు.",
+    "anna": "ఇక్కడే ఆపేద్దాం. నొప్పిని భరిస్తూ చేయకండి.",
+    "chosen": "anna"
+  },
+  "workout_done": {
+    "en": "Workout complete! I'm proud of you.",
+    "mayura": "వ్యాయామం పూర్తయింది! నీ గురించి గర్వంగా ఉంది.",
+    "anna": "వర్కవుట్ పూర్తయింది! నన్ను మీరు చూసి గర్వపడుతున్నాను.",
+    "chosen": "anna"
+  },
+  "ask_meal_today": {
+    "en": "What did you eat today?",
+    "mayura": "ఈ రోజు మీరు ఏమి తిన్నారు?",
+    "anna": "ఈ రోజు మీరు ఏమి తిన్నారు?",
+    "chosen": "anna"
+  },
+  "ask_meal_last_night": {
+    "en": "What did you eat last night?",
+    "mayura": "నిన్న రాత్రి మీరు ఏమి తిన్నారు?",
+    "anna": "నిన్న రాత్రి మీరు ఏమి తిన్నారు?",
+    "chosen": "anna"
+  },
+  "see_you_tomorrow": {
+    "en": "See you tomorrow. Same time?",
+    "mayura": "రేపు కలుద్దాం. అదే సమయమా?",
+    "anna": "రేపు కలుద్దాం. అదే సమయానికినా?",
+    "chosen": "anna"
+  },
+  "see_you_yes": {
+    "en": "Super! I'll be waiting. Rest well tonight.",
+    "mayura": "అద్భుతం! నేను వేచి ఉంటాను. ఈ రాత్రి బాగా విశ్రాంతి తీసుకోండి.",
+    "anna": "సూపర్! నేను వేచి ఉంటాను. ఈ రాత్రి బాగా విశ్రాంతి తీసుకోండి.",
+    "chosen": "anna"
+  },
+  "see_you_no": {
+    "en": "No problem. Come whenever you're ready, I'll be here.",
+    "mayura": "సమస్య లేదు. మీరు ఎప్పుడు సిద్ధంగా ఉంటే అప్పుడు రండి, నేను ఇక్కడే ఉంటాను.",
+    "anna": "పర్వాలేదు. మీరు సిద్ధంగా ఉన్నప్పుడు రండి, నేను ఇక్కడే ఉంటాను.",
+    "chosen": "anna"
+  },
+  "ok_pause": {
+    "en": "Okay, pausing.",
+    "mayura": "సరే, ఆపుతున్నాను.",
+    "anna": "సరే, పాజ్ చేస్తున్నాను.",
+    "chosen": "anna"
+  },
+  "ok_resume": {
+    "en": "Back to it!",
+    "mayura": "మళ్ళీ మొదలుపెట్టు!",
+    "anna": "మళ్ళీ మొదలుపెడదాం!",
+    "chosen": "anna"
+  },
+  "ok_next": {
+    "en": "Okay, next exercise.",
+    "mayura": "సరే, తదుపరి వ్యాయామం.",
+    "anna": "సరే, తర్వాతి వ్యాయామం.",
+    "chosen": "anna"
+  },
+  "ok_repeat": {
+    "en": "Let me say that again.",
+    "mayura": "నేను మళ్ళీ చెబుతాను.",
+    "anna": "నేను మళ్ళీ చెబుతాను.",
+    "chosen": "anna"
+  },
+  "didnt_catch": {
+    "en": "Sorry, I didn't catch that. Say it again?",
+    "mayura": "క్షమించండి, నాకు అది అర్థం కాలేదు. మళ్ళీ చెప్పగలరా?",
+    "anna": "క్షమించండి, నాకు అర్థం కాలేదు. మళ్ళీ చెబుతారా?",
+    "chosen": "anna"
+  },
+  "tired_ok": {
+    "en": "No problem. Take a breather, then we'll see.",
+    "mayura": "పర్వాలేదు. కాసేపు ఊపిరి పీల్చుకోండి, తర్వాత చూద్దాం.",
+    "anna": "పర్వాలేదు. కాస్త విశ్రాంతి తీసుకోండి, ఆ తర్వాత చూద్దాం.",
+    "chosen": "anna"
+  },
+  "meal_logged": {
+    "en": "Got it. Meal logged.",
+    "mayura": "సరే. భోజనం నమోదు చేయబడింది.",
+    "anna": "అర్థమైంది. భోజనం లాగ్ చేశాను.",
+    "chosen": "anna"
+  },
+  "protein_good": {
+    "en": "Good protein today!",
+    "mayura": "ఈ రోజు మంచి ప్రోటీన్!",
+    "anna": "ఈ రోజు మంచి ప్రోటీన్ తీసుకున్నారు!",
+    "chosen": "anna"
+  },
+  "protein_low": {
+    "en": "Add a little more protein tomorrow. Dal, curd or eggs.",
+    "mayura": "రేపు కొంచెం ఎక్కువ ప్రోటీన్ తీసుకోండి. పప్పు, పెరుగు లేదా గుడ్లు.",
+    "anna": "రేపు ఇంకొంచెం ప్రోటీన్ తీసుకోండి. పప్పు, పెరుగు లేదా గుడ్లు తీసుకోవచ్చు.",
+    "chosen": "anna"
+  }
+}

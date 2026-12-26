@@ -50,11 +50,17 @@ const REST_SECONDS = 30;
 const REPLY_HINT: Record<LangCode, string> = {
   "ta-IN": "“ஆமா அண்ணா” or “போதும்”",
   "hi-IN": "“हाँ भैया” or “बस”",
+  "te-IN": "“ఇంకోటి అన్నా” or “చాలు”",
+  "kn-IN": "“ಇನ್ನೊಂದು ಅಣ್ಣ” or “ಸಾಕು”",
+  "ml-IN": "“ഒന്നൂടെ ചേട്ടാ” or “മതി”",
   "en-IN": "“One more” or “I'm done”",
 };
 const TOMORROW_HINT: Record<LangCode, string> = {
   "ta-IN": "“கண்டிப்பா வருவேன்” or “பாக்கலாம்”",
   "hi-IN": "“हाँ, ज़रूर” or “देखते हैं”",
+  "te-IN": "“తప్పకుండా వస్తాను” or “చూద్దాం”",
+  "kn-IN": "“ಖಂಡಿತ ಬರ್ತೀನಿ” or “ನೋಡೋಣ”",
+  "ml-IN": "“ഉറപ്പായും വരാം” or “നോക്കാം”",
   "en-IN": "“Yes” or “Maybe”",
 };
 const INTENT_LABEL: Record<Intent, UiKey> = {
