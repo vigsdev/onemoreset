@@ -143,7 +143,6 @@ function WorkoutPage() {
   const [inView, setInView] = useState(true);
   const [positioned, setPositioned] = useState(false);
   const [status, setStatus] = useState<CameraStatus>("loading");
-  const [message, setMessage] = useState<string>();
   const reps = useRef<Rep[]>([]);
   const shallow = useRef(0);
   // Voice replies to "one more set?"
@@ -503,10 +502,7 @@ function WorkoutPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, onEvent]);
 
-  const onStatus = useCallback((s: CameraStatus, m?: string) => {
-    setStatus(s);
-    setMessage(m);
-  }, []);
+  const onStatus = useCallback((s: CameraStatus) => setStatus(s), []);
 
   const last = sets[sets.length - 1];
   const totalReps = sets.reduce((s, x) => s + x.reps, 0);
@@ -824,10 +820,12 @@ function WorkoutPage() {
             <p className="text-2xl font-semibold">
               {status === "loading" && <TextShimmer>{t("cam_loading")}</TextShimmer>}
               {status === "denied" && t("cam_denied")}
+              {status === "unsupported" && t("cam_unsupported")}
               {status === "error" && t("cam_error")}
             </p>
             {status === "denied" && <p className="t-body mt-2">{t("cam_denied_help")}</p>}
-            {status === "error" && message && <p className="t-body mt-2">{message}</p>}
+            {status === "unsupported" && <p className="t-body mt-2">{t("cam_unsupported_help")}</p>}
+            {status === "error" && <p className="t-body mt-2">{t("cam_error_help")}</p>}
           </div>
         </div>
       )}

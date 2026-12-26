@@ -37,6 +37,12 @@ export const MicIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
   </svg>
 );
+export const CameraIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M4 8h3l2-3h6l2 3h3v11H4Z" />
+    <circle cx="12" cy="13" r="3.5" />
+  </svg>
+);
 export const SpeakerIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}>
     <path d="M11 5 6 9H3v6h3l5 4Z" fill="currentColor" />

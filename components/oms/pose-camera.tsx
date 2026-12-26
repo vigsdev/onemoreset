@@ -5,7 +5,7 @@ import { loadLandmarker } from "@/lib/pose/landmarker";
 import { BONES, LM, type Landmark } from "@/lib/pose/landmarks";
 import type { EngineEvent, EngineFrame, RepEngine } from "@/lib/pose/engines/types";
 
-export type CameraStatus = "loading" | "denied" | "error" | "running";
+export type CameraStatus = "loading" | "denied" | "unsupported" | "error" | "running";
 
 type Props = {
   engine: RepEngine;
@@ -42,6 +42,8 @@ export function PoseCamera({ engine, onFrame, onEvent, onStatus, angleJoints = K
     };
 
     (async () => {
+      // Missing in insecure (http) pages and some in-app browsers.
+      if (!navigator.mediaDevices?.getUserMedia) return report("unsupported");
       try {
         const [media, landmarker] = await Promise.all([
           navigator.mediaDevices.getUserMedia({
@@ -75,7 +77,10 @@ export function PoseCamera({ engine, onFrame, onEvent, onStatus, angleJoints = K
       } catch (e) {
         const err = e as DOMException;
         if (err?.name === "NotAllowedError") report("denied", "Camera permission was denied.");
-        else report("error", err?.message ?? String(e));
+        else {
+          console.error("[camera]", e);
+          report("error", err?.message ?? String(e));
+        }
       }
     })();
 
