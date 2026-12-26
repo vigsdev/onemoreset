@@ -6,6 +6,21 @@ Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hack
 
 **Try it:** [oms.vigs.dev](https://oms.vigs.dev) (laptop or phone, Chrome works best)
 
+## Updates
+
+**Dec 26, afternoon: scan your food**
+- Take a photo of your plate and anna works out what’s on it: rice, sambar, poriyal, dal. Each dish comes back with protein and calories, in your language. Remove anything he got wrong, then save.
+- Or take a photo of a pack’s nutrition table. He reads the exact protein per serving and shows you the line he read.
+- Both use **Sarvam Vision**, new in this update.
+- If your browser can’t open the camera, the workout now says so in plain words instead of showing an error.
+
+**Dec 26, morning: a new home and daily sessions**
+- Tell anna how many minutes you have, and he plans a session of a few exercises that fills that time.
+- A new home screen with today’s session, your protein for the day and recent workouts.
+- Clearer text on every screen, bigger buttons for replay and change, and Noto Sans fonts for Tamil and Hindi.
+- On a phone, a banner shows how to add OneMoreSet to your home screen.
+
+
 ---
 
 Most fitness resolutions die by day 3. The apps meant to help count silently, speak only English and forget you by tomorrow.
@@ -36,6 +51,7 @@ Your camera never leaves your device. Rep counting runs in the browser with Medi
 | **Sarvam 105B** | Writes the greeting and wrap-up from your real numbers (today’s target, yesterday, your streak), and rewrites the coach’s lines in a warm, spoken register. |
 | **Sarvam Prism** | Decides “one more set?” from how the set went, and reads what you meant when you answer. |
 | **Mayura** | First-draft translation of the coach’s lines into colloquial Tamil and Hindi. |
+| **Sarvam Vision** | Reads a photo of your plate (which dishes, how much) or a pack’s nutrition table (exact protein per serving). |
 
 ## Run it locally
 
