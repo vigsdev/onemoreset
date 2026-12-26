@@ -1,5 +1,7 @@
 "use client";
 
+import { TextShimmer } from "@/components/arc/text-shimmer/text-shimmer";
+import { MicIcon } from "@/components/oms/icons";
 import { Logo } from "@/components/oms/logo";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -25,6 +27,8 @@ import type { Intent, ReplyResult } from "@/lib/workout/reply";
 import { useVoiceReply, type ListenState } from "@/lib/coach/use-voice-reply";
 import { summary } from "@/lib/progress/plan";
 import { loadProgress, saveProfile, saveWorkout, setPromise } from "@/lib/progress/store";
+import { todaySession, type Block } from "@/lib/progress/session";
+import { blockHref } from "@/components/oms/session";
 import type { GreetRequest, GreetResponse } from "@/app/api/greet/route";
 
 type Phase = "setup" | "set" | "celebrate" | "rest" | "done";
@@ -96,6 +100,9 @@ function WorkoutPage() {
   const router = useRouter();
   // ?test=1: the 30-second check from setup. One open-ended set, then back to setup with the count.
   const test = params.get("test") === "1";
+  // ?session=1: one block of today's session. When it ends, the next block is offered instead of the wrap-up.
+  const inSession = params.get("session") === "1";
+  const [nextUp, setNextUp] = useState<Block | null>(null);
   const [exercise, setExercise] = useState<Exercise>(() => {
     const ex = params.get("ex");
     return isExercise(ex) ? ex : "squat";
@@ -107,6 +114,15 @@ function WorkoutPage() {
   const [targetReps, setTargetReps] = useState(() => (test ? 99 : num(params.get("reps"), 1, 30, 10)));
   const [totalSets, setTotalSets] = useState(() => (test ? 1 : num(params.get("sets"), 1, 6, 3)));
   const [testLeft, setTestLeft] = useState(TEST_SECONDS);
+  /** In a session, the plan's main exercise (for goal facts); otherwise this workout's exercise. */
+  const mainExercise = useCallback(() => (inSession ? (loadProgress().challenge?.exercise ?? exercise) : exercise), [inSession, exercise]);
+  /** Today's session and this block's place in it, for anna's lines. Read when needed: progress changes as blocks finish. */
+  const sessionNow = useCallback(() => {
+    if (!inSession) return undefined;
+    const today = todaySession(loadProgress(), new Date());
+    const index = today?.blocks.findIndex(b => b.exercise === exercise) ?? -1;
+    return today && index >= 0 ? { blocks: today.blocks, index } : undefined;
+  }, [inSession, exercise]);
   const t = ui(lang);
 
   // Workout state
@@ -157,14 +173,14 @@ function WorkoutPage() {
     greeting.current = null;
     let live = true;
     const id = setTimeout(async () => {
-      const g = await personalLine({ lang, moment: "start", summary: summary(loadProgress(), new Date(), exercise) });
+      const g = await personalLine({ lang, moment: "start", summary: summary(loadProgress(), new Date(), mainExercise()), exercise, session: sessionNow() });
       if (live) greeting.current = g;
     }, 600);
     return () => {
       live = false;
       clearTimeout(id);
     };
-  }, [phase, lang, exercise, test]);
+  }, [phase, lang, exercise, test, mainExercise, sessionNow]);
 
   /** Saves this workout (all sets so far) to the device. Called again if a bonus set is added. */
   const save = useCallback(() => {
@@ -191,7 +207,9 @@ function WorkoutPage() {
         ? await personalLine({
             lang,
             moment: "finish",
-            summary: summary(loadProgress(), new Date(), exercise),
+            summary: summary(loadProgress(), new Date(), mainExercise()),
+            exercise,
+            session: sessionNow(),
             workout: { totalReps: total, sets: all.length, formScore: workoutFormScore(all), bonusSets: Math.max(0, all.length - totalSets) },
           })
         : null;
@@ -202,7 +220,7 @@ function WorkoutPage() {
     ]);
     tries.current = 0;
     setAskTomorrow(true);
-  }, [lang, exercise, totalSets, say]);
+  }, [lang, exercise, totalSets, say, mainExercise, sessionNow]);
 
   const startSet = useCallback(
     (n: number) => {
@@ -244,10 +262,13 @@ function WorkoutPage() {
     setTimeout(async () => {
       if (isFinal) {
         // Planned workout done: celebrate first, then Prism decides whether to offer a bonus set.
-        setBonus("pending");
         go("done");
         save();
         say([{ kind: "line", id: "workout_done", priority: 0 }]);
+        // Mid-session: no bonus set and no "see you tomorrow" yet, the next exercise is up.
+        const next = inSession ? (todaySession(loadProgress(), new Date())?.next ?? null) : null;
+        if (next) return setNextUp(next);
+        setBonus("pending");
         const d = await ask;
         setBonus(d);
         if (d.safety >= 0.5) say([{ kind: "line", id: "safety_stop", priority: 0 }]);
@@ -261,7 +282,7 @@ function WorkoutPage() {
       setDecision(d);
       say(CoachBrain.decisionLines(d.push, d.safety));
     }, CELEBRATE_MS);
-  }, [exercise, setNumber, totalSets, targetReps, go, say, save, wrapUp]);
+  }, [exercise, setNumber, totalSets, targetReps, go, say, save, wrapUp, inSession]);
 
   const finishWorkout = useCallback(
     (how: "normal" | "pain" = "normal") => {
@@ -513,13 +534,13 @@ function WorkoutPage() {
       {phase === "setup" && (
         <div className="absolute inset-0 grid place-items-center overflow-auto p-8">
           <div className="flex w-full max-w-xl flex-col gap-7">
-            <h1 className="text-4xl font-bold">
-              <Logo />
+            <h1 className="text-[1.375rem] font-bold">
+              <Logo size={46} />
             </h1>
             {test ? (
               <div className="flex flex-col gap-3">
-                <p className="text-3xl font-bold">{t("check_title")}</p>
-                <p className="text-xl text-white/70">{t("check_body_live")}</p>
+                <p className="t-heading">{t("check_title")}</p>
+                <p className="t-body text-lg">{t("check_body_live")}</p>
               </div>
             ) : (
               <>
@@ -571,8 +592,8 @@ function WorkoutPage() {
             >
               {test ? t("check_start_short") : t("start_workout")}
             </button>
-            <p className="text-sm text-white/50">
-              {!test && <span className="block text-white/70">{t(EX[exercise].tip)}</span>}
+            <p className="t-small">
+              {!test && <span className="t-body mb-1 block">{t(EX[exercise].tip)}</span>}
               {t("setup_tip")}
             </p>
           </div>
@@ -608,7 +629,7 @@ function WorkoutPage() {
               <span className="text-4xl font-bold tabular-nums" style={{ color: testLeft <= 5 ? "var(--accent)" : undefined }}>
                 0:{String(testLeft).padStart(2, "0")}
               </span>
-              {!clockStarted && <span className="block text-sm text-white/60">{t("clock_waits")}</span>}
+              {!clockStarted && <span className="t-small block">{t("clock_waits")}</span>}
             </div>
           )}
           <button
@@ -627,13 +648,13 @@ function WorkoutPage() {
             <div className="grid h-24 w-24 place-items-center rounded-full border-4 text-5xl" style={{ borderColor: "var(--accent)" }}>
               ✓
             </div>
-            <p className="text-6xl font-bold">
-              <span style={{ color: "var(--accent)" }}>{last.reps}</span> {t("reps_word")}
+            <p className="text-6xl font-semibold">
+              <span className="t-display">{last.reps}</span> {t("reps_word")}
             </p>
-            <p className="text-2xl font-semibold">
+            <p className="t-title">
               {setNumber >= totalSets ? t("last_set_done") : t("set_complete", { n: setNumber })}
             </p>
-            <p className="text-lg text-white/70">{t("form_score", { n: last.formScore })}</p>
+            <p className="t-body">{t("form_score", { n: last.formScore })}</p>
           </div>
         </div>
       )}
@@ -655,16 +676,16 @@ function WorkoutPage() {
                   ]}
                 />
               ) : (
-                <p className="text-lg text-white/60">{t("checking_set")}</p>
+                <TextShimmer as="p" className="t-body">{t("checking_set")}</TextShimmer>
               )}
             </div>
             <div className="flex flex-col items-center gap-5 text-center">
-              <p className="text-lg text-white/60">{t("th_rest")}</p>
+              <p className="t-label">{t("th_rest")}</p>
               <p className="inherit-type text-8xl font-bold tabular-nums" style={{ color: "var(--accent)" }}>
                 <AnimatedCounter value={restLeft} />
               </p>
               {last && (
-                <p className="text-white/60">
+                <p className="t-body">
                   {t("set_summary", { n: setNumber, reps: last.reps, f: last.formScore })}
                 </p>
               )}
@@ -696,7 +717,7 @@ function WorkoutPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="text-3xl font-semibold"
+              className="t-heading"
             >
               {heard?.intent === "pain" ? t("pain_title") : t("done_title")}
             </motion.p>
@@ -704,12 +725,11 @@ function WorkoutPage() {
               initial={{ scale: 0.4, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.25 }}
-              className="text-[160px] font-bold leading-none tabular-nums"
-              style={{ color: "var(--accent)" }}
+              className="t-display text-[clamp(110px,22vw,160px)]"
             >
               {totalReps}
             </motion.p>
-            <p className="text-xl">
+            <p className="t-body text-lg text-white/80">
               {t("done_summary", {
                 ex: t(EX[exercise].plural),
                 sets: sets.length === 1 ? t("sets_one") : t("sets_n", { n: sets.length }),
@@ -725,8 +745,10 @@ function WorkoutPage() {
               ))}
             </div>
 
+            {nextUp && <NextBlock t={t} block={nextUp} lang={lang} onStop={() => (voice.stop(), setNextUp(null))} />}
+
             {/* Prism bonus offer */}
-            {bonus === "pending" && <p className="mt-4 text-white/50">{t("checking_more")}</p>}
+            {bonus === "pending" && <TextShimmer as="p" className="t-body mt-4">{t("checking_more")}</TextShimmer>}
             {bonus && bonus !== "pending" && bonus.safety < 0.5 && bonus.push >= 0.4 && (
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -737,10 +759,10 @@ function WorkoutPage() {
                   {Math.round(bonus.push * 100)}%
                 </div>
                 <div className="flex flex-col gap-2">
-                  <p className="text-lg font-semibold">
+                  <p className="t-title text-lg">
                     {bonus.push >= 0.7 ? t("still_one_more") : t("ask_call")}
                   </p>
-                  <p className="text-xs text-white/50">
+                  <p className="t-small text-xs">
                     Sarvam Prism · {bonus.source === "prism" ? `${bonus.ms} ms` : t("offline")}
                   </p>
                   <button
@@ -800,12 +822,12 @@ function WorkoutPage() {
         <div className="absolute inset-0 grid place-items-center bg-black/80 p-8 text-center">
           <div>
             <p className="text-2xl font-semibold">
-              {status === "loading" && t("cam_loading")}
+              {status === "loading" && <TextShimmer>{t("cam_loading")}</TextShimmer>}
               {status === "denied" && t("cam_denied")}
               {status === "error" && t("cam_error")}
             </p>
-            {status === "denied" && <p className="mt-2 text-white/60">{t("cam_denied_help")}</p>}
-            {status === "error" && message && <p className="mt-2 text-white/60">{message}</p>}
+            {status === "denied" && <p className="t-body mt-2">{t("cam_denied_help")}</p>}
+            {status === "error" && message && <p className="t-body mt-2">{message}</p>}
           </div>
         </div>
       )}
@@ -816,7 +838,7 @@ function WorkoutPage() {
 function Choice({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm font-medium uppercase tracking-wide text-white/50">{label}</p>
+      <p className="t-label">{label}</p>
       <div className="flex flex-wrap gap-3">{children}</div>
     </div>
   );
@@ -826,7 +848,7 @@ function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   return (
     <button
       onClick={onClick}
-      className="rounded-full border-2 px-6 py-3 text-lg font-semibold transition-colors"
+      className="rounded-full border-2 px-5 py-2.5 text-base font-semibold transition-colors"
       style={{ borderColor: on ? "var(--accent)" : "rgb(255 255 255 / .15)", background: on ? "var(--accent-subtle)" : "transparent" }}
     >
       {children}
@@ -885,7 +907,7 @@ function VoiceReply({
       {heard && state === "idle" && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-1">
           <p className="text-xl font-semibold">“{heard.transcript || "…"}”</p>
-          <p className="text-sm text-white/60">
+          <p className="t-small">
             → {t(INTENT_LABEL[heard.intent])} · Saaras {heard.ms.stt} ms · Prism {heard.ms.prism} ms
           </p>
         </motion.div>
@@ -904,13 +926,55 @@ function VoiceReply({
           </div>
         </div>
       )}
-      {state === "thinking" && <p className="text-lg text-white/70">{t("thinking")}</p>}
+      {state === "thinking" && <TextShimmer as="p" className="text-lg">{t("thinking")}</TextShimmer>}
       {state === "idle" && canListen && available && (
-        <button onClick={onListen} className="rounded-full border border-white/25 bg-black/40 px-5 py-2 text-sm backdrop-blur hover:bg-white/10">
+        <button onClick={onListen} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-black/50 px-5 py-2.5 text-base font-semibold backdrop-blur hover:bg-white/10">
+          <MicIcon className="text-[var(--accent)]" />
           {t("answer_voice", { hint })}
         </button>
       )}
       {!available && <p className="text-sm text-white/50">{t("mic_blocked")}</p>}
     </div>
+  );
+}
+
+const NEXT_SECONDS = 15;
+
+/** Between exercises in a session: the next one, starting by itself after a short countdown (you're 2 m away). */
+function NextBlock({ t, block, lang, onStop }: { t: ReturnType<typeof ui>; block: Block; lang: string; onStop: () => void }) {
+  const [left, setLeft] = useState(NEXT_SECONDS);
+  const href = blockHref(block, lang);
+  useEffect(() => {
+    if (left <= 0) {
+      // A full load, so the camera and engine start clean for the new exercise.
+      window.location.assign(href);
+      return;
+    }
+    const id = setTimeout(() => setLeft(n => n - 1), 1000);
+    return () => clearTimeout(id);
+  }, [left, href]);
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="mt-4 flex w-full max-w-md flex-col gap-4 rounded-3xl border border-[var(--accent)]/40 bg-white/5 p-5 text-left"
+    >
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="t-label">{t(`role_${block.role}`)}</p>
+          <p className="t-title mt-1">{t(EX[block.exercise].label)}</p>
+          <p className="t-body">{block.sets} × {block.reps}</p>
+        </div>
+        <span className="t-display text-6xl">{left}</span>
+      </div>
+      <div className="flex gap-3">
+        <a href={href} className="flex-1 rounded-full py-3 text-center text-lg font-semibold text-black" style={{ background: "var(--accent)" }}>
+          {t("next_now")}
+        </a>
+        <button onClick={onStop} className="rounded-full border border-white/25 px-5 py-3 font-semibold">
+          {t("stop_here")}
+        </button>
+      </div>
+    </motion.div>
   );
 }

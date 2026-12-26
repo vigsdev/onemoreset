@@ -33,6 +33,8 @@ export type Progress = {
   promise?: Promise_;
   profile?: Profile;
   checkins?: CheckIn[];
+  /** Language picked in the nav bar (also kept on the profile once there is one). */
+  lang?: string;
 };
 
 export const EMPTY: Progress = { workouts: [], meals: [] };

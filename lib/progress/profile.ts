@@ -2,6 +2,7 @@ import { EX } from "@/lib/exercises";
 // Who the user is and the plan built from it. Pure functions, kept on the device.
 import type { Challenge, Exercise } from "./plan";
 import type { UiKey } from "@/lib/i18n/ui";
+import type { Minutes } from "./session";
 
 export const AGES = ["under30", "30s", "40s", "50s", "60plus"] as const;
 export type AgeBand = (typeof AGES)[number];
@@ -31,6 +32,8 @@ export type Profile = {
   lang: string;
   /** Reps done in the 30-second check, per exercise. */
   baseline: Partial<Record<Exercise, number>>;
+  /** Minutes a day they have for a workout. */
+  minutes?: Minutes;
   createdAt: string;
 };
 

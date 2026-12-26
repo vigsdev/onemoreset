@@ -1,5 +1,7 @@
 "use client";
 
+import { TextShimmer } from "@/components/arc/text-shimmer/text-shimmer";
+import { MicIcon } from "./icons";
 import { useState } from "react";
 import { useVoiceReply } from "@/lib/coach/use-voice-reply";
 import { totals, type MealItem, type MealResult } from "@/lib/meal/types";
@@ -107,7 +109,7 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
         {step !== "review" && (
           <>
             <div className="flex flex-col gap-2 text-center">
-              <p className="text-3xl font-bold">{t("meal_ask")}</p>
+              <p className="t-heading">{t("meal_ask")}</p>
               <p className="text-white/50">{t("meal_example")}</p>
             </div>
 
@@ -130,7 +132,7 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
             <p className="text-center text-lg font-semibold" style={{ color: listening ? "var(--accent)" : undefined }} aria-live="polite">
               {step === "idle" && t("meal_idle")}
               {listening && t("meal_listening")}
-              {step === "thinking" && t("meal_thinking")}
+              {step === "thinking" && <TextShimmer>{t("meal_thinking")}</TextShimmer>}
               {step === "error" && error}
             </p>
 
@@ -156,18 +158,18 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
         {step === "review" && (
           <>
             <div className="flex flex-col gap-1">
-              <p className="text-sm font-semibold uppercase tracking-wide text-white/45">{t("meal_you_said")}</p>
-              <p className="text-xl font-semibold leading-snug">“{result?.transcript}”</p>
+              <p className="t-label">{t("meal_you_said")}</p>
+              <p className="t-title">“{result?.transcript}”</p>
             </div>
             <ul className="flex flex-col gap-2">
               {items.map((it, i) => (
                 <li key={i} className="flex items-center justify-between gap-3 rounded-2xl bg-white/5 px-4 py-3">
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-lg font-semibold">
+                    <span className="truncate text-base font-semibold">
                       {it.native}
                       {lang === "en-IN" && it.native !== it.name && <span className="font-normal text-white/50"> · {it.name}</span>}
                     </span>
-                    <span className="text-sm text-white/50">
+                    <span className="t-small">
                       {unit(it.unit, it.quantity)} · {t(`meal_${it.meal}`)}
                       {it.daysAgo ? ` · ${t("meal_yesterday")}` : ""}
                     </span>
@@ -175,7 +177,7 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
                   <span className="flex items-center gap-3">
                     <span className="flex flex-col items-end">
                       <span className="font-semibold" style={{ color: "var(--accent-strong)" }}>{t("meal_protein_g", { n: it.protein })}</span>
-                      <span className="text-sm text-white/45">{t("kcal_n", { n: it.kcal })}</span>
+                      <span className="t-small">{t("kcal_n", { n: it.kcal })}</span>
                     </span>
                     <button
                       onClick={() => setItems(items.filter((_, j) => j !== i))}
@@ -194,16 +196,17 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
                 <span className="text-4xl font-bold tabular-nums">{sum.protein} g</span>
               </span>
               <span className="flex flex-col items-end">
-                <span className="text-sm text-white/60">{t("calories")}</span>
+                <span className="t-small">{t("calories")}</span>
                 <span className="text-2xl font-bold tabular-nums">~{sum.kcal}</span>
               </span>
             </div>
-            <p className="text-sm text-white/45">{t("meal_estimate")}</p>
+            <p className="t-small">{t("meal_estimate")}</p>
             <div className="flex gap-3">
               <button
                 onClick={() => (setStep("idle"), setItems([]), setResult(null))}
-                className="h-14 rounded-2xl bg-white/10 px-5 font-semibold"
+                className="flex h-14 items-center gap-2 rounded-2xl bg-white/10 px-5 font-semibold"
               >
+                <MicIcon className="text-[var(--accent)]" />
                 {t("meal_again")}
               </button>
               <button

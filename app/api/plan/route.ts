@@ -4,12 +4,15 @@ import { transliterate } from "@/lib/sarvam/translate";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
 import { DEFAULT_VOICE } from "@/lib/coach/voice-config";
 import { EX, type Exercise } from "@/lib/exercises";
+import type { Block } from "@/lib/progress/session";
+import { cleanSession, sessionFact } from "@/lib/coach/session-fact";
 import { AGE_LABEL, WHY_LABEL, type AgeBand, type SuggestedPlan, type Why } from "@/lib/progress/profile";
 
 // The anna explains the user's new plan: Sarvam 105B writes it from the plan's real numbers,
 // Bulbul speaks it. The plan itself is computed (and clamped) in code; the model only explains it.
 
-export type PlanRequest = { lang: LangCode; name: string; age: AgeBand; why: Why; tested?: number; plan: SuggestedPlan };
+/** `session`: day 1's workout (warm-up, main, finisher), so anna can say what a day looks like. */
+export type PlanRequest = { lang: LangCode; name: string; age: AgeBand; why: Why; tested?: number; plan: SuggestedPlan; session?: Block[] };
 export type PlanResponse = { text: string; audio: string };
 
 const STYLE: Record<LangCode, string> = {
@@ -30,6 +33,7 @@ function facts(r: PlanRequest) {
     r.tested !== undefined ? `In a 30-second check just now they did ${r.tested} ${NAME[p.exercise]}.` : "",
     `Their plan: start with ${p.firstDay} ${NAME[p.exercise]} on day 1, and build up to ${p.goal} a day by day ${p.days}.`,
     p.proteinG ? `Daily protein target: ${p.proteinG} g.` : "",
+    sessionFact(r.session, "Each day's workout"),
   ];
   return f.filter(Boolean).join("\n");
 }
@@ -55,7 +59,9 @@ async function writeLine(r: PlanRequest, known: string) {
   const rules = [
     "You are 'anna', a warm older-brother workout coach. You just made this person a plan. Encouraging, never shaming.",
     STYLE[r.lang],
-    "Write what you say out loud to present the plan: 2 short sentences, at most 22 words in total. Use their name once if given. Say where they start and where they will reach, and tie it to why they are here.",
+    r.session && r.session.length > 1
+      ? "Write what you say out loud to present the plan: 3 short sentences, at most 32 words in total. Use their name once if given. First say where they start and where they will reach. Then say what each day looks like: the warm-up, the main exercise, the finisher, and roughly how many minutes. Keep it natural, like telling a friend."
+      : "Write what you say out loud to present the plan: 2 short sentences, at most 22 words in total. Use their name once if given. Say where they start and where they will reach, and tie it to why they are here.",
     r.tested !== undefined && r.tested < 10 ? "They did only a few in the check: reassure them in a few words." : "",
     "Use ONLY the facts given. Never invent numbers or health claims. Write numbers as digits.",
     "Reply with the line only: no quotes, no emoji.",
@@ -78,7 +84,8 @@ async function writeLine(r: PlanRequest, known: string) {
       .replace(/^["'“”]+|["'“”]+$/g, "")
       .split("\n")[0]
       .trim();
-    const short = firstSentences(line, 26);
+    const cap = (r.session && r.session.length > 1 ? 42 : 26) + (r.lang === "hi-IN" ? 6 : 0);
+    const short = firstSentences(line, cap);
     if (short && numbersOk(short, known)) return short;
     console.warn("plan: rejected line:", line);
   }
@@ -87,6 +94,7 @@ async function writeLine(r: PlanRequest, known: string) {
 
 export async function POST(request: Request) {
   const r = (await request.json()) as PlanRequest;
+  r.session = cleanSession(r.session);
   if (!(r.lang in LANGUAGES) || !r.plan) return Response.json({ error: "bad request" }, { status: 400 });
   try {
     r.name = String(r.name ?? "").slice(0, 40).trim();
