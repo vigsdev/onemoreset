@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readLabel } from "@/lib/meal/label";
+import { plateText, readLabel } from "@/lib/meal/label";
 
 describe("readLabel", () => {
   it("uses per-serving numbers when printed", () => {
@@ -18,5 +18,17 @@ describe("readLabel", () => {
   });
   it("ignores negative or non-numbers", () => {
     expect(readLabel({ protein_per_serving_g: -3 }, {}, {})).toBeNull();
+  });
+});
+
+describe("plateText", () => {
+  it("joins portion and name for the meal parser", () => {
+    expect(plateText([{ name: "white rice", portion: "1 cup" }, { name: "carrot poriyal", portion: "half cup" }])).toBe(
+      "1 cup white rice, half cup carrot poriyal",
+    );
+  });
+  it("skips empty dishes and copes with nothing", () => {
+    expect(plateText([{ name: "", portion: "" }, { name: "dal", portion: "" }])).toBe("dal");
+    expect(plateText(undefined)).toBe("");
   });
 });

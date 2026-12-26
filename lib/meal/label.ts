@@ -1,4 +1,4 @@
-// Shared between /api/label and the meal log.
+// Shared between /api/scan and the meal log.
 
 export type LabelRead = {
   product: string;
@@ -23,17 +23,47 @@ export type LabelFields = {
   kcal_per_100g: number;
 };
 
-export const LABEL_SCHEMA = {
+export type Dish = { name: string; portion: string };
+
+/** One photo, two kinds: a pack's nutrition table, or a plate of food. */
+export type ScanFields = LabelFields & { kind: "label" | "plate" | "other"; dishes: Dish[] };
+
+export const SCAN_SCHEMA = {
   type: "object",
   properties: {
-    product: { type: "string", description: "Product name on the pack" },
-    serving_g: { type: "number", description: "Serving size in grams (or ml)" },
-    protein_per_serving_g: { type: "number", description: "Protein per serving, in grams" },
-    protein_per_100g: { type: "number", description: "Protein per 100 g (or 100 ml), in grams" },
-    kcal_per_serving: { type: "number", description: "Energy per serving, in kcal" },
-    kcal_per_100g: { type: "number", description: "Energy per 100 g (or 100 ml), in kcal" },
+    kind: {
+      type: "string",
+      enum: ["label", "plate", "other"],
+      description: "label: a printed nutrition table on a food pack. plate: a plate, bowl or tiffin of food. other: anything else",
+    },
+    product: { type: "string", description: "label only: product name on the pack" },
+    serving_g: { type: "number", description: "label only: serving size in grams (or ml)" },
+    protein_per_serving_g: { type: "number", description: "label only: protein per serving, in grams" },
+    protein_per_100g: { type: "number", description: "label only: protein per 100 g (or 100 ml), in grams" },
+    kcal_per_serving: { type: "number", description: "label only: energy per serving, in kcal" },
+    kcal_per_100g: { type: "number", description: "label only: energy per 100 g (or 100 ml), in kcal" },
+    dishes: {
+      type: "array",
+      description: "plate only: each separate dish you can see",
+      items: {
+        type: "object",
+        properties: {
+          name: { type: "string", description: "Name of the dish and its main ingredient, e.g. carrot poriyal" },
+          portion: { type: "string", description: "Rough portion, e.g. 1 cup, half cup, 2 pieces" },
+        },
+      },
+    },
   },
 };
+
+/** "half cup white rice, 1 cup dal" — what the meal parser reads, as if the user had typed it. */
+export function plateText(dishes: Dish[] | undefined): string {
+  return (dishes ?? [])
+    .map(d => [String(d?.portion ?? "").trim(), String(d?.name ?? "").trim()].filter(Boolean).join(" "))
+    .filter(Boolean)
+    .slice(0, 10)
+    .join(", ");
+}
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
 const r1 = (n: number) => Math.round(n * 10) / 10;

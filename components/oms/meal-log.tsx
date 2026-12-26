@@ -5,6 +5,8 @@ import { CameraIcon, MicIcon } from "./icons";
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { LabelRead } from "@/lib/meal/label";
+
+type ScanResult = ({ kind: "label" } & LabelRead) | { kind: "plate"; dishes: string; items: MealItem[]; ms: number } | { error: string };
 import { mealForHour } from "@/lib/meal/types";
 import { useVoiceReply } from "@/lib/coach/use-voice-reply";
 import { totals, type MealItem, type MealResult } from "@/lib/meal/types";
@@ -43,6 +45,7 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
   const [label, setLabel] = useState<LabelRead | null>(null);
   const [amount, setAmount] = useState(1);
   const [fromLabel, setFromLabel] = useState(false);
+  const [fromPlate, setFromPlate] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const t = ui(lang);
   /** "2 bowl" → "2 கிண்ணம்"; units we don't know stay as the model wrote them. */
@@ -104,10 +107,20 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
       const img = await shrink(file);
       setPhoto(old => (old && URL.revokeObjectURL(old), URL.createObjectURL(img)));
       const f = new FormData();
-      f.append("image", img, "label.jpg");
-      const res = await fetch("/api/label", { method: "POST", body: f });
-      const r = (await res.json()) as LabelRead & { error?: string };
-      if (!res.ok) throw new Error(r.error);
+      f.append("image", img, "food.jpg");
+      f.append("lang", lang);
+      f.append("hour", String(new Date().getHours()));
+      const res = await fetch("/api/scan", { method: "POST", body: f });
+      const r = (await res.json()) as ScanResult;
+      if (!res.ok || "error" in r) throw new Error("error" in r ? r.error : "failed");
+      if (r.kind === "plate") {
+        // A plate goes straight to the list: each dish is an estimate the user can remove.
+        setItems(prev => [...prev, ...r.items]);
+        setResult(old => old ?? { transcript: "", items: [], note: "", ms: { stt: 0, parse: 0, transliterate: 0 } });
+        setFromPlate(true);
+        setStep("review");
+        return;
+      }
       setLabel(r);
       setAmount(r.per === "serving" ? 1 : 100);
       setStep("label");
@@ -307,9 +320,15 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
         {step === "review" && (
           <>
             <div className="flex flex-col gap-1">
-              <p className="t-label">{fromLabel && !result?.transcript ? t("label_from") : t("meal_you_said")}</p>
+              <p className="t-label">
+                {result?.transcript ? t("meal_you_said") : fromPlate ? t("plate_from") : fromLabel ? t("label_from") : t("meal_you_said")}
+              </p>
               {result?.transcript ? <p className="t-title">“{result.transcript}”</p> : null}
             </div>
+            {fromPlate && photo && !result?.transcript && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={photo} alt={t("plate_photo")} className="max-h-40 w-fit max-w-full shrink-0 rounded-2xl object-cover" />
+            )}
             <ul className="flex flex-col gap-2">
               {items.map((it, i) => (
                 <li key={i} className="flex items-center justify-between gap-3 rounded-2xl bg-white/5 px-4 py-3">
@@ -349,10 +368,10 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
                 <span className="text-2xl font-bold tabular-nums">~{sum.kcal}</span>
               </span>
             </div>
-            {result?.transcript ? <p className="t-small">{t("meal_estimate")}</p> : null}
+            {result?.transcript || fromPlate ? <p className="t-small">{t("meal_estimate")}</p> : null}
             <div className="flex gap-3">
               <button
-                onClick={() => (setStep("idle"), setItems([]), setResult(null), setFromLabel(false))}
+                onClick={() => (setStep("idle"), setItems([]), setResult(null), setFromLabel(false), setFromPlate(false))}
                 className="flex h-14 items-center gap-2 rounded-2xl bg-white/10 px-5 font-semibold"
               >
                 <MicIcon className="text-[var(--accent)]" />
