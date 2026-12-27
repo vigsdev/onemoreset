@@ -24,6 +24,7 @@ export const LINES = {
   checkin_ask: { en: "Hi! How are you feeling today? Tell me, and I'll set today's workout.", note: "daily check-in question, warm, on the home screen" },
 
   walk_go: { en: "Go slow, ten minutes is enough. Come back and tell me when you're done.", note: "rest day: they start a short walk" },
+  about_you: { en: "Tell me a little about you. Your name, your age, and how many minutes you have each day.", note: "setup by voice: the coach asks, the user answers out loud" },
   welcome: { en: "Hi, I'm your anna! I'll count every rep and keep you going. Let's make your plan.", note: "first screen, tap the orb to hear the coach" },
   walk_back: { en: "You walked! That's what counts today. Rest well, see you tomorrow.", note: "rest day: they came back from the walk" },
 
@@ -60,6 +61,11 @@ export const LINES = {
   safety_stop: { en: "Let's stop here. Never push through pain.", note: "Prism: safety flag" },
 
   // Workout complete
+  next_squat: { en: "Good! Next up, squats.", note: "mid-session: one exercise done, the next starts in a few seconds" },
+  next_pushup: { en: "Good! Next up, push-ups.", note: "mid-session: one exercise done, the next starts in a few seconds" },
+  next_chair: { en: "Good! Next up, chair stands.", note: "mid-session: one exercise done, the next starts in a few seconds" },
+  next_jack: { en: "Good! Next up, jumping jacks.", note: "mid-session: one exercise done, the next starts in a few seconds" },
+  meal_after: { en: "One last thing. What did you eat today? Just tell me.", note: "after the workout, asks for today's meals; the mic opens right after" },
   workout_done: { en: "Workout complete! I'm proud of you.", note: "big celebration" },
   ask_meal_today: { en: "What did you eat today?", note: "opens meal log" },
   ask_meal_last_night: { en: "What did you eat last night?", note: "catch-up for missing dinner" },

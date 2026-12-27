@@ -35,6 +35,8 @@ export type Progress = {
   checkins?: CheckIn[];
   /** Language picked in the nav bar (also kept on the profile once there is one). */
   lang?: string;
+  /** A 30-second check done before there was a profile; setup moves it onto the profile. */
+  baseline?: Partial<Record<Exercise, number>>;
 };
 
 export const EMPTY: Progress = { workouts: [], meals: [] };

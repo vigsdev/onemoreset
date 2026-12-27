@@ -1,12 +1,28 @@
 # OneMoreSet
 
-**A workout coach in your browser. It watches you, counts your reps and talks to you in Tamil, Hindi, Telugu, Kannada, Malayalam or English.**
+**A workout coach in your browser. It watches you, counts your reps and talks to you in 10 Indian languages or English.**
 
 Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon) · Track: **Resolution 02 · Hit the Gym**
 
 **Try it:** [oms.vigs.dev](https://oms.vigs.dev) (laptop or phone, Chrome works best)
 
 ## Updates
+
+**Dec 27: less tapping, more talking**
+- **Your first try is the 30-second check.** The squats you do on the first screen set your plan, so there’s no second test afterwards.
+- **Anna asks, the mic opens.** On the “tell anna about you” step he asks out loud and listens straight away. No tap needed. Tapping through still works.
+- **One tap starts the day.** On the home screen, tap the orb once: anna asks how you feel, hears your answer, replies, and today’s session starts by itself a few seconds later. “Not now” stops it.
+- **One session, start to finish.** Exercises flow into each other. Anna says what’s next (“Good! Next up, chair stands.”) and the camera stays on. Confetti waits for the end.
+- **Then food.** After “see you tomorrow?”, anna asks what you ate today and the meal log opens already listening.
+- **A clearer 30-second check.** The clock is big enough to read from across the room and turns green for the last 10 seconds. Anna keeps counting out loud through “ten seconds left”.
+
+**Dec 26, night: 10 Indian languages, and you can just talk to anna**
+- Five more languages: **Bengali, Marathi, Gujarati, Punjabi and Odia**. With Tamil, Hindi, Telugu, Kannada and Malayalam that’s 10, plus English. The language switch at the top is now a menu.
+- **Try before you set up.** The first button starts 30 seconds of squats with anna. The camera opens and he counts right away. The plan comes after, once you’ve felt it.
+- **Set up by talking.** Anna asks your name, age and how much time you have. Answer in one go, in your language (“I’m Meena, 58, my knees hurt, 15 minutes a day”), and the form fills itself. Saaras writes down what you said and Sarvam 105B picks out the details. Tapping through the questions still works.
+- **Start means start.** From your plan, “Start” opens the camera with the plan’s numbers. No second setup screen.
+- **A better finish.** After a workout you see your streak and tomorrow’s target, while anna sums up the day out loud.
+- **Body lines on or off.** During a set, a button at the top right hides or shows the lines drawn over your body. Counting works the same either way, and the app remembers your choice.
 
 **Dec 26, evening: three more languages**
 - Anna now speaks **Telugu, Kannada and Malayalam** too (in Malayalam he’s your *chettan*). Pick one in the switch at the top or on the first setup screen.
@@ -35,7 +51,7 @@ OneMoreSet is an older brother, an *anna* (भैया in Hindi), who coaches y
 
 - **Counts every rep out loud** while the camera watches your squats or push-ups.
 - **Corrects you in your language**: “நெஞ்ச நிமிர்த்துங்க!”, “अपनी पीठ सीधी रखिए।”
-- **Talks back.** After a set he asks if you’ve got one more in you. Answer out loud, in Tamil, Hindi, English or a mix.
+- **Talks back.** After a set he asks if you’ve got one more in you. Answer out loud, in your language, English or a mix.
 - **Remembers you.** Pick a goal (say 100 squats a day in 5 days) and he builds a daily plan, greets you with yesterday’s numbers and keeps your streak.
 - **Stops when he should.** Say your knee hurts and the workout ends, kindly.
 

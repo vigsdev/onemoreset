@@ -46,7 +46,8 @@ function finisher(w: Who, main: Exercise, sets: number, mainLeft: number): Block
   return { exercise: "pushup", sets, reps: cap(pushReps[w.age]), role: "finisher" };
 }
 
-/** An extra exercise for long sessions: one not already in the session, gentle where needed. */
+/** An extra exercise for long sessions: one not already in the session, gentle where needed. Never the main
+ * exercise: once its target is hit (the 30-second check counts too), more of it would go past the plan. */
 function extra(w: Who, used: Exercise[], sets: number): Block | null {
   const order: Exercise[] = gentle(w) ? ["chair", "jack", "squat"] : ["jack", "chair", "squat", "pushup"];
   const ex = order.find(e => !used.includes(e));
@@ -114,7 +115,7 @@ function fill(w: Who, main: Exercise, mainLeft: number, blocks: Block[], minutes
     const step = roomy ? (roomy.exercise === "jack" ? 5 : roomy.exercise === "pushup" ? 1 : 2) : 0;
     if (roomy && tryStep(() => (roomy.reps += step), () => (roomy.reps -= step))) continue;
     // Nothing left to grow: add a finisher (10-minute sessions start without one), then an extra exercise.
-    const add = blocks.some(x => x.role === "finisher") ? extra(w, blocks.map(x => x.exercise), 1) : finisher(w, main, 1, mainLeft);
+    const add = blocks.some(x => x.role === "finisher") ? extra(w, [main, ...blocks.map(x => x.exercise)], 1) : finisher(w, main, 1, mainLeft);
     if (add) trim(add, mainLeft);
     if (add && blocks.length < 4 && tryStep(() => blocks.push(add), () => blocks.pop())) continue;
     break;

@@ -4,6 +4,13 @@ import { buildSession, dayCap, sessionMinutes } from "@/lib/progress/session";
 const young = { age: "under30", why: "stronger" } as const;
 
 describe("buildSession", () => {
+  it("never adds more of the main exercise once its target is hit", () => {
+    for (const minutes of [10, 15, 20] as const) {
+      const old = { ...young, age: "50s" as const, why: "joints" as const, minutes };
+      for (const w of [{ ...young, minutes }, old]) expect(buildSession(w, "squat", 0).map(b => b.exercise)).not.toContain("squat");
+    }
+  });
+
   it("5 minutes is the main exercise only", () => {
     expect(buildSession({ ...young, minutes: 5 }, "squat", 30).map(b => b.role)).toEqual(["main"]);
   });

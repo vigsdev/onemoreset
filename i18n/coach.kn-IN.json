@@ -316,5 +316,41 @@
     "mayura": "ನಾಳೆ ಸ್ವಲ್ಪ ಹೆಚ್ಚು ಪ್ರೋಟೀನ್ ಸೇರಿಸಿ. ದಾಲ್, ಮೊಸರು ಅಥವಾ ಮೊಟ್ಟೆ.",
     "anna": "ನಾಳೆ ಇನ್ನೂ ಸ್ವಲ್ಪ ಪ್ರೋಟೀನ್ ಸೇರಿಸಿ. ಬೇಳೆ, ಮೊಸರು ಅಥವಾ ಮೊಟ್ಟೆ ತಿನ್ನಿ.",
     "chosen": "anna"
+  },
+  "about_you": {
+    "en": "Tell me a little about you. Your name, your age, and how many minutes you have each day.",
+    "mayura": "ನಿಮ್ಮ ಬಗ್ಗೆ ಸ್ವಲ್ಪ ಹೇಳಿ. ನಿಮ್ಮ ಹೆಸರು, ನಿಮ್ಮ ವಯಸ್ಸು ಮತ್ತು ನಿಮಗೆ ಪ್ರತಿದಿನ ಎಷ್ಟು ನಿಮಿಷಗಳಿವೆ.",
+    "anna": "ನಿಮ್ಮ ಬಗ್ಗೆ ಸ್ವಲ್ಪ ಹೇಳಿ. ನಿಮ್ಮ ಹೆಸರು, ನಿಮ್ಮ ವಯಸ್ಸು ಮತ್ತು ನಿಮಗೆ ಪ್ರತಿದಿನ ಎಷ್ಟು ನಿಮಿಷಗಳಿವೆ.",
+    "chosen": "anna"
+  },
+  "next_squat": {
+    "en": "Good! Next up, squats.",
+    "mayura": "ಚೆನ್ನಾಗಿದೆ! ಮುಂದೆ ಸ್ಕ್ವಾಟ್‌ಗಳು.",
+    "anna": "ಒಳ್ಳೇದು! ಆಮೇಲೆ ಸ್ಕ್ವಾಟ್ಸ್ ಮಾಡೋಣ.",
+    "chosen": "anna"
+  },
+  "next_pushup": {
+    "en": "Good! Next up, push-ups.",
+    "mayura": "ಚೆನ್ನಾಗಿದೆ! ಮುಂದೆ, ಪುಷ್-ಅಪ್‌ಗಳು.",
+    "anna": "ಒಳ್ಳೇದು! ಆಮೇಲೆ ಪುಶ್-ಅಪ್ಸ್ ಮಾಡೋಣ.",
+    "chosen": "anna"
+  },
+  "next_chair": {
+    "en": "Good! Next up, chair stands.",
+    "mayura": "ಚೆನ್ನಾಗಿದೆ! ಮುಂದೆ ಕುರ್ಚಿಗಳು.",
+    "anna": "ಒಳ್ಳೇದು! ಆಮೇಲೆ ಚೇರ್ ಸ್ಟ್ಯಾಂಡ್ಸ್ ಮಾಡೋಣ.",
+    "chosen": "anna"
+  },
+  "next_jack": {
+    "en": "Good! Next up, jumping jacks.",
+    "mayura": "ಚೆನ್ನಾಗಿದೆ! ಮುಂದೆ ಜಂಪಿಂಗ್ ಜ್ಯಾಕ್ಸ್.",
+    "anna": "ಒಳ್ಳೇದು! ಆಮೇಲೆ ಜಂಪಿಂಗ್ ಜ್ಯಾಕ್ಸ್ ಮಾಡೋಣ.",
+    "chosen": "anna"
+  },
+  "meal_after": {
+    "en": "One last thing. What did you eat today? Just tell me.",
+    "mayura": "ಕೊನೆಯದಾಗಿ ಒಂದು ವಿಷಯ. ಇಂದು ನೀನು ಏನು ತಿಂದೆ? ಹೇಳು ಅಷ್ಟೆ.",
+    "anna": "ಲಾಸ್ಟ್ ಒಂದು ವಿಷಯ. ಇವತ್ತು ಏನ್ ತಿಂದ್ರಿ ಅಂತ ಹೇಳಿ.",
+    "chosen": "anna"
   }
 }

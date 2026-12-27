@@ -8,6 +8,11 @@ export const DEFAULT_VOICE: Record<LangCode, string> = {
   "te-IN": "srinath_te_customer",
   "kn-IN": "darshan_kn_customer",
   "ml-IN": "sreejith_ml_customer",
+  "bn-IN": "arnab_bn_conversation",
+  "mr-IN": "nilesh_mr_conversation",
+  "gu-IN": "bhavik_gu_conversation",
+  "pa-IN": "anand_pa_conversation",
+  "od-IN": "manas_or_customer",
   "en-IN": "ashwin_en_sports_energetic",
 };
 

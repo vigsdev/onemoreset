@@ -14,6 +14,8 @@ type Props = {
   onStatus?: (status: CameraStatus, message?: string) => void;
   /** Which joint gets the angle chip (e.g. knees for squats). */
   angleJoints?: number[];
+  /** Draw the tracked body lines over the video. Counting works the same either way. */
+  skeleton?: boolean;
 };
 
 const ACCENT = "#b8f408";
@@ -21,7 +23,7 @@ const KNEES = [LM.leftKnee, LM.rightKnee];
 const GOOD = "#3ddc84";
 const BAD = "#ff5a4f";
 
-export function PoseCamera({ engine, onFrame, onEvent, onStatus, angleJoints = KNEES }: Props) {
+export function PoseCamera({ engine, onFrame, onEvent, onStatus, angleJoints = KNEES, skeleton = true }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Callbacks and options live in a ref so a parent re-render (e.g. on every rep) never restarts the camera.
@@ -95,7 +97,7 @@ export function PoseCamera({ engine, onFrame, onEvent, onStatus, angleJoints = K
     <div className="absolute inset-0 overflow-hidden bg-black" data-status={status}>
       {/* Mirrored like a selfie view; the canvas is mirrored the same way so the skeleton lines up. */}
       <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
+      <canvas ref={canvasRef} className={`absolute inset-0 h-full w-full -scale-x-100 object-cover ${skeleton ? "" : "invisible"}`} />
     </div>
   );
 }

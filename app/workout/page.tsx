@@ -25,12 +25,18 @@ import { summarizeSet, workoutFormScore, type SetStats } from "@/lib/workout/sta
 import { fallbackDecision, type Decision, type DecideRequest } from "@/lib/workout/decide";
 import type { Intent, ReplyResult } from "@/lib/workout/reply";
 import { useVoiceReply, type ListenState } from "@/lib/coach/use-voice-reply";
-import { summary } from "@/lib/progress/plan";
-import { loadProgress, saveProfile, saveWorkout, setPromise } from "@/lib/progress/store";
+import { challengeDay, streak, summary, todayTarget } from "@/lib/progress/plan";
+import { loadProgress, saveBaseline, saveWorkout, setPromise } from "@/lib/progress/store";
 import { todaySession, type Block } from "@/lib/progress/session";
 import { blockHref } from "@/components/oms/session";
+import { MealLog } from "@/components/oms/meal-log";
 import type { GreetRequest, GreetResponse } from "@/app/api/greet/route";
 
+const SKELETON_KEY = "oms.skeleton";
+/** Big text at the bottom of the camera view, readable from 2–3 m away over the picture. */
+const CAPTION = "rounded-3xl bg-black/70 px-6 py-3 text-center text-[clamp(26px,4.2vw,48px)] font-bold leading-tight backdrop-blur";
+/** The smaller line under a caption (a hint, or what the coach understood). */
+const CAPTION_SUB = "text-[clamp(16px,2.2vw,24px)] font-semibold text-white/70";
 type Phase = "setup" | "set" | "celebrate" | "rest" | "done";
 
 const EXERCISES: Record<Exercise, { label: UiKey; joints: number[]; engine: () => SquatEngine | PushupEngine | ChairEngine | JacksEngine }> = {
@@ -53,6 +59,11 @@ const REPLY_HINT: Record<LangCode, string> = {
   "te-IN": "“ఇంకోటి అన్నా” or “చాలు”",
   "kn-IN": "“ಇನ್ನೊಂದು ಅಣ್ಣ” or “ಸಾಕು”",
   "ml-IN": "“ഒന്നൂടെ ചേട്ടാ” or “മതി”",
+  "bn-IN": "“আরেকটা দাদা” or “ব্যস”",
+  "mr-IN": "“अजून एक दादा” or “बस”",
+  "gu-IN": "“હજી એક ભાઈ” or “બસ”",
+  "pa-IN": "“ਇੱਕ ਹੋਰ ਵੀਰ ਜੀ” or “ਬੱਸ”",
+  "od-IN": "“ଆଉ ଗୋଟେ ଭାଇନା” or “ବାସ୍”",
   "en-IN": "“One more” or “I'm done”",
 };
 const TOMORROW_HINT: Record<LangCode, string> = {
@@ -61,6 +72,11 @@ const TOMORROW_HINT: Record<LangCode, string> = {
   "te-IN": "“తప్పకుండా వస్తాను” or “చూద్దాం”",
   "kn-IN": "“ಖಂಡಿತ ಬರ್ತೀನಿ” or “ನೋಡೋಣ”",
   "ml-IN": "“ഉറപ്പായും വരാം” or “നോക്കാം”",
+  "bn-IN": "“অবশ্যই আসব” or “দেখি”",
+  "mr-IN": "“नक्की येईन” or “बघू”",
+  "gu-IN": "“ચોક્કસ આવીશ” or “જોઈએ”",
+  "pa-IN": "“ਜ਼ਰੂਰ ਆਵਾਂਗਾ” or “ਦੇਖਦੇ ਹਾਂ”",
+  "od-IN": "“ନିଶ୍ଚୟ ଆସିବି” or “ଦେଖିବା”",
   "en-IN": "“Yes” or “Maybe”",
 };
 const INTENT_LABEL: Record<Intent, UiKey> = {
@@ -80,9 +96,15 @@ const TEST_SECONDS = 30;
 export default function Page() {
   return (
     <Suspense fallback={<main className="fixed inset-0 bg-black" />}>
-      <WorkoutPage />
+      <Keyed />
     </Suspense>
   );
+}
+
+/** A fresh workout for each link, so moving to the next exercise starts the camera and counter clean. */
+function Keyed() {
+  const params = useSearchParams();
+  return <WorkoutPage key={params.toString()} />;
 }
 
 const num = (v: string | null, min: number, max: number, fallback: number) => {
@@ -108,6 +130,10 @@ function WorkoutPage() {
   const test = params.get("test") === "1";
   // ?session=1: one block of today's session. When it ends, the next block is offered instead of the wrap-up.
   const inSession = params.get("session") === "1";
+  // ?go=1: start straight away with the numbers in the link (from the plan, or "try 5 squats" on the welcome).
+  const autoGo = params.get("go") === "1";
+  // ?first=1: the welcome's first try, before any setup. The finish screen offers to make a plan.
+  const first = params.get("first") === "1";
   const [nextUp, setNextUp] = useState<Block | null>(null);
   const [exercise, setExercise] = useState<Exercise>(() => {
     const ex = params.get("ex");
@@ -157,6 +183,9 @@ function WorkoutPage() {
   const [hold, setHold] = useState(false);
   /** The anna asked "See you tomorrow. Same time?" and is waiting for the answer. */
   const [askTomorrow, setAskTomorrow] = useState(false);
+  /** The meal question after the workout: ask → anna speaking → sheet open → closed. */
+  const mealAsked = useRef(false);
+  const [mealStep, setMealStep] = useState<"none" | "ask" | "asking" | "speaking" | "open" | "closed">("none");
   const lastReq = useRef<DecideRequest | null>(null);
   const askedFor = useRef("");
   const tries = useRef(0);
@@ -166,6 +195,10 @@ function WorkoutPage() {
   const workoutAt = useRef("");
   const setsRef = useRef<SetStats[]>([]);
   const greeting = useRef<GreetResponse | null>(null);
+
+  // Skeleton view: null until toggled, then the device's saved choice (read only once the camera shows).
+  const [skeleton, setSkeleton] = useState<boolean | null>(null);
+  const showSkeleton = skeleton ?? (typeof window === "undefined" || localStorage.getItem(SKELETON_KEY) !== "0");
 
   const go = useCallback((p: Phase) => {
     phaseRef.current = p;
@@ -267,12 +300,15 @@ function WorkoutPage() {
     setTimeout(async () => {
       if (isFinal) {
         // Planned workout done: celebrate first, then Prism decides whether to offer a bonus set.
-        go("done");
         save();
-        say([{ kind: "line", id: "workout_done", priority: 0 }]);
-        // Mid-session: no bonus set and no "see you tomorrow" yet, the next exercise is up.
+        // Mid-session: no celebration, bonus set or "see you tomorrow" yet. Anna names the next exercise.
         const next = inSession ? (todaySession(loadProgress(), new Date())?.next ?? null) : null;
-        if (next) return setNextUp(next);
+        go("done");
+        if (next) {
+          say([{ kind: "line", id: `next_${next.exercise}`, priority: 0 }]);
+          return setNextUp(next);
+        }
+        say([{ kind: "line", id: "workout_done", priority: 0 }]);
         setBonus("pending");
         const d = await ask;
         setBonus(d);
@@ -335,11 +371,13 @@ function WorkoutPage() {
           setPromise({ at: next.toISOString(), exercise, lang });
           say([{ kind: "line", id: "see_you_yes", priority: 0 }]);
           setAskTomorrow(false);
+          setMealStep("ask");
           break;
         }
         case "no":
           say([{ kind: "line", id: "see_you_no", priority: 0 }]);
           setAskTomorrow(false);
+          setMealStep("ask");
           break;
         case "pain":
           say([{ kind: "line", id: "safety_stop", priority: 0 }]);
@@ -352,6 +390,11 @@ function WorkoutPage() {
         default:
           say([{ kind: "line", id: "didnt_catch", priority: 0 }]);
           askAgain();
+      }
+      // Three misses: stop asking about tomorrow and move on to the meal question.
+      if (tries.current >= 3) {
+        setAskTomorrow(false);
+        setMealStep("ask");
       }
       return;
     }
@@ -384,6 +427,17 @@ function WorkoutPage() {
         askAgain();
     }
   };
+  // After "see you tomorrow": anna asks what they ate, and the meal sheet opens listening once she's done.
+  useEffect(() => {
+    if (mealStep !== "ask" || voice.speaking) return;
+    if (!mealAsked.current) say([{ kind: "line", id: "meal_after", priority: 0 }]); // once, even in StrictMode's double run
+    mealAsked.current = true;
+    const id = setTimeout(() => setMealStep("asking"), 0);
+    return () => clearTimeout(id);
+  }, [mealStep, voice.speaking, say]);
+  if (mealStep === "asking" && voice.speaking) setMealStep("speaking");
+  if (mealStep === "speaking" && !voice.speaking) setMealStep("open");
+
   const listenRef = useRef(listenAndAct);
   useEffect(() => {
     listenRef.current = listenAndAct;
@@ -438,11 +492,11 @@ function WorkoutPage() {
     setSets([stats]);
     go("done");
     save();
-    const profile = loadProgress().profile;
-    if (profile) saveProfile({ ...profile, baseline: { ...profile.baseline, [exercise]: reps.current.length } });
+    saveBaseline(exercise, reps.current.length);
     say([{ kind: "line", id: "test_done", priority: 0 }]);
-    setTimeout(() => router.push("/setup?step=plan"), 4500); // after "Time's up… let me make your plan"
-  }, [exercise, go, save, say, router]);
+    // After "Time's up… let me make your plan": a first visit goes on to tell anna about themselves.
+    setTimeout(() => router.push(first ? `/setup?lang=${lang}&from=try` : "/setup?step=plan"), 4500);
+  }, [exercise, go, save, say, router, first, lang]);
 
   // The check's clock starts once anna has finished explaining it and the camera sees the whole body.
   // It pauses if they step out of view, and ends the set at zero.
@@ -457,7 +511,7 @@ function WorkoutPage() {
   useEffect(() => {
     if (test && clockOn && testLeft === 10 && !tenSaid.current) {
       tenSaid.current = true;
-      say([{ kind: "line", id: "ten_seconds", priority: 1 }]);
+      say([{ kind: "line", id: "ten_seconds", priority: 1, cut: true }]);
     }
   }, [test, clockOn, testLeft, say]);
   useEffect(() => {
@@ -510,6 +564,35 @@ function WorkoutPage() {
 
   const onStatus = useCallback((s: CameraStatus) => setStatus(s), []);
 
+  const begin = () => {
+    voice.unlock();
+    void mic.prepare();
+    askedFor.current = "";
+    tries.current = 0;
+    setAskTomorrow(false);
+    setHeard(null);
+    setSets([]);
+    setsRef.current = [];
+    workoutAt.current = new Date().toISOString();
+    startSet(1);
+  };
+  // ?go=1 skips the choices: the tap that brought them here counts for sound and camera.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!autoGo || autoStarted.current) return;
+    autoStarted.current = true;
+    begin();
+  });
+
+  /** For the finish screen: the streak with today counted, and tomorrow's target if there is a plan. */
+  const after = useMemo(() => {
+    if (phase !== "done") return null;
+    const p = loadProgress();
+    const now = new Date();
+    const c = p.challenge;
+    const tomorrow = c && challengeDay(c, now) < c.days ? todayTarget(c, p.workouts, new Date(now.getTime() + 86_400_000)) : 0;
+    return { streak: streak(p.workouts, now), tomorrow, exercise: c?.exercise ?? exercise };
+  }, [phase, exercise]);
   const last = sets[sets.length - 1];
   const totalReps = sets.reduce((s, x) => s + x.reps, 0);
   const isLastPlanned = setNumber >= totalSets;
@@ -518,7 +601,28 @@ function WorkoutPage() {
   return (
     <main className="fixed inset-0 overflow-hidden bg-black text-white">
       {phase !== "setup" && (
-        <PoseCamera engine={engine} onEvent={onEvent} onStatus={onStatus} angleJoints={EXERCISES[exercise].joints} />
+        <PoseCamera engine={engine} onEvent={onEvent} onStatus={onStatus} angleJoints={EXERCISES[exercise].joints} skeleton={showSkeleton} />
+      )}
+
+      {/* Skeleton on/off during a set. The choice is kept on the device. */}
+      {phase === "set" && (
+        <button
+          onClick={() => {
+            const next = !showSkeleton;
+            setSkeleton(next);
+            localStorage.setItem(SKELETON_KEY, next ? "1" : "0");
+          }}
+          aria-pressed={showSkeleton}
+          className="absolute right-6 top-6 z-10 flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 text-sm font-semibold backdrop-blur hover:bg-black/80"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden style={{ color: showSkeleton ? "var(--accent)" : "rgb(255 255 255 / .5)" }}>
+            <circle cx="12" cy="4" r="2" />
+            <path d="M12 6v7M7 9l5 1 5-1M12 13l-3 7M12 13l3 7" />
+            {!showSkeleton && <path d="M4 4l16 16" />}
+          </svg>
+          {t("skeleton")}
+          <span className={showSkeleton ? "text-[var(--accent)]" : "text-white/50"}>{showSkeleton ? t("on") : t("off")}</span>
+        </button>
       )}
 
       {/* Top bar */}
@@ -577,18 +681,7 @@ function WorkoutPage() {
               </>
             )}
             <button
-              onClick={() => {
-                voice.unlock();
-                void mic.prepare();
-                askedFor.current = "";
-                tries.current = 0;
-                setAskTomorrow(false);
-                setHeard(null);
-                setSets([]);
-                setsRef.current = [];
-                workoutAt.current = new Date().toISOString();
-                startSet(1);
-              }}
+              onClick={begin}
               className="mt-2 rounded-full px-10 py-4 text-xl font-semibold text-black"
               style={{ background: "var(--accent)" }}
             >
@@ -617,21 +710,29 @@ function WorkoutPage() {
             </div>
           )}
           {status === "running" && !inView && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-10 text-center text-2xl font-semibold">
+            <div className="pointer-events-none absolute inset-x-4 bottom-8 flex justify-center">
+              <span className={CAPTION}>
               {t("step_back_view")}
+              </span>
             </div>
           )}
           {status === "running" && inView && exercise === "pushup" && !positioned && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-10 text-center text-2xl font-semibold">
+            <div className="pointer-events-none absolute inset-x-4 bottom-8 flex justify-center">
+              <span className={CAPTION}>
               {t("pushup_position")}
+              </span>
             </div>
           )}
           {test && (
-            <div className="pointer-events-none absolute left-1/2 top-6 -translate-x-1/2 rounded-full bg-black/70 px-6 py-2 text-center backdrop-blur">
-              <span className="text-4xl font-bold tabular-nums" style={{ color: testLeft <= 5 ? "var(--accent)" : undefined }}>
+            // Big enough to read from 2 metres away, lime for the last 10 seconds.
+            <div className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-[2rem] bg-black/70 px-8 py-2 text-center backdrop-blur">
+              <span
+                className={`block text-[clamp(56px,9vw,120px)] font-bold leading-none tabular-nums ${clockOn && testLeft <= 10 ? "animate-pulse" : ""}`}
+                style={{ color: testLeft <= 10 ? "var(--accent)" : undefined }}
+              >
                 0:{String(testLeft).padStart(2, "0")}
               </span>
-              {!clockStarted && <span className="t-small block">{t("clock_waits")}</span>}
+              {!clockStarted && <span className="mt-1 block text-[clamp(14px,1.8vw,20px)] font-semibold text-white/70">{t("clock_waits")}</span>}
             </div>
           )}
           <button
@@ -663,7 +764,7 @@ function WorkoutPage() {
 
       {/* REST + PRISM DECISION */}
       {phase === "rest" && (
-        <div className="absolute inset-0 grid place-items-center bg-black/80 p-8 backdrop-blur-md">
+        <div className="absolute inset-0 grid place-items-center overflow-auto bg-black/80 p-8 pb-40 backdrop-blur-md">
           <div className="grid w-full max-w-4xl items-center gap-10 md:grid-cols-2">
             <div className="oms-big-gauge flex flex-col items-center gap-3 text-center">
               {decision ? (
@@ -712,8 +813,8 @@ function WorkoutPage() {
 
       {/* WORKOUT COMPLETE */}
       {phase === "done" && (
-        <div className="absolute inset-0 grid place-items-center overflow-auto bg-black/85 p-8 backdrop-blur-md">
-          {heard?.intent !== "pain" && <Confetti />}
+        <div className="absolute inset-0 grid place-items-center overflow-auto bg-black/85 p-8 pb-40 backdrop-blur-md">
+          {heard?.intent !== "pain" && !nextUp && <Confetti />}
           <div className="relative flex flex-col items-center gap-4 text-center">
             <motion.p
               initial={{ opacity: 0, y: 12 }}
@@ -721,7 +822,7 @@ function WorkoutPage() {
               transition={{ delay: 0.1 }}
               className="t-heading"
             >
-              {heard?.intent === "pain" ? t("pain_title") : t("done_title")}
+              {heard?.intent === "pain" ? t("pain_title") : nextUp ? t("block_done") : t("done_title")}
             </motion.p>
             <motion.p
               initial={{ scale: 0.4, opacity: 0 }}
@@ -750,8 +851,8 @@ function WorkoutPage() {
             {nextUp && <NextBlock t={t} block={nextUp} lang={lang} onStop={() => (voice.stop(), setNextUp(null))} />}
 
             {/* Prism bonus offer */}
-            {bonus === "pending" && <TextShimmer as="p" className="t-body mt-4">{t("checking_more")}</TextShimmer>}
-            {bonus && bonus !== "pending" && bonus.safety < 0.5 && bonus.push >= 0.4 && (
+            {!first && bonus === "pending" && <TextShimmer as="p" className="t-body mt-4">{t("checking_more")}</TextShimmer>}
+            {!first && bonus && bonus !== "pending" && bonus.safety < 0.5 && bonus.push >= 0.4 && (
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -777,29 +878,58 @@ function WorkoutPage() {
                 </div>
               </motion.div>
             )}
-            {bonus && bonus !== "pending" && (bonus.safety >= 0.5 || bonus.push < 0.4) && (
+            {!first && bonus && bonus !== "pending" && (bonus.safety >= 0.5 || bonus.push < 0.4) && (
               <p className="mt-4 text-white/60">
                 {bonus.safety >= 0.5 ? t("stop_rest") : t("enough_rest")}
               </p>
             )}
 
-            <div className="mt-4 flex gap-3">
-              <Link
-                href="/"
-                onClick={() => voice.stop()}
-                className="rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
-              >
-                {t("home")}
-              </Link>
-              <button
-                onClick={() => go("setup")}
-                className="rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
-              >
-                {t("new_workout")}
-              </button>
-            </div>
+            {!first && !nextUp && after && (
+              <div className="flex flex-wrap justify-center gap-2 text-sm font-semibold">
+                {after.streak > 0 && <span className="rounded-full bg-white/10 px-4 py-2">{t("streak", { n: after.streak })}</span>}
+                {after.tomorrow > 0 && (
+                  <span className="rounded-full px-4 py-2 text-black" style={{ background: "var(--accent)" }}>
+                    {t("tomorrow_target", { n: after.tomorrow, ex: t(EX[after.exercise].plural) })}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {nextUp ? null : first ? (
+              <div className="mt-4 flex flex-col items-center gap-4">
+                <p className="t-title max-w-md">{t("first_done")}</p>
+                <Link
+                  href="/setup"
+                  onClick={() => voice.stop()}
+                  className="rounded-full px-10 py-4 text-xl font-semibold text-black"
+                  style={{ background: "var(--accent)" }}
+                >
+                  {t("make_plan")}
+                </Link>
+              </div>
+            ) : (
+              <div className="mt-4 flex gap-3">
+                <Link
+                  href="/"
+                  onClick={() => voice.stop()}
+                  className="rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
+                >
+                  {t("home")}
+                </Link>
+                <button
+                  onClick={() => go("setup")}
+                  className="rounded-full border border-white/25 px-10 py-4 text-lg font-semibold"
+                >
+                  {t("new_workout")}
+                </button>
+              </div>
+            )}
           </div>
         </div>
+      )}
+
+      {mealStep === "open" && (
+        <MealLog lang={lang} autoListen onClose={() => setMealStep("closed")} onSaved={() => setMealStep("closed")} />
       )}
 
       {/* Voice reply status */}
@@ -907,56 +1037,61 @@ function VoiceReply({
   t: ReturnType<typeof ui>;
 }) {
   return (
-    <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-3 px-6 text-center">
+    <div className="absolute inset-x-4 bottom-8 flex flex-col items-center gap-3 text-center">
       {heard && state === "idle" && (
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-1">
-          <p className="text-xl font-semibold">“{heard.transcript || "…"}”</p>
-          <p className="t-small">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={`${CAPTION} flex flex-col items-center gap-1`}>
+          <p>“{heard.transcript || "…"}”</p>
+          <p className={CAPTION_SUB}>
             → {t(INTENT_LABEL[heard.intent])} · Saaras {heard.ms.stt} ms · Prism {heard.ms.prism} ms
           </p>
         </motion.div>
       )}
       {state === "listening" && (
-        <div className="flex items-center gap-3">
+        <div className={`${CAPTION} flex items-center gap-4`}>
           <motion.span
-            className="block h-12 w-12 rounded-full"
+            className="block h-12 w-12 shrink-0 rounded-full"
             style={{ background: "var(--accent)" }}
             animate={{ scale: 1 + level * 0.8, opacity: 0.6 + level * 0.4 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
           />
           <div className="text-left">
-            <p className="text-lg font-semibold">{t("listening")}</p>
-            <p className="text-sm text-white/60">{t("say_hint", { hint })}</p>
+            <p>{t("listening")}</p>
+            <p className={CAPTION_SUB}>{t("say_hint", { hint })}</p>
           </div>
         </div>
       )}
-      {state === "thinking" && <TextShimmer as="p" className="text-lg">{t("thinking")}</TextShimmer>}
+      {state === "thinking" && (
+        <div className={CAPTION}>
+          <TextShimmer as="p">{t("thinking")}</TextShimmer>
+        </div>
+      )}
       {state === "idle" && canListen && available && (
-        <button onClick={onListen} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-black/50 px-5 py-2.5 text-base font-semibold backdrop-blur hover:bg-white/10">
-          <MicIcon className="text-[var(--accent)]" />
+        <button onClick={onListen} className="inline-flex min-h-14 items-center gap-3 rounded-full border border-white/25 bg-black/70 px-6 py-3 text-[clamp(18px,2.4vw,26px)] font-semibold backdrop-blur hover:bg-white/10">
+          <MicIcon className="shrink-0 text-[var(--accent)]" />
           {t("answer_voice", { hint })}
         </button>
       )}
-      {!available && <p className="text-sm text-white/50">{t("mic_blocked")}</p>}
+      {!available && <p className={`${CAPTION_SUB} rounded-full bg-black/70 px-5 py-2 backdrop-blur`}>{t("mic_blocked")}</p>}
     </div>
   );
 }
 
-const NEXT_SECONDS = 15;
+const NEXT_SECONDS = 8;
 
 /** Between exercises in a session: the next one, starting by itself after a short countdown (you're 2 m away). */
 function NextBlock({ t, block, lang, onStop }: { t: ReturnType<typeof ui>; block: Block; lang: string; onStop: () => void }) {
+  const router = useRouter();
   const [left, setLeft] = useState(NEXT_SECONDS);
   const href = blockHref(block, lang);
   useEffect(() => {
     if (left <= 0) {
-      // A full load, so the camera and engine start clean for the new exercise.
-      window.location.assign(href);
+      // Client navigation: the page remounts for the new link (see Keyed) and keeps permission to play sound.
+      router.push(href);
       return;
     }
     const id = setTimeout(() => setLeft(n => n - 1), 1000);
     return () => clearTimeout(id);
-  }, [left, href]);
+  }, [left, href, router]);
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -972,7 +1107,7 @@ function NextBlock({ t, block, lang, onStop }: { t: ReturnType<typeof ui>; block
         <span className="t-display text-6xl">{left}</span>
       </div>
       <div className="flex gap-3">
-        <a href={href} className="flex-1 rounded-full py-3 text-center text-lg font-semibold text-black" style={{ background: "var(--accent)" }}>
+        <a href={href} onClick={e => (e.preventDefault(), router.push(href))} className="flex-1 rounded-full py-3 text-center text-lg font-semibold text-black" style={{ background: "var(--accent)" }}>
           {t("next_now")}
         </a>
         <button onClick={onStop} className="rounded-full border border-white/25 px-5 py-3 font-semibold">

@@ -2,7 +2,7 @@
 
 import type { Profile } from "./profile";
 import type { CheckIn } from "./checkin";
-import { EMPTY, type Challenge, type MealRecord, type Progress, type WorkoutRecord } from "./plan";
+import { EMPTY, type Challenge, type Exercise, type MealRecord, type Progress, type WorkoutRecord } from "./plan";
 
 const KEY = "oms:progress";
 const OLD_PROMISE_KEY = "oms:next-session";
@@ -56,6 +56,13 @@ export function saveCheckIn(day: string, c: CheckIn | undefined) {
   const p = loadProgress();
   const rest = (p.checkins ?? []).filter(x => x.day !== day);
   saveProgress({ ...p, checkins: (c ? [...rest, c] : rest).slice(-60) });
+}
+
+/** Reps in the 30-second check: on the profile if there is one, else kept until setup makes one. */
+export function saveBaseline(exercise: Exercise, reps: number) {
+  const p = loadProgress();
+  if (p.profile) saveProgress({ ...p, profile: { ...p.profile, baseline: { ...p.profile.baseline, [exercise]: reps } } });
+  else saveProgress({ ...p, baseline: { ...p.baseline, [exercise]: reps } });
 }
 
 /** The app's language: text on screen and the anna's voice. */

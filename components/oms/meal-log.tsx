@@ -2,7 +2,7 @@
 
 import { TextShimmer } from "@/components/arc/text-shimmer/text-shimmer";
 import { CameraIcon, MicIcon } from "./icons";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { LabelRead } from "@/lib/meal/label";
 
@@ -34,7 +34,7 @@ async function shrink(file: File): Promise<Blob> {
 
 
 /** Bottom sheet: say what you ate, check the items, save. */
-export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () => void; onSaved: () => void }) {
+export function MealLog({ lang, onClose, onSaved, autoListen = false }: { lang: string; onClose: () => void; onSaved: () => void; autoListen?: boolean }) {
   const mic = useVoiceReply();
   const [step, setStep] = useState<Step>("idle");
   const [result, setResult] = useState<MealResult | null>(null);
@@ -168,6 +168,18 @@ export function MealLog({ lang, onClose, onSaved }: { lang: string; onClose: () 
     }
     onSaved();
   }
+
+  // Hands-off (after a workout): the mic opens as soon as the sheet does.
+  const autoDone = useRef(false);
+  useEffect(() => {
+    if (!autoListen) return;
+    const id = setTimeout(() => {
+      if (autoDone.current) return;
+      autoDone.current = true;
+      void speak();
+    }, 300);
+    return () => clearTimeout(id);
+  });
 
   const sum = totals(items);
   const listening = step === "listening";

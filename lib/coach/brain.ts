@@ -6,7 +6,8 @@ import type { LineId } from "./lines";
 
 export type Utterance =
   | { kind: "count"; n: number; priority: 0 }
-  | { kind: "line"; id: LineId; priority: 0 | 1 | 2 }
+  /** `cut`: a rep count may cut this line short, so the counting never goes quiet (e.g. "ten seconds left"). */
+  | { kind: "line"; id: LineId; priority: 0 | 1 | 2; cut?: boolean }
   /** A line written and spoken live (105B + Bulbul), e.g. a personal greeting. `url` is a data: URL. */
   | { kind: "custom"; url: string; priority: 0 | 1 | 2 };
 

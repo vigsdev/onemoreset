@@ -15,7 +15,16 @@ import type { CheckInContext, CheckInResponse } from "@/app/api/checkin/route";
 import type { ui } from "@/lib/i18n/ui";
 
 type T = ReturnType<typeof ui>;
-type Step = "ask" | "listening" | "thinking" | "error";
+type Step = "ask" | "asking" | "listening" | "thinking" | "error";
+
+/** Plays a clip and resolves when it ends, fails, or is blocked. */
+function playToEnd(url: string) {
+  return new Promise<void>(resolve => {
+    const a = new Audio(url);
+    a.onended = a.onerror = () => resolve();
+    a.play().catch(() => resolve());
+  });
+}
 
 /** Anna asks how you are today. Talk, or tap a feeling; today's target changes with the answer. */
 export function CheckInCard({
@@ -32,21 +41,25 @@ export function CheckInCard({
   proteinGoal: number | null;
   /** Age, reason and minutes from the profile, so anna can describe the whole session. */
   who?: Pick<Profile, "age" | "why" | "minutes"> | null;
-  onDone: (reply: CheckInResponse) => void;
+  /** `spoken` resolves when anna has finished saying her reply (at once if there's no audio). */
+  onDone: (reply: CheckInResponse, spoken: Promise<void>) => void;
 }) {
   const mic = useVoiceReply();
   const [step, setStep] = useState<Step>("ask");
   const [error, setError] = useState("");
   const asked = useRef(false);
+  /** Whether the question was heard: browsers often block sound until the first tap. */
+  const askHeard = useRef(false);
+  const askUrl = `/audio/${lang}/${DEFAULT_VOICE[lang as LangCode]}/checkin_ask.mp3`;
 
-  // Anna asks out loud once. Browsers may block sound before the first tap; the card still works.
+  // Anna asks out loud once. If the browser blocks it, she asks again on the first tap.
   useEffect(() => {
     if (asked.current) return;
     asked.current = true;
-    const a = new Audio(`/audio/${lang}/${DEFAULT_VOICE[lang as LangCode]}/checkin_ask.mp3`);
-    a.play().catch(() => {});
+    const a = new Audio(askUrl);
+    a.play().then(() => (askHeard.current = true)).catch(() => {});
     return () => a.pause();
-  }, [lang]);
+  }, [askUrl]);
 
   async function send(body: FormData) {
     const ch = s.challenge!;
@@ -79,8 +92,8 @@ export function CheckInCard({
       if (!res.ok) throw new Error(r.error);
       const now = new Date();
       saveCheckIn(dayKey(now), { day: dayKey(now), at: now.toISOString(), feeling: r.feeling, transcript: r.transcript, lang, reply: r.text });
-      if (r.audio) new Audio(r.audio).play().catch(() => {});
-      onDone(r);
+      const spoken = r.audio ? playToEnd(r.audio) : Promise.resolve();
+      onDone(r, spoken);
     } catch {
       setError(t("meal_offline"));
       setStep("error");
@@ -89,6 +102,12 @@ export function CheckInCard({
 
   async function talk() {
     setError("");
+    // One tap does it all: anna asks (if she couldn't before), then the mic opens.
+    if (!askHeard.current) {
+      askHeard.current = true;
+      setStep("asking");
+      await playToEnd(askUrl);
+    }
     setStep("listening");
     const clip = await mic.listen({ maxMs: 12_000, endSilenceMs: 1300, startTimeoutMs: 7000 });
     mic.done();
@@ -108,7 +127,7 @@ export function CheckInCard({
   }
 
   const listening = step === "listening";
-  const busy = step === "thinking";
+  const busy = step === "thinking" || step === "asking";
   return (
     <section className="flex flex-col gap-5 rounded-3xl border border-[var(--accent)]/30 bg-white/5 p-7">
       <div className="flex items-center gap-5">
@@ -132,6 +151,7 @@ export function CheckInCard({
           <p className="t-title">{t("checkin_q")}</p>
           <p className="t-body mt-1" aria-live="polite" style={{ color: listening ? "var(--accent)" : undefined }}>
             {step === "ask" && t("checkin_sub")}
+            {step === "asking" && <TextShimmer>{t("voice_asking")}</TextShimmer>}
             {listening && t("meal_listening")}
             {busy && <TextShimmer>{t("thinking")}</TextShimmer>}
             {step === "error" && error}

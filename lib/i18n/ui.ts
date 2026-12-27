@@ -1,15 +1,20 @@
 // Everything the app shows on screen, in the user's language. Hand-written Tamil and Hindi, in the same
 // spoken register as anna: everyday words, workout words (squats, plan, set) in the native script.
-// Telugu, Kannada and Malayalam come from i18n/ui.<lang>.json, drafted with Sarvam Translate
+// The other languages come from i18n/ui.<lang>.json, drafted with Sarvam Translate
 // (scripts/gen-langs.ts); a missing key falls back to English.
 // Use: const t = ui(lang); t("next"), t("reason_tested", { n: 12 }).
 import te from "../../i18n/ui.te-IN.json";
 import kn from "../../i18n/ui.kn-IN.json";
 import ml from "../../i18n/ui.ml-IN.json";
+import bn from "../../i18n/ui.bn-IN.json";
+import mr from "../../i18n/ui.mr-IN.json";
+import gu from "../../i18n/ui.gu-IN.json";
+import pa from "../../i18n/ui.pa-IN.json";
+import od from "../../i18n/ui.od-IN.json";
 
 type Lang = "ta-IN" | "hi-IN" | "en-IN";
 type Entry = Record<Lang, string>;
-const EXTRA: Record<string, Partial<Record<string, string>>> = { "te-IN": te, "kn-IN": kn, "ml-IN": ml };
+const EXTRA: Record<string, Partial<Record<string, string>>> = { "te-IN": te, "kn-IN": kn, "ml-IN": ml, "bn-IN": bn, "mr-IN": mr, "gu-IN": gu, "pa-IN": pa, "od-IN": od };
 
 const UI = {
   // Shared
@@ -23,6 +28,31 @@ const UI = {
 
   // Setup questions
   ask_lang: { "en-IN": "Which language should anna speak?", "ta-IN": "அண்ணா எந்த மொழியில பேசணும்?", "hi-IN": "भैया किस भाषा में बोलें?" },
+  ask_voice: { "en-IN": "Tell anna about you", "ta-IN": "அண்ணா கிட்ட உங்களைப் பத்தி சொல்லுங்க", "hi-IN": "भैया को अपने बारे में बताइए" },
+  voice_start: { "en-IN": "Tap and talk", "ta-IN": "தட்டிட்டு பேசுங்க", "hi-IN": "दबाइए और बोलिए" },
+  voice_hint: {
+    "en-IN": "Like: “I’m Meena, 58, I have 15 minutes a day”",
+    "ta-IN": "இப்படி: “நான் மீனா, 58 வயசு, தினமும் 15 நிமிஷம் இருக்கு”",
+    "hi-IN": "जैसे: “मैं मीना हूँ, 58 साल, रोज़ 15 मिनट हैं”",
+  },
+  voice_asking: { "en-IN": "Anna is asking…", "ta-IN": "அண்ணா கேக்குறாரு…", "hi-IN": "भैया पूछ रहे हैं…" },
+  voice_listening: { "en-IN": "Listening. Tap when you’re done.", "ta-IN": "கேக்குறேன். முடிஞ்சதும் தட்டுங்க.", "hi-IN": "सुन रहा हूँ। हो जाए तो दबाइए।" },
+  voice_done: { "en-IN": "Done", "ta-IN": "முடிஞ்சது", "hi-IN": "हो गया" },
+  voice_thinking: { "en-IN": "Writing it down…", "ta-IN": "எழுதிக்கிறேன்…", "hi-IN": "लिख रहा हूँ…" },
+  voice_heard: { "en-IN": "Here’s what I heard", "ta-IN": "நான் கேட்டது", "hi-IN": "मैंने यह सुना" },
+  voice_ok: { "en-IN": "Looks right", "ta-IN": "சரியா இருக்கு", "hi-IN": "सही है" },
+  voice_retry: { "en-IN": "Say it again", "ta-IN": "திரும்ப சொல்லுங்க", "hi-IN": "फिर से बोलिए" },
+  voice_type: { "en-IN": "Answer by tapping instead", "ta-IN": "தட்டி பதில் சொல்லுங்க", "hi-IN": "टैप करके जवाब दीजिए" },
+  voice_fail: {
+    "en-IN": "Couldn’t catch that. Try again, or answer by tapping.",
+    "ta-IN": "சரியா கேக்கல. திரும்ப சொல்லுங்க, இல்லன்னா தட்டி பதில் சொல்லுங்க.",
+    "hi-IN": "ठीक से सुनाई नहीं दिया। फिर से बोलिए, या टैप करके जवाब दीजिए।",
+  },
+  voice_no_mic: {
+    "en-IN": "The mic is off for this site. Answer by tapping, or allow the mic and reload.",
+    "ta-IN": "இந்த சைட்டுக்கு mic ஆஃப்ல இருக்கு. தட்டி பதில் சொல்லுங்க, இல்லன்னா mic-ஐ allow பண்ணி reload பண்ணுங்க.",
+    "hi-IN": "इस साइट के लिए mic बंद है। टैप करके जवाब दीजिए, या mic चालू करके reload कीजिए।",
+  },
   ask_name: { "en-IN": "What should anna call you?", "ta-IN": "உங்க பேர் என்ன?", "hi-IN": "आपका नाम क्या है?" },
   ask_age: { "en-IN": "How old are you?", "ta-IN": "உங்க வயசு?", "hi-IN": "आपकी उम्र?" },
   ask_why: { "en-IN": "Why do you want to work out?", "ta-IN": "ஏன் workout பண்ணணும்னு நினைக்கிறீங்க?", "hi-IN": "आप कसरत क्यों करना चाहते हैं?" },
@@ -69,6 +99,9 @@ const UI = {
   check_start_short: { "en-IN": "Start the check", "ta-IN": "டெஸ்ட் ஆரம்பி", "hi-IN": "टेस्ट शुरू करें" },
   check_skip: { "en-IN": "Skip, just give me a plan", "ta-IN": "ஸ்கிப், நேரா பிளான் குடுங்க", "hi-IN": "छोड़ें, सीधे प्लान दीजिए" },
   clock_waits: { "en-IN": "Starts when I can see you", "ta-IN": "உங்கள பாத்ததும் ஆரம்பிக்கும்", "hi-IN": "आप दिखते ही शुरू होगा" },
+  skeleton: { "en-IN": "Skeleton", "ta-IN": "உடல் கோடுகள்", "hi-IN": "शरीर की रेखाएँ" },
+  on: { "en-IN": "On", "ta-IN": "ஆன்", "hi-IN": "चालू" },
+  off: { "en-IN": "Off", "ta-IN": "ஆஃப்", "hi-IN": "बंद" },
   end_set: { "en-IN": "End set", "ta-IN": "செட் முடி", "hi-IN": "सेट ख़त्म" },
   setup_tip: {
     "en-IN": "Turn your phone or laptop sideways, stand 2–3 m back so your whole body is in view. Sound on.",
@@ -124,6 +157,14 @@ const UI = {
   promised: { "en-IN": "You told anna you’d be here today 🤝", "ta-IN": "இன்னைக்கு வருவேன்னு அண்ணா கிட்ட சொன்னீங்க 🤝", "hi-IN": "आपने भैया से कहा था कि आज आएँगे 🤝" },
   plan_card_title: { "en-IN": "Get a plan made for you", "ta-IN": "உங்களுக்கான ஒரு பிளான்", "hi-IN": "आपके लिए बना प्लान" },
   plan_card_body: { "en-IN": "A few questions and a 30-second squat check. Anna builds your plan from there.", "ta-IN": "சில கேள்விகள், ஒரு 30 செகண்ட் ஸ்குவாட் டெஸ்ட். அதை வச்சு அண்ணா உங்க பிளான் ரெடி பண்ணுவார்.", "hi-IN": "कुछ सवाल और 30 सेकंड का स्क्वैट टेस्ट। उसी से भैया आपका प्लान बनाएँगे।" },
+  try_first: { "en-IN": "Start with 30 seconds of squats", "ta-IN": "30 செகண்ட் squats பண்ணுங்க", "hi-IN": "30 सेकंड के squats से शुरू कीजिए" },
+  auto_start: { "en-IN": "Starting today’s session…", "ta-IN": "இன்னைக்கு செஷன் ஆரம்பிக்குது…", "hi-IN": "आज का सेशन शुरू हो रहा है…" },
+  first_done: {
+    "en-IN": "That’s your first 5. Now a plan that fits you.",
+    "ta-IN": "முதல் 5 முடிஞ்சது. இப்போ உங்களுக்கு ஏத்த ஒரு பிளான்.",
+    "hi-IN": "पहले 5 हो गए। अब आपके हिसाब का एक प्लान।",
+  },
+  tomorrow_target: { "en-IN": "Tomorrow: {n} {ex}", "ta-IN": "நாளைக்கு: {n} {ex}", "hi-IN": "कल: {n} {ex}" },
   make_plan: { "en-IN": "Make my plan", "ta-IN": "என் பிளான் ரெடி பண்ணுங்க", "hi-IN": "मेरा प्लान बनाइए" },
   pick_own: { "en-IN": "Or pick a goal yourself", "ta-IN": "இல்லனா நீங்களே ஒரு goal தேர்ந்தெடுங்க", "hi-IN": "या ख़ुद लक्ष्य चुनिए" },
   protein_today: { "en-IN": "Protein today", "ta-IN": "இன்னைக்கு புரோட்டீன்", "hi-IN": "आज का प्रोटीन" },
@@ -178,6 +219,7 @@ const UI = {
   start_set_n: { "en-IN": "▶ Start set {n}", "ta-IN": "▶ செட் {n} ஆரம்பி", "hi-IN": "▶ सेट {n} शुरू करें" },
   done_today: { "en-IN": "Done for today", "ta-IN": "இன்னைக்கு போதும்", "hi-IN": "आज के लिए बस" },
   pain_title: { "en-IN": "Let’s stop here. Take care 🙏", "ta-IN": "இங்க நிறுத்திக்கலாம். உடம்ப பாத்துக்கோங்க 🙏", "hi-IN": "यहीं रुकते हैं। अपना ख़्याल रखिए 🙏" },
+  block_done: { "en-IN": "Done. Next one coming up.", "ta-IN": "முடிஞ்சது. அடுத்தது வருது.", "hi-IN": "हो गया। अगला आ रहा है।" },
   done_title: { "en-IN": "Workout complete! 🎉", "ta-IN": "Workout முடிஞ்சது! 🎉", "hi-IN": "कसरत पूरी! 🎉" },
   done_summary: { "en-IN": "{ex} · {sets} · form {f}", "ta-IN": "{ex} · {sets} · ஃபார்ம் {f}", "hi-IN": "{ex} · {sets} · फ़ॉर्म {f}" },
   set_chip: { "en-IN": "Set {n}: {reps} · form {f}", "ta-IN": "செட் {n}: {reps} · ஃபார்ம் {f}", "hi-IN": "सेट {n}: {reps} · फ़ॉर्म {f}" },
