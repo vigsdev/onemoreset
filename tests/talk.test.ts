@@ -24,3 +24,17 @@ describe("talkFacts", () => {
     expect(f).toContain("They told you before: Doesn’t eat eggs");
   });
 });
+
+describe("cleanAction", () => {
+  it("keeps only actions the app can do, with valid values", async () => {
+    const { cleanAction } = await import("@/lib/coach/talk");
+    expect(cleanAction({ type: "feel", feeling: "busy" })).toEqual({ type: "feel", feeling: "busy" });
+    expect(cleanAction({ type: "feel", feeling: "hungry" })).toBeNull();
+    expect(cleanAction({ type: "set_minutes", minutes: "20" })).toEqual({ type: "set_minutes", minutes: 20 });
+    expect(cleanAction({ type: "set_minutes", minutes: 12 })).toBeNull();
+    expect(cleanAction({ type: "start_workout", exercise: "burpee" })).toEqual({ type: "start_workout", exercise: null });
+    expect(cleanAction({ type: "log_meal", food: "  " })).toBeNull();
+    expect(cleanAction({ type: "delete_everything" })).toBeNull();
+    expect(cleanAction(null)).toBeNull();
+  });
+});

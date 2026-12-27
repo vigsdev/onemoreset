@@ -2,15 +2,33 @@
 
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { useRouter } from "next/navigation";
 import { CloseIcon, KeyboardIcon, PlusIcon, SendIcon, SpeakerIcon, WaveIcon } from "./icons";
+import { blockHref } from "./session";
 import { useVoiceReply } from "@/lib/coach/use-voice-reply";
-import { talkFacts, type TalkResponse } from "@/lib/coach/talk";
-import { loadProgress, saveChat, saveMemory } from "@/lib/progress/store";
-import type { ChatTurn } from "@/lib/progress/plan";
+import { talkFacts, type TalkAction, type TalkResponse } from "@/lib/coach/talk";
+import { loadProgress, saveChat, saveCheckIn, saveMeal, saveMemory, saveProfile, saveProgress } from "@/lib/progress/store";
+import { dayKey, summary, type ChatTurn, type Progress } from "@/lib/progress/plan";
+import { todaySession } from "@/lib/progress/session";
+import type { MealItem, MealResult } from "@/lib/meal/types";
+import { EX } from "@/lib/exercises";
 import type { ui } from "@/lib/i18n/ui";
 
 type T = ReturnType<typeof ui>;
 type Phase = "idle" | "listening" | "thinking" | "speaking";
+/** What an action did, shown under anna's answer. `before` is the saved state to go back to on undo. */
+type Done = { kind: "ok" | "busy" | "fail" | "start" | "undone"; text: string; before?: Progress; href?: string; ex?: string };
+
+/** Saves a meal's items, one record per meal and day, like the meal log does. */
+function saveItems(items: MealItem[], transcript: string, lang: string) {
+  const now = new Date();
+  const groups = new Map<string, MealItem[]>();
+  for (const it of items) groups.set(`${it.meal}|${it.daysAgo}`, [...(groups.get(`${it.meal}|${it.daysAgo}`) ?? []), it]);
+  for (const [key, group] of groups) {
+    const [meal, daysAgo] = key.split("|");
+    saveMeal({ at: now.toISOString(), day: dayKey(new Date(now.getTime() - Number(daysAgo) * 86_400_000)), meal: meal as MealItem["meal"], items: group, transcript, lang });
+  }
+}
 
 /** A few milliseconds of silence as a WAV, played on the opening tap so the browser lets anna speak later. */
 export function silentWav() {
@@ -39,6 +57,8 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState("");
   const [lastAudio, setLastAudio] = useState<string | null>(null);
+  const [acts, setActs] = useState<Record<string, Done>>({});
+  const router = useRouter();
   const voice = useVoiceReply();
   const handsFree = useRef(false);
   const open = useRef(true);
@@ -92,7 +112,7 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
     if (input.text) setTurns([...before, { role: "user", text: input.text, at: now.toISOString() }]);
     const f = new FormData();
     f.append("lang", lang);
-    f.append("history", JSON.stringify(before.slice(-8).map(({ role, text }) => ({ role, text }))));
+    f.append("history", JSON.stringify(before.slice(-8).map(({ role, text, action }) => ({ role, text, action }))));
     f.append("facts", JSON.stringify(talkFacts(loadProgress(), now)));
     if (input.audio) f.append("audio", input.audio, `talk.${input.audio.type.includes("mp4") ? "mp4" : "webm"}`);
     else f.append("text", input.text ?? "");
@@ -109,7 +129,7 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
       if (!res.ok) throw new Error(String(res.status));
       const d = (await res.json()) as TalkResponse;
       const at = new Date().toISOString();
-      const next: ChatTurn[] = [...before, { role: "user", text: d.transcript, at }, { role: "anna", text: d.reply, at }];
+      const next: ChatTurn[] = [...before, { role: "user", text: d.transcript, at }, { role: "anna", text: d.reply, at, ...(d.action ? { action: d.action } : {}) }];
       setTurns(next);
       saveChat(next);
       if (d.remember) {
@@ -117,6 +137,10 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
         setSaved(d.remember);
       }
       setLastAudio(d.audio);
+      if (d.action) {
+        if (d.action.type === "start_workout") handsFree.current = false;
+        void act(d.action, at, d.transcript, d.reply);
+      }
       if (d.audio) play(d.audio);
       else setPhase("idle");
     } catch {
@@ -126,6 +150,71 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
       setPhase("idle");
       handsFree.current = false;
     }
+  }
+
+  const mark = (at: string, done: Done) => setActs(a => ({ ...a, [at]: done }));
+
+  /** Carries out what anna said he'd do, and keeps the state from before so it can be undone. */
+  async function act(a: TalkAction, at: string, said: string, reply: string) {
+    const before = loadProgress();
+    const now = new Date();
+    if (a.type === "feel") {
+      const c = before.challenge;
+      if (!c) return;
+      const day = dayKey(now);
+      saveCheckIn(day, { day, at: now.toISOString(), feeling: a.feeling, transcript: said, lang, reply });
+      const ch = summary(loadProgress(), now, c.exercise).challenge;
+      if (!ch) return;
+      mark(at, { kind: "ok", before, text: ch.rest ? t("act_rest") : t("act_plan", { n: ch.target, ex: t(EX[c.exercise].plural) }) });
+    } else if (a.type === "set_minutes") {
+      if (!before.profile) return;
+      saveProfile({ ...before.profile, minutes: a.minutes });
+      mark(at, { kind: "ok", before, text: t("act_minutes", { n: a.minutes }) });
+    } else if (a.type === "log_meal") {
+      mark(at, { kind: "busy", text: t("act_meal_busy") });
+      try {
+        const f = new FormData();
+        // Their own words keep "for lunch" / "last night", which decides the meal; anna's summary is the fallback.
+        f.append("text", said.length <= 300 ? said : a.food);
+        f.append("lang", lang);
+        f.append("hour", String(now.getHours()));
+        const res = await fetch("/api/meal", { method: "POST", body: f });
+        const r = (await res.json()) as MealResult;
+        if (!res.ok || !r.items?.length) throw new Error("no items");
+        const fresh = loadProgress();
+        saveItems(r.items, a.food, lang);
+        const g = Math.round(r.items.reduce((n, i) => n + i.protein, 0));
+        const food = r.items.map(i => (i.quantity > 1 ? `${i.quantity} ${i.native}` : i.native)).join(", ");
+        mark(at, { kind: "ok", before: fresh, text: t("act_meal", { food, g }) });
+      } catch {
+        mark(at, { kind: "fail", text: t("act_meal_fail") });
+      }
+    } else if (a.type === "start_workout") {
+      const next = todaySession(before, now)?.next;
+      // "Start my workout" (or the plan's own exercise) runs today's session from the next block, warm-up first.
+      const useNext = next && (!a.exercise || a.exercise === next.exercise || a.exercise === before.challenge?.exercise);
+      const ex = useNext ? next.exercise : (a.exercise ?? before.challenge?.exercise ?? "squat");
+      const href = useNext ? blockHref(next, lang) : `/workout?ex=${ex}&lang=${lang}&go=1`;
+      mark(at, { kind: "start", text: "", href, ex: t(EX[ex].plural) });
+    }
+  }
+
+  function undo(at: string) {
+    const d = acts[at];
+    if (!d?.before) return;
+    // Back to how things were, keeping the chat and anything anna remembered since.
+    const now = loadProgress();
+    saveProgress({ ...d.before, chat: now.chat, memories: now.memories });
+    mark(at, { kind: "undone", text: t("act_undone") });
+  }
+
+  function go(href: string) {
+    open.current = false;
+    handsFree.current = false;
+    voice.stop();
+    player.current?.pause();
+    onClose();
+    router.push(href);
   }
 
   async function listenTurn() {
@@ -225,6 +314,9 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
           {turns.map((x, i) => (
             <Bubble key={x.at + i} who={x.role}>
               {x.text}
+              {x.role === "anna" && acts[x.at] && (
+                <ActionChip t={t} d={acts[x.at]} speaking={phase === "speaking" && i === lastAnna} onUndo={() => undo(x.at)} onGo={go} onCancel={() => mark(x.at, { kind: "undone", text: t("act_cancel") })} />
+              )}
               {i === lastAnna && lastAudio && phase !== "speaking" && (
                 <button onClick={() => play(lastAudio)} className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)]">
                   <SpeakerIcon width={16} height={16} />
@@ -294,6 +386,7 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
         {typing || !voice.available ? (
           <form onSubmit={e => (e.preventDefault(), submitText())} className="flex w-full items-center gap-2 rounded-full border border-white/15 bg-white/5 p-1.5 pl-5">
             <input
+              autoFocus={typing}
               value={text}
               onChange={e => setText(e.target.value)}
               placeholder={t("talk_placeholder")}
@@ -312,6 +405,47 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
         )}
       </div>
     </motion.div>
+  );
+}
+
+/** What anna just did, under her answer: the change with an undo, or a short countdown into the workout. */
+function ActionChip({ t, d, speaking, onUndo, onGo, onCancel }: { t: T; d: Done; speaking: boolean; onUndo: () => void; onGo: (href: string) => void; onCancel: () => void }) {
+  const [left, setLeft] = useState(3);
+  const counting = d.kind === "start" && !speaking;
+  useEffect(() => {
+    if (!counting || !d.href) return;
+    if (left <= 0) return onGo(d.href);
+    const id = setTimeout(() => setLeft(n => n - 1), 1000);
+    return () => clearTimeout(id);
+  }, [counting, left, d.href, onGo]);
+
+  const box = "mt-3 flex items-center gap-3 rounded-2xl px-4 py-2.5 text-[15px]";
+  if (d.kind === "start")
+    return (
+      <div className={`${box} bg-[var(--accent)] font-semibold text-black`}>
+        <span className="flex-1">{t("act_start", { ex: d.ex ?? "", n: Math.max(left, 0) })}</span>
+        <button onClick={onCancel} className="rounded-full bg-black/15 px-3 py-1 text-sm hover:bg-black/25">
+          {t("act_cancel")}
+        </button>
+      </div>
+    );
+  if (d.kind === "undone") return <div className={`${box} bg-white/[.06] text-white/55`}>{d.text}</div>;
+  return (
+    <div className={`${box} border ${d.kind === "fail" ? "border-white/15 text-white/70" : "border-[var(--accent)]/40 bg-[var(--accent-subtle)]"}`}>
+      {d.kind === "busy" ? (
+        <motion.span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--accent)]" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity }} />
+      ) : d.kind === "ok" ? (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
+          <path d="M5 12.5 10 17 19 7" />
+        </svg>
+      ) : null}
+      <span className="flex-1 font-medium">{d.text}</span>
+      {d.kind === "ok" && d.before && (
+        <button onClick={onUndo} className="shrink-0 text-sm font-semibold text-white/60 underline-offset-4 hover:text-white hover:underline">
+          {t("act_undo")}
+        </button>
+      )}
+    </div>
   );
 }
 

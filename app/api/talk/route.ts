@@ -4,7 +4,7 @@ import { textToSpeech } from "@/lib/sarvam/tts";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
 import { DEFAULT_VOICE } from "@/lib/coach/voice-config";
 import { EXTRA_STYLE } from "@/lib/coach/style";
-import type { TalkResponse, TalkTurn } from "@/lib/coach/talk";
+import { cleanAction, type TalkAction, type TalkResponse, type TalkTurn } from "@/lib/coach/talk";
 
 // "Talk to anna", any time, about anything fitness.
 // Saaras writes down what they said, Sarvam 105B answers as anna (and notes anything worth remembering
@@ -23,15 +23,21 @@ const KEYTERMS = ["squats", "push-ups", "protein", "workout", "knee", "back pain
 
 function rules(lang: LangCode, facts: string) {
   return [
-    "You are 'anna', a warm older-brother fitness coach inside OneMoreSet, a home workout app. The user is talking to you out loud.",
+    "You are 'anna', a warm older-brother fitness coach inside OneMoreSet, a home workout app. The user is talking to you out loud. You are the anna. Never address the user as anna, bro or sir; use their name now and then if you know it.",
     STYLE[lang],
     "You talk about: workouts and form, their plan, squats, push-ups, chair stands, jumping jacks, walking, stretching, food and protein, water, sleep, rest, weight, motivation and habits.",
-    "If they ask about something unrelated, say in a few words that you are their fitness anna, and bring it back to their health. Never write code, news, politics or anything unsafe.",
+    "Questions about food, rice, diet, weight, sleep, energy and daily habits are in your area: just answer them. Only if they ask about something truly unrelated (cricket, films, coding, news), say in a few words that you are their fitness anna, and bring it back to their health. Never write code, news, politics or anything unsafe.",
     "When they mention pain, worry or feeling low, start with care, never with \"good question\" or \"super\". You are not a doctor. For sharp or lasting pain, chest pain, dizziness, an injury, pregnancy or any medical condition: tell them kindly to stop and see a doctor. Never give medicine or supplement doses.",
     "Speak, don't write: answer the question first, in 1 or 2 short sentences, at most 30 words. No lists, no emoji, no markdown. Numbers as digits.",
     "Use only the facts below about the user. Never invent their numbers, meals or history. If you don't know, say so simply.",
     "The app can count reps with the phone camera, log meals by voice or a photo of the plate, and change today's plan after the morning check-in. Mention one of these only when they ask how to do exactly that; never as an add-on.",
-    'Reply with JSON only, no other text: {"reply": "what you say out loud", "remember": "..."}',
+    'Reply with exactly one JSON object and nothing else: {"reply": "what you say out loud", "remember": "...", "action": null}',
+    '"action": something the app should do for them right now, or null. Only when they clearly ask for it, or tell you a fact about today. One of:',
+    '  {"type": "feel", "feeling": "great|okay|tired|sore|busy|pain"}: they say how they feel today, or that they are short on time today (busy). The app changes today\'s plan: great = a little more, okay = the plan as is, tired or sore = a lighter day, busy = one quick set, pain (real pain, injury, feeling sick) = a rest day with a short walk. Describe the change with exactly these words; tired is NOT a rest day.',
+    '  {"type": "log_meal", "food": "what they ate, in their own words, with amounts and which meal if they said"}: they tell you what they ate or drank. The app logs it with protein.',
+    '  {"type": "start_workout", "exercise": "squat|pushup|chair|jack or null"}: they want to start a workout now. null means today\'s planned session.',
+    '  {"type": "set_minutes", "minutes": 5|10|15|20}: ONLY when they say every day or from now on (round to the nearest). Short on time just today is feel/busy, never set_minutes.',
+    "When you take an action, say in a few words that you did it (\"Done, I've made today short.\", \"Logged it.\", \"Let's go!\"). Never say the new target number; the app shows it. Never take an action they did not ask for.",
     '"remember": if the user just told you a lasting fact about themselves that matters for future workouts or food (an injury or pain spot, a food they avoid, their schedule, a goal), write it in a few words, in the same language and script as your reply, about the user, like "Left knee hurts on deep squats", "Doesn’t eat eggs", "Works night shifts". Skip it if the facts below already say it. Otherwise "".',
     "",
     "Facts about the user:",
@@ -39,19 +45,37 @@ function rules(lang: LangCode, facts: string) {
   ].join("\n");
 }
 
-function parse(raw: string) {
-  const json = raw.match(/\{[\s\S]*\}/)?.[0];
-  if (json) {
+/** Every top-level {...} in the text, in order (the model sometimes adds a second object or stray words). */
+function objects(raw: string) {
+  const out: string[] = [];
+  let depth = 0, start = -1, inStr = false, esc = false;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === "\\") esc = true;
+      else if (c === '"') inStr = false;
+    } else if (c === '"') inStr = true;
+    else if (c === "{") {
+      if (depth++ === 0) start = i;
+    } else if (c === "}" && depth > 0 && --depth === 0) out.push(raw.slice(start, i + 1));
+  }
+  return out;
+}
+
+function parse(raw: string): { reply: string; remember: string; action: TalkAction | null } {
+  for (const json of objects(raw)) {
     try {
-      const o = JSON.parse(json) as { reply?: unknown; remember?: unknown };
+      const o = JSON.parse(json) as { reply?: unknown; remember?: unknown; action?: unknown };
       if (typeof o.reply === "string" && o.reply.trim()) {
-        return { reply: o.reply.trim(), remember: typeof o.remember === "string" ? o.remember.trim() : "" };
+        return { reply: o.reply.trim(), remember: typeof o.remember === "string" ? o.remember.trim() : "", action: cleanAction(o.action) };
       }
     } catch {
-      /* fall through: treat the whole answer as the reply */
+      /* try the next object */
     }
   }
-  return { reply: raw.replace(/[{}"]/g, "").replace(/^reply:\s*/i, "").trim(), remember: "" };
+  console.warn("talk: no JSON in answer:", raw.slice(0, 300));
+  return { reply: raw.replace(/[{}"]/g, "").replace(/\b(reply|remember|action)\s*:\s*/gi, "").trim(), remember: "", action: null };
 }
 
 /** Keeps whole sentences up to a word budget, so a long answer still ends cleanly when spoken. */
@@ -98,15 +122,15 @@ export async function POST(request: Request) {
     { role: "system", content: rules(lang, facts) },
     ...history.map(h => ({
       role: h.role === "user" ? ("user" as const) : ("assistant" as const),
-      content: h.role === "user" ? h.text.slice(0, 400) : JSON.stringify({ reply: h.text.slice(0, 400), remember: "" }),
+      content: h.role === "user" ? h.text.slice(0, 400) : JSON.stringify({ reply: h.text.slice(0, 400), remember: "", action: cleanAction(h.action) }),
     })),
     { role: "user", content: transcript },
   ];
 
-  let reply = "", remember = "";
+  let reply = "", remember = "", action: TalkAction | null = null;
   try {
-    const raw = await chat({ model: CHAT_FAST, messages, maxTokens: 320, temperature: 0.6, reasoningEffort: "none" });
-    ({ reply, remember } = parse(raw));
+    const raw = await chat({ model: CHAT_FAST, messages, maxTokens: 360, temperature: 0.5, reasoningEffort: "none" });
+    ({ reply, remember, action } = parse(raw));
     reply = trimSpoken(reply, lang === "en-IN" ? 40 : 48);
     remember = remember.slice(0, 120);
   } catch (e) {
@@ -123,6 +147,6 @@ export async function POST(request: Request) {
     // The text still shows; anna just doesn't say it this time.
     console.error("talk: Bulbul failed:", (e as Error).message);
   }
-  console.log(`[talk] ${lang} "${transcript}" → ${reply}${remember ? ` (remember: ${remember})` : ""}`);
-  return Response.json({ transcript, reply, remember, audio: spoken } satisfies TalkResponse);
+  console.log(`[talk] ${lang} "${transcript}" → ${reply}${remember ? ` (remember: ${remember})` : ""}${action ? ` (action: ${JSON.stringify(action)})` : ""}`);
+  return Response.json({ transcript, reply, remember, action, audio: spoken } satisfies TalkResponse);
 }

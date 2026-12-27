@@ -466,6 +466,18 @@ const UI = {
   land_cta_body: { "en-IN": "30 seconds of squats. No sign-up, no gym.", "ta-IN": "30 செகண்ட் squats. Sign-up வேண்டாம், gym வேண்டாம்.", "hi-IN": "30 सेकंड के squats। न sign-up, न gym।" },
   footer_made: { "en-IN": "Built for the Sarvam AI Year-End Hackathon.", "ta-IN": "Sarvam AI Year-End Hackathon-க்காக செய்யப்பட்டது.", "hi-IN": "Sarvam AI Year-End Hackathon के लिए बनाया गया।" },
   footer_code: { "en-IN": "Source code", "ta-IN": "Source code", "hi-IN": "Source code" },
+
+  // Things anna does from the chat
+  act_plan: { "en-IN": "Today’s plan: {n} {ex}", "ta-IN": "இன்னைக்கு பிளான்: {n} {ex}", "hi-IN": "आज का प्लान: {n} {ex}" },
+  act_rest: { "en-IN": "Today is a rest day, with a short walk", "ta-IN": "இன்னைக்கு ஓய்வு நாள், கொஞ்சம் நடந்துட்டு வாங்க", "hi-IN": "आज आराम का दिन है, बस थोड़ा टहल लीजिए" },
+  act_meal: { "en-IN": "Logged {food}: {g} g protein", "ta-IN": "பதிஞ்சாச்சு {food}: {g} g protein", "hi-IN": "लिख लिया {food}: {g} g protein" },
+  act_meal_busy: { "en-IN": "Logging your meal…", "ta-IN": "சாப்பாட்டை பதியறேன்…", "hi-IN": "खाना लिख रहा हूँ…" },
+  act_meal_fail: { "en-IN": "Couldn’t log that. Try the Food tab.", "ta-IN": "பதிய முடியல. Food tab-ல முயற்சி பண்ணுங்க.", "hi-IN": "लिख नहीं पाया। Food tab में कोशिश कीजिए।" },
+  act_minutes: { "en-IN": "Daily time: {n} min", "ta-IN": "தினமும் நேரம்: {n} நிமிஷம்", "hi-IN": "रोज़ का समय: {n} मिनट" },
+  act_start: { "en-IN": "Starting {ex} in {n}", "ta-IN": "{n} செகண்ட்ல {ex} ஆரம்பிக்குது", "hi-IN": "{n} सेकंड में {ex} शुरू" },
+  act_undo: { "en-IN": "Undo", "ta-IN": "திரும்ப மாத்து", "hi-IN": "वापस करें" },
+  act_undone: { "en-IN": "Undone", "ta-IN": "மாத்தியாச்சு", "hi-IN": "वापस कर दिया" },
+  act_cancel: { "en-IN": "Cancel", "ta-IN": "வேண்டாம்", "hi-IN": "रहने दें" },
 } as const satisfies Record<string, Entry>;
 
 export type UiKey = keyof typeof UI;

@@ -29,7 +29,7 @@ export type MealRecord = { at: string; day: string; meal: MealName; items: MealI
 /** Something the user told anna in a chat that matters for later workouts (a sore knee, no eggs, works nights). */
 export type Memory = { at: string; text: string; lang: string };
 /** One turn of the "talk to anna" chat. */
-export type ChatTurn = { role: "user" | "anna"; text: string; at: string };
+export type ChatTurn = { role: "user" | "anna"; text: string; at: string; /** What anna did with it, as sent by the model. */ action?: unknown };
 
 export type Progress = {
   workouts: WorkoutRecord[];
