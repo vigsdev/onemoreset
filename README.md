@@ -14,6 +14,7 @@ Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hack
 - **One tap starts the day.** On the home screen, tap the orb once: anna asks how you feel, hears your answer, replies, and today’s session starts by itself a few seconds later. “Not now” stops it.
 - **One session, start to finish.** Exercises flow into each other. Anna says what’s next (“Good! Next up, chair stands.”) and the camera stays on. Confetti waits for the end.
 - **Then food.** After “see you tomorrow?”, anna asks what you ate today and the meal log opens already listening.
+- **A clearer 30-second check.** The clock is big enough to read from across the room and turns green for the last 10 seconds. Anna keeps counting out loud through “ten seconds left”.
 
 **Dec 26, night: 10 Indian languages, and you can just talk to anna**
 - Five more languages: **Bengali, Marathi, Gujarati, Punjabi and Odia**. With Tamil, Hindi, Telugu, Kannada and Malayalam that’s 10, plus English. The language switch at the top is now a menu.
