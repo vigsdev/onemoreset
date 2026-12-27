@@ -675,13 +675,17 @@ function WorkoutPage() {
             </div>
           )}
           {status === "running" && !inView && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-10 text-center text-2xl font-semibold">
+            <div className="pointer-events-none absolute inset-x-4 bottom-8 flex justify-center">
+              <span className="rounded-3xl bg-black/70 px-6 py-3 text-center text-[clamp(26px,4.2vw,48px)] font-bold leading-tight backdrop-blur">
               {t("step_back_view")}
+              </span>
             </div>
           )}
           {status === "running" && inView && exercise === "pushup" && !positioned && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-10 text-center text-2xl font-semibold">
+            <div className="pointer-events-none absolute inset-x-4 bottom-8 flex justify-center">
+              <span className="rounded-3xl bg-black/70 px-6 py-3 text-center text-[clamp(26px,4.2vw,48px)] font-bold leading-tight backdrop-blur">
               {t("pushup_position")}
+              </span>
             </div>
           )}
           {test && (
