@@ -15,6 +15,8 @@ export function useCoachVoice(lang: LangCode) {
   const queue = useRef(new SpeechQueue());
   const cache = useRef(new Map<string, HTMLAudioElement>());
   const playing = useRef<HTMLAudioElement | null>(null);
+  /** Whether a new count may cut off what's playing. */
+  const cuttable = useRef(false);
   const [speaking, setSpeaking] = useState(false);
 
   const clip = useCallback(
@@ -45,6 +47,7 @@ export function useCoachVoice(lang: LangCode) {
     if (!next) return setSpeaking(false);
     const el = clip(next);
     playing.current = el;
+    cuttable.current = next.kind === "line" && !!next.cut;
     setSpeaking(true);
     // A clip that stalls (slow network, background tab) must not block the queue or hands-free listening.
     // The timeout follows the clip's real length: live lines run 8–10 s, and a fixed 8 s timeout cut them off.
@@ -76,6 +79,14 @@ export function useCoachVoice(lang: LangCode) {
     (utterances: Utterance[]) => {
       const now = performance.now();
       for (const u of utterances) queue.current.push(u, now);
+      // A rep landed while a cuttable line plays: stop the line and say the count now.
+      if (cuttable.current && playing.current && utterances.some(u => u.kind === "count")) {
+        const el = playing.current;
+        el.onended = el.onerror = el.onloadedmetadata = null;
+        el.pause();
+        playing.current = null;
+        cuttable.current = false;
+      }
       pump();
     },
     [pump],

@@ -511,7 +511,7 @@ function WorkoutPage() {
   useEffect(() => {
     if (test && clockOn && testLeft === 10 && !tenSaid.current) {
       tenSaid.current = true;
-      say([{ kind: "line", id: "ten_seconds", priority: 1 }]);
+      say([{ kind: "line", id: "ten_seconds", priority: 1, cut: true }]);
     }
   }, [test, clockOn, testLeft, say]);
   useEffect(() => {
@@ -724,11 +724,15 @@ function WorkoutPage() {
             </div>
           )}
           {test && (
-            <div className="pointer-events-none absolute left-1/2 top-6 -translate-x-1/2 rounded-full bg-black/70 px-6 py-2 text-center backdrop-blur">
-              <span className="text-4xl font-bold tabular-nums" style={{ color: testLeft <= 5 ? "var(--accent)" : undefined }}>
+            // Big enough to read from 2 metres away, lime for the last 10 seconds.
+            <div className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-[2rem] bg-black/70 px-8 py-2 text-center backdrop-blur">
+              <span
+                className={`block text-[clamp(56px,9vw,120px)] font-bold leading-none tabular-nums ${clockOn && testLeft <= 10 ? "animate-pulse" : ""}`}
+                style={{ color: testLeft <= 10 ? "var(--accent)" : undefined }}
+              >
                 0:{String(testLeft).padStart(2, "0")}
               </span>
-              {!clockStarted && <span className="t-small block">{t("clock_waits")}</span>}
+              {!clockStarted && <span className="mt-1 block text-[clamp(14px,1.8vw,20px)] font-semibold text-white/70">{t("clock_waits")}</span>}
             </div>
           )}
           <button
