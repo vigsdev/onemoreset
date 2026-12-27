@@ -14,6 +14,7 @@ Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hack
 - **Set up by talking.** Anna asks your name, age and how much time you have. Answer in one go, in your language (“I’m Meena, 58, my knees hurt, 15 minutes a day”), and the form fills itself. Saaras writes down what you said and Sarvam 105B picks out the details. Tapping through the questions still works.
 - **Start means start.** From your plan, “Start” opens the camera with the plan’s numbers. No second setup screen.
 - **A better finish.** After a workout you see your streak and tomorrow’s target, while anna sums up the day out loud.
+- **Body lines on or off.** During a set, a button at the top right hides or shows the lines drawn over your body. Counting works the same either way, and the app remembers your choice.
 
 **Dec 26, evening: three more languages**
 - Anna now speaks **Telugu, Kannada and Malayalam** too (in Malayalam he’s your *chettan*). Pick one in the switch at the top or on the first setup screen.

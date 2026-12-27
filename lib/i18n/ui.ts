@@ -99,6 +99,9 @@ const UI = {
   check_start_short: { "en-IN": "Start the check", "ta-IN": "டெஸ்ட் ஆரம்பி", "hi-IN": "टेस्ट शुरू करें" },
   check_skip: { "en-IN": "Skip, just give me a plan", "ta-IN": "ஸ்கிப், நேரா பிளான் குடுங்க", "hi-IN": "छोड़ें, सीधे प्लान दीजिए" },
   clock_waits: { "en-IN": "Starts when I can see you", "ta-IN": "உங்கள பாத்ததும் ஆரம்பிக்கும்", "hi-IN": "आप दिखते ही शुरू होगा" },
+  skeleton: { "en-IN": "Skeleton", "ta-IN": "உடல் கோடுகள்", "hi-IN": "शरीर की रेखाएँ" },
+  on: { "en-IN": "On", "ta-IN": "ஆன்", "hi-IN": "चालू" },
+  off: { "en-IN": "Off", "ta-IN": "ஆஃப்", "hi-IN": "बंद" },
   end_set: { "en-IN": "End set", "ta-IN": "செட் முடி", "hi-IN": "सेट ख़त्म" },
   setup_tip: {
     "en-IN": "Turn your phone or laptop sideways, stand 2–3 m back so your whole body is in view. Sound on.",

@@ -31,6 +31,7 @@ import { todaySession, type Block } from "@/lib/progress/session";
 import { blockHref } from "@/components/oms/session";
 import type { GreetRequest, GreetResponse } from "@/app/api/greet/route";
 
+const SKELETON_KEY = "oms.skeleton";
 type Phase = "setup" | "set" | "celebrate" | "rest" | "done";
 
 const EXERCISES: Record<Exercise, { label: UiKey; joints: number[]; engine: () => SquatEngine | PushupEngine | ChairEngine | JacksEngine }> = {
@@ -180,6 +181,10 @@ function WorkoutPage() {
   const workoutAt = useRef("");
   const setsRef = useRef<SetStats[]>([]);
   const greeting = useRef<GreetResponse | null>(null);
+
+  // Skeleton view: null until toggled, then the device's saved choice (read only once the camera shows).
+  const [skeleton, setSkeleton] = useState<boolean | null>(null);
+  const showSkeleton = skeleton ?? (typeof window === "undefined" || localStorage.getItem(SKELETON_KEY) !== "0");
 
   const go = useCallback((p: Phase) => {
     phaseRef.current = p;
@@ -561,7 +566,28 @@ function WorkoutPage() {
   return (
     <main className="fixed inset-0 overflow-hidden bg-black text-white">
       {phase !== "setup" && (
-        <PoseCamera engine={engine} onEvent={onEvent} onStatus={onStatus} angleJoints={EXERCISES[exercise].joints} />
+        <PoseCamera engine={engine} onEvent={onEvent} onStatus={onStatus} angleJoints={EXERCISES[exercise].joints} skeleton={showSkeleton} />
+      )}
+
+      {/* Skeleton on/off during a set. The choice is kept on the device. */}
+      {phase === "set" && (
+        <button
+          onClick={() => {
+            const next = !showSkeleton;
+            setSkeleton(next);
+            localStorage.setItem(SKELETON_KEY, next ? "1" : "0");
+          }}
+          aria-pressed={showSkeleton}
+          className="absolute right-6 top-6 z-10 flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 text-sm font-semibold backdrop-blur hover:bg-black/80"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden style={{ color: showSkeleton ? "var(--accent)" : "rgb(255 255 255 / .5)" }}>
+            <circle cx="12" cy="4" r="2" />
+            <path d="M12 6v7M7 9l5 1 5-1M12 13l-3 7M12 13l3 7" />
+            {!showSkeleton && <path d="M4 4l16 16" />}
+          </svg>
+          {t("skeleton")}
+          <span className={showSkeleton ? "text-[var(--accent)]" : "text-white/50"}>{showSkeleton ? t("on") : t("off")}</span>
+        </button>
       )}
 
       {/* Top bar */}
