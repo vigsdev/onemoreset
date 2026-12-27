@@ -324,5 +324,35 @@
     "mayura": "अपने बारे में थोड़ा बताइए। आपका नाम, उम्र, और रोज़ कितने मिनट हैं आपके पास।",
     "anna": "अपने बारे में थोड़ा बताइए। आपका नाम, उम्र, और रोज़ कितने मिनट हैं आपके पास।",
     "chosen": "anna"
+  },
+  "next_squat": {
+    "en": "Good! Next up, squats.",
+    "mayura": "बढ़िया! अब squats।",
+    "anna": "बढ़िया! अब squats।",
+    "chosen": "anna"
+  },
+  "next_pushup": {
+    "en": "Good! Next up, push-ups.",
+    "mayura": "बढ़िया! अब push-ups।",
+    "anna": "बढ़िया! अब push-ups।",
+    "chosen": "anna"
+  },
+  "next_chair": {
+    "en": "Good! Next up, chair stands.",
+    "mayura": "बढ़िया! अब chair stands।",
+    "anna": "बढ़िया! अब chair stands।",
+    "chosen": "anna"
+  },
+  "next_jack": {
+    "en": "Good! Next up, jumping jacks.",
+    "mayura": "बढ़िया! अब jumping jacks।",
+    "anna": "बढ़िया! अब jumping jacks।",
+    "chosen": "anna"
+  },
+  "meal_after": {
+    "en": "One last thing. What did you eat today? Just tell me.",
+    "mayura": "आख़िरी बात। आज आपने क्या खाया? बस बता दीजिए।",
+    "anna": "आख़िरी बात। आज आपने क्या खाया? बस बता दीजिए।",
+    "chosen": "anna"
   }
 }

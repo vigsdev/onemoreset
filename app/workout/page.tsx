@@ -26,9 +26,10 @@ import { fallbackDecision, type Decision, type DecideRequest } from "@/lib/worko
 import type { Intent, ReplyResult } from "@/lib/workout/reply";
 import { useVoiceReply, type ListenState } from "@/lib/coach/use-voice-reply";
 import { challengeDay, streak, summary, todayTarget } from "@/lib/progress/plan";
-import { loadProgress, saveProfile, saveWorkout, setPromise } from "@/lib/progress/store";
+import { loadProgress, saveBaseline, saveWorkout, setPromise } from "@/lib/progress/store";
 import { todaySession, type Block } from "@/lib/progress/session";
 import { blockHref } from "@/components/oms/session";
+import { MealLog } from "@/components/oms/meal-log";
 import type { GreetRequest, GreetResponse } from "@/app/api/greet/route";
 
 const SKELETON_KEY = "oms.skeleton";
@@ -95,9 +96,15 @@ const TEST_SECONDS = 30;
 export default function Page() {
   return (
     <Suspense fallback={<main className="fixed inset-0 bg-black" />}>
-      <WorkoutPage />
+      <Keyed />
     </Suspense>
   );
+}
+
+/** A fresh workout for each link, so moving to the next exercise starts the camera and counter clean. */
+function Keyed() {
+  const params = useSearchParams();
+  return <WorkoutPage key={params.toString()} />;
 }
 
 const num = (v: string | null, min: number, max: number, fallback: number) => {
@@ -176,6 +183,9 @@ function WorkoutPage() {
   const [hold, setHold] = useState(false);
   /** The anna asked "See you tomorrow. Same time?" and is waiting for the answer. */
   const [askTomorrow, setAskTomorrow] = useState(false);
+  /** The meal question after the workout: ask → anna speaking → sheet open → closed. */
+  const mealAsked = useRef(false);
+  const [mealStep, setMealStep] = useState<"none" | "ask" | "asking" | "speaking" | "open" | "closed">("none");
   const lastReq = useRef<DecideRequest | null>(null);
   const askedFor = useRef("");
   const tries = useRef(0);
@@ -290,12 +300,15 @@ function WorkoutPage() {
     setTimeout(async () => {
       if (isFinal) {
         // Planned workout done: celebrate first, then Prism decides whether to offer a bonus set.
-        go("done");
         save();
-        say([{ kind: "line", id: "workout_done", priority: 0 }]);
-        // Mid-session: no bonus set and no "see you tomorrow" yet, the next exercise is up.
+        // Mid-session: no celebration, bonus set or "see you tomorrow" yet. Anna names the next exercise.
         const next = inSession ? (todaySession(loadProgress(), new Date())?.next ?? null) : null;
-        if (next) return setNextUp(next);
+        go("done");
+        if (next) {
+          say([{ kind: "line", id: `next_${next.exercise}`, priority: 0 }]);
+          return setNextUp(next);
+        }
+        say([{ kind: "line", id: "workout_done", priority: 0 }]);
         setBonus("pending");
         const d = await ask;
         setBonus(d);
@@ -358,11 +371,13 @@ function WorkoutPage() {
           setPromise({ at: next.toISOString(), exercise, lang });
           say([{ kind: "line", id: "see_you_yes", priority: 0 }]);
           setAskTomorrow(false);
+          setMealStep("ask");
           break;
         }
         case "no":
           say([{ kind: "line", id: "see_you_no", priority: 0 }]);
           setAskTomorrow(false);
+          setMealStep("ask");
           break;
         case "pain":
           say([{ kind: "line", id: "safety_stop", priority: 0 }]);
@@ -375,6 +390,11 @@ function WorkoutPage() {
         default:
           say([{ kind: "line", id: "didnt_catch", priority: 0 }]);
           askAgain();
+      }
+      // Three misses: stop asking about tomorrow and move on to the meal question.
+      if (tries.current >= 3) {
+        setAskTomorrow(false);
+        setMealStep("ask");
       }
       return;
     }
@@ -407,6 +427,17 @@ function WorkoutPage() {
         askAgain();
     }
   };
+  // After "see you tomorrow": anna asks what they ate, and the meal sheet opens listening once she's done.
+  useEffect(() => {
+    if (mealStep !== "ask" || voice.speaking) return;
+    if (!mealAsked.current) say([{ kind: "line", id: "meal_after", priority: 0 }]); // once, even in StrictMode's double run
+    mealAsked.current = true;
+    const id = setTimeout(() => setMealStep("asking"), 0);
+    return () => clearTimeout(id);
+  }, [mealStep, voice.speaking, say]);
+  if (mealStep === "asking" && voice.speaking) setMealStep("speaking");
+  if (mealStep === "speaking" && !voice.speaking) setMealStep("open");
+
   const listenRef = useRef(listenAndAct);
   useEffect(() => {
     listenRef.current = listenAndAct;
@@ -461,11 +492,11 @@ function WorkoutPage() {
     setSets([stats]);
     go("done");
     save();
-    const profile = loadProgress().profile;
-    if (profile) saveProfile({ ...profile, baseline: { ...profile.baseline, [exercise]: reps.current.length } });
+    saveBaseline(exercise, reps.current.length);
     say([{ kind: "line", id: "test_done", priority: 0 }]);
-    setTimeout(() => router.push("/setup?step=plan"), 4500); // after "Time's up… let me make your plan"
-  }, [exercise, go, save, say, router]);
+    // After "Time's up… let me make your plan": a first visit goes on to tell anna about themselves.
+    setTimeout(() => router.push(first ? `/setup?lang=${lang}&from=try` : "/setup?step=plan"), 4500);
+  }, [exercise, go, save, say, router, first, lang]);
 
   // The check's clock starts once anna has finished explaining it and the camera sees the whole body.
   // It pauses if they step out of view, and ends the set at zero.
@@ -779,7 +810,7 @@ function WorkoutPage() {
       {/* WORKOUT COMPLETE */}
       {phase === "done" && (
         <div className="absolute inset-0 grid place-items-center overflow-auto bg-black/85 p-8 pb-40 backdrop-blur-md">
-          {heard?.intent !== "pain" && <Confetti />}
+          {heard?.intent !== "pain" && !nextUp && <Confetti />}
           <div className="relative flex flex-col items-center gap-4 text-center">
             <motion.p
               initial={{ opacity: 0, y: 12 }}
@@ -787,7 +818,7 @@ function WorkoutPage() {
               transition={{ delay: 0.1 }}
               className="t-heading"
             >
-              {heard?.intent === "pain" ? t("pain_title") : t("done_title")}
+              {heard?.intent === "pain" ? t("pain_title") : nextUp ? t("block_done") : t("done_title")}
             </motion.p>
             <motion.p
               initial={{ scale: 0.4, opacity: 0 }}
@@ -849,7 +880,7 @@ function WorkoutPage() {
               </p>
             )}
 
-            {!first && after && (
+            {!first && !nextUp && after && (
               <div className="flex flex-wrap justify-center gap-2 text-sm font-semibold">
                 {after.streak > 0 && <span className="rounded-full bg-white/10 px-4 py-2">{t("streak", { n: after.streak })}</span>}
                 {after.tomorrow > 0 && (
@@ -860,7 +891,7 @@ function WorkoutPage() {
               </div>
             )}
 
-            {first ? (
+            {nextUp ? null : first ? (
               <div className="mt-4 flex flex-col items-center gap-4">
                 <p className="t-title max-w-md">{t("first_done")}</p>
                 <Link
@@ -891,6 +922,10 @@ function WorkoutPage() {
             )}
           </div>
         </div>
+      )}
+
+      {mealStep === "open" && (
+        <MealLog lang={lang} autoListen onClose={() => setMealStep("closed")} onSaved={() => setMealStep("closed")} />
       )}
 
       {/* Voice reply status */}
@@ -1037,21 +1072,22 @@ function VoiceReply({
   );
 }
 
-const NEXT_SECONDS = 15;
+const NEXT_SECONDS = 8;
 
 /** Between exercises in a session: the next one, starting by itself after a short countdown (you're 2 m away). */
 function NextBlock({ t, block, lang, onStop }: { t: ReturnType<typeof ui>; block: Block; lang: string; onStop: () => void }) {
+  const router = useRouter();
   const [left, setLeft] = useState(NEXT_SECONDS);
   const href = blockHref(block, lang);
   useEffect(() => {
     if (left <= 0) {
-      // A full load, so the camera and engine start clean for the new exercise.
-      window.location.assign(href);
+      // Client navigation: the page remounts for the new link (see Keyed) and keeps permission to play sound.
+      router.push(href);
       return;
     }
     const id = setTimeout(() => setLeft(n => n - 1), 1000);
     return () => clearTimeout(id);
-  }, [left, href]);
+  }, [left, href, router]);
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -1067,7 +1103,7 @@ function NextBlock({ t, block, lang, onStop }: { t: ReturnType<typeof ui>; block
         <span className="t-display text-6xl">{left}</span>
       </div>
       <div className="flex gap-3">
-        <a href={href} className="flex-1 rounded-full py-3 text-center text-lg font-semibold text-black" style={{ background: "var(--accent)" }}>
+        <a href={href} onClick={e => (e.preventDefault(), router.push(href))} className="flex-1 rounded-full py-3 text-center text-lg font-semibold text-black" style={{ background: "var(--accent)" }}>
           {t("next_now")}
         </a>
         <button onClick={onStop} className="rounded-full border border-white/25 px-5 py-3 font-semibold">

@@ -324,5 +324,35 @@
     "mayura": "உங்களைப் பத்தி கொஞ்சம் சொல்லுங்க. உங்க பேர், வயசு, தினமும் எத்தனை நிமிஷம் இருக்குன்னு.",
     "anna": "உங்களைப் பத்தி கொஞ்சம் சொல்லுங்க. உங்க பேர், வயசு, தினமும் எத்தனை நிமிஷம் இருக்குன்னு.",
     "chosen": "anna"
+  },
+  "next_squat": {
+    "en": "Good! Next up, squats.",
+    "mayura": "சூப்பர்! அடுத்தது squats.",
+    "anna": "சூப்பர்! அடுத்தது squats.",
+    "chosen": "anna"
+  },
+  "next_pushup": {
+    "en": "Good! Next up, push-ups.",
+    "mayura": "சூப்பர்! அடுத்தது push-ups.",
+    "anna": "சூப்பர்! அடுத்தது push-ups.",
+    "chosen": "anna"
+  },
+  "next_chair": {
+    "en": "Good! Next up, chair stands.",
+    "mayura": "சூப்பர்! அடுத்தது chair stands.",
+    "anna": "சூப்பர்! அடுத்தது chair stands.",
+    "chosen": "anna"
+  },
+  "next_jack": {
+    "en": "Good! Next up, jumping jacks.",
+    "mayura": "சூப்பர்! அடுத்தது jumping jacks.",
+    "anna": "சூப்பர்! அடுத்தது jumping jacks.",
+    "chosen": "anna"
+  },
+  "meal_after": {
+    "en": "One last thing. What did you eat today? Just tell me.",
+    "mayura": "கடைசியா ஒண்ணு. இன்னைக்கு என்ன சாப்பிட்டீங்க? சொல்லுங்க.",
+    "anna": "கடைசியா ஒண்ணு. இன்னைக்கு என்ன சாப்பிட்டீங்க? சொல்லுங்க.",
+    "chosen": "anna"
   }
 }

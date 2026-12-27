@@ -58,6 +58,18 @@ export function VoiceSetup({ t, lang, onFilled, onType }: { t: T; lang: LangCode
     }
   };
 
+  // Hands-off: anna asks as soon as the screen shows. The tap that got here lets the sound play;
+  // if the browser still blocks it or the mic, the orb and the tap option stay.
+  const started = useRef(false);
+  useEffect(() => {
+    const id = setTimeout(() => {
+      if (started.current) return;
+      started.current = true;
+      void start();
+    }, 400);
+    return () => clearTimeout(id);
+  });
+
   const f = heard?.fields;
   const chips = f
     ? [

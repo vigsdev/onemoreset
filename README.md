@@ -8,9 +8,16 @@ Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hack
 
 ## Updates
 
+**Dec 27: less tapping, more talking**
+- **Your first try is the 30-second check.** The squats you do on the first screen set your plan, so there’s no second test afterwards.
+- **Anna asks, the mic opens.** On the “tell anna about you” step he asks out loud and listens straight away. No tap needed. Tapping through still works.
+- **One tap starts the day.** On the home screen, tap the orb once: anna asks how you feel, hears your answer, replies, and today’s session starts by itself a few seconds later. “Not now” stops it.
+- **One session, start to finish.** Exercises flow into each other. Anna says what’s next (“Good! Next up, chair stands.”) and the camera stays on. Confetti waits for the end.
+- **Then food.** After “see you tomorrow?”, anna asks what you ate today and the meal log opens already listening.
+
 **Dec 26, night: 10 Indian languages, and you can just talk to anna**
 - Five more languages: **Bengali, Marathi, Gujarati, Punjabi and Odia**. With Tamil, Hindi, Telugu, Kannada and Malayalam that’s 10, plus English. The language switch at the top is now a menu.
-- **Try before you set up.** The first button is “Try 5 squats with anna”. The camera opens and he counts right away. The plan comes after, once you’ve felt it.
+- **Try before you set up.** The first button starts 30 seconds of squats with anna. The camera opens and he counts right away. The plan comes after, once you’ve felt it.
 - **Set up by talking.** Anna asks your name, age and how much time you have. Answer in one go, in your language (“I’m Meena, 58, my knees hurt, 15 minutes a day”), and the form fills itself. Saaras writes down what you said and Sarvam 105B picks out the details. Tapping through the questions still works.
 - **Start means start.** From your plan, “Start” opens the camera with the plan’s numbers. No second setup screen.
 - **A better finish.** After a workout you see your streak and tomorrow’s target, while anna sums up the day out loud.

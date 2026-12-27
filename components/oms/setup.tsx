@@ -38,28 +38,48 @@ function SetupScreen() {
   const params = useSearchParams();
   const saved = useState(() => loadProgress().profile)[0];
   const navLang = useState(() => loadProgress().lang)[0];
-  const [step, setStep] = useState<Step>("lang");
+  // From the first try on the welcome: language already chosen and the check done, so anna asks straight away.
+  const fromTry = params.get("from") === "try";
+  const baseline = useState(() => saved?.baseline ?? loadProgress().baseline ?? {})[0];
+  const [step, setStep] = useState<Step>(fromTry ? "voice" : "lang");
   // The profile the plan is built from: the saved one when coming back from the 30-second check.
   const [planFor, setPlanFor] = useState<Profile | null>(() => (params.get("step") === "plan" && saved ? saved : null));
-  const [lang, setLang] = useState<LangCode>(() => ((saved?.lang ?? navLang) as LangCode) ?? "ta-IN");
+  const [lang, setLang] = useState<LangCode>(() => {
+    const l = params.get("lang");
+    return l && l in LANGUAGES ? (l as LangCode) : (((saved?.lang ?? navLang) as LangCode) ?? "ta-IN");
+  });
   const [name, setName] = useState(saved?.name ?? "");
   const [age, setAge] = useState<AgeBand | null>(saved?.age ?? null);
   const [why, setWhy] = useState<Why | null>(saved?.why ?? null);
   const [weight, setWeight] = useState(saved?.weightKg ? String(saved.weightKg) : "");
   const [minutes, setMinutes] = useState<Minutes | null>(saved?.minutes ?? null);
 
-  const profile = (): Profile => ({
-    name: name.trim(),
-    age: age ?? "30s",
-    why: why ?? "start",
-    weightKg: Number(weight) >= 30 && Number(weight) <= 200 ? Math.round(Number(weight)) : undefined,
+  type Answers = { name: string; age: AgeBand | null; why: Why | null; minutes: Minutes | null; weight: string };
+  /** The profile from the answers; `over` carries answers set this moment, before React state catches up. */
+  const profile = (over: Partial<Answers> = {}): Profile => {
+    const a: Answers = { name, age, why, minutes, weight, ...over };
+    return {
+    name: a.name.trim(),
+    age: a.age ?? "30s",
+    why: a.why ?? "start",
+    weightKg: Number(a.weight) >= 30 && Number(a.weight) <= 200 ? Math.round(Number(a.weight)) : undefined,
     lang,
-    minutes: minutes ?? 10,
-    baseline: saved?.baseline ?? {},
+    minutes: a.minutes ?? 10,
+    baseline,
     createdAt: saved?.createdAt ?? new Date().toISOString(),
-  });
+    };
+  };
   const t = ui(lang);
-  const next = () => setStep(ORDER[ORDER.indexOf(step) + 1]);
+  /** Goes to a step; the 30-second check is skipped when it's already done, straight to the plan. */
+  const goTo = (s: Step, over?: Partial<Answers>) => {
+    if (s === "check" && baseline.squat !== undefined) {
+      const p = profile(over);
+      saveProfile(p);
+      return setPlanFor(p);
+    }
+    setStep(s);
+  };
+  const next = () => goTo(ORDER[ORDER.indexOf(step) + 1]);
   const back = () => setStep(ORDER[ORDER.indexOf(step) - 1] ?? "lang");
 
   if (planFor) return <PlanStep saved={planFor} onDone={() => router.push("/")} onRedo={() => (setPlanFor(null), setStep("lang"))} />;
@@ -92,7 +112,7 @@ function SetupScreen() {
           lang={lang}
           onType={next}
           onFilled={f => {
-            const now = { name: f.name ?? name, age: f.age ?? age, why: f.why ?? why, minutes: f.minutes ?? minutes };
+            const now = { name: f.name ?? name, age: f.age ?? age, why: f.why ?? why, minutes: f.minutes ?? minutes, weight: f.weightKg ? String(f.weightKg) : weight };
             if (f.name) setName(f.name);
             if (f.age) setAge(f.age);
             if (f.why) setWhy(f.why);
@@ -100,7 +120,7 @@ function SetupScreen() {
             if (f.weightKg) setWeight(String(f.weightKg));
             // Ask only what is still missing; weight is optional, so skip it when the rest is there.
             const missing = (["name", "age", "why", "minutes"] as const).find(k => !now[k]);
-            setStep(missing ?? "check");
+            goTo(missing ?? "check", now);
           }}
         />
       )}

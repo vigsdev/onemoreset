@@ -11,7 +11,7 @@ import { SessionList, StartSession, blockHref } from "./session";
 import { todaySession } from "@/lib/progress/session";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { browser } from "react-dom";
 import { basePlan, dayKey, repsByDay, splitTarget, summary, type Challenge, type Exercise } from "@/lib/progress/plan";
 import { loadProgress, saveLang, setChallenge } from "@/lib/progress/store";
@@ -52,6 +52,8 @@ function HomeScreen() {
   const [pickOwn, setPickOwn] = useState(false);
   const [reply, setReply] = useState<CheckInResponse | null>(null);
   const [redo, setRedo] = useState(false);
+  /** The session link that starts by itself after the check-in, unless they say not now. */
+  const [autoStart, setAutoStart] = useState<string | null>(null);
   const profile = progress.profile;
   const proteinGoal = profile ? suggestPlan(profile).proteinG : null;
   const todayMeals = (progress.meals ?? []).filter(m => m.day === dayKey(now));
@@ -103,9 +105,20 @@ function HomeScreen() {
           s={s}
           proteinGoal={proteinGoal}
           who={profile}
-          onDone={r => (setReply(r), setRedo(false), refresh())}
+          onDone={(r, spoken) => {
+            setReply(r);
+            setRedo(false);
+            refresh();
+            // Hands-off: once anna has finished her reply, today's session starts by itself (not on a rest day).
+            const p = loadProgress();
+            const when = new Date();
+            const first = todaySession(p, when)?.next;
+            if (summary(p, when, exercise).challenge?.rest || !first) return;
+            spoken.then(() => setAutoStart(blockHref(first, lang)));
+          }}
         />
       )}
+      {autoStart && <AutoStart t={t} href={autoStart} onCancel={() => setAutoStart(null)} />}
       {c && s.challenge && s.checkin && !redo && (reply?.text || s.checkin.reply) && (
         <CheckInReply t={t} text={reply?.text || s.checkin.reply!} audio={reply?.audio ?? null} onRedo={() => setRedo(true)} />
       )}
@@ -215,6 +228,26 @@ function HomeScreen() {
     </main>
     )}
     </>
+  );
+}
+
+/** "Starting today's session" with a short countdown, so they can stay put if they want. */
+function AutoStart({ t, href, onCancel }: { t: T; href: string; onCancel: () => void }) {
+  const router = useRouter();
+  const [left, setLeft] = useState(4);
+  useEffect(() => {
+    if (left <= 0) return router.push(href); // client navigation keeps the tap's permission to play sound
+    const id = setTimeout(() => setLeft(n => n - 1), 1000);
+    return () => clearTimeout(id);
+  }, [left, href, router]);
+  return (
+    <div className="flex items-center gap-4 rounded-3xl border border-[var(--accent)]/50 bg-[var(--accent-subtle)] px-6 py-5">
+      <span className="t-display text-5xl tabular-nums" style={{ color: "var(--accent)" }}>{Math.max(left, 0)}</span>
+      <p className="t-title flex-1">{t("auto_start")}</p>
+      <button onClick={onCancel} className="rounded-full border border-white/25 px-5 py-2.5 font-semibold hover:bg-white/10">
+        {t("not_now")}
+      </button>
+    </div>
   );
 }
 

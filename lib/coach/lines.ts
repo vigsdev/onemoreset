@@ -61,6 +61,11 @@ export const LINES = {
   safety_stop: { en: "Let's stop here. Never push through pain.", note: "Prism: safety flag" },
 
   // Workout complete
+  next_squat: { en: "Good! Next up, squats.", note: "mid-session: one exercise done, the next starts in a few seconds" },
+  next_pushup: { en: "Good! Next up, push-ups.", note: "mid-session: one exercise done, the next starts in a few seconds" },
+  next_chair: { en: "Good! Next up, chair stands.", note: "mid-session: one exercise done, the next starts in a few seconds" },
+  next_jack: { en: "Good! Next up, jumping jacks.", note: "mid-session: one exercise done, the next starts in a few seconds" },
+  meal_after: { en: "One last thing. What did you eat today? Just tell me.", note: "after the workout, asks for today's meals; the mic opens right after" },
   workout_done: { en: "Workout complete! I'm proud of you.", note: "big celebration" },
   ask_meal_today: { en: "What did you eat today?", note: "opens meal log" },
   ask_meal_last_night: { en: "What did you eat last night?", note: "catch-up for missing dinner" },

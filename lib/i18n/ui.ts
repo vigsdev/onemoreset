@@ -157,7 +157,8 @@ const UI = {
   promised: { "en-IN": "You told anna you’d be here today 🤝", "ta-IN": "இன்னைக்கு வருவேன்னு அண்ணா கிட்ட சொன்னீங்க 🤝", "hi-IN": "आपने भैया से कहा था कि आज आएँगे 🤝" },
   plan_card_title: { "en-IN": "Get a plan made for you", "ta-IN": "உங்களுக்கான ஒரு பிளான்", "hi-IN": "आपके लिए बना प्लान" },
   plan_card_body: { "en-IN": "A few questions and a 30-second squat check. Anna builds your plan from there.", "ta-IN": "சில கேள்விகள், ஒரு 30 செகண்ட் ஸ்குவாட் டெஸ்ட். அதை வச்சு அண்ணா உங்க பிளான் ரெடி பண்ணுவார்.", "hi-IN": "कुछ सवाल और 30 सेकंड का स्क्वैट टेस्ट। उसी से भैया आपका प्लान बनाएँगे।" },
-  try_first: { "en-IN": "Try 5 squats with anna", "ta-IN": "அண்ணா கூட 5 squats பண்ணுங்க", "hi-IN": "भैया के साथ 5 squats कीजिए" },
+  try_first: { "en-IN": "Start with 30 seconds of squats", "ta-IN": "30 செகண்ட் squats பண்ணுங்க", "hi-IN": "30 सेकंड के squats से शुरू कीजिए" },
+  auto_start: { "en-IN": "Starting today’s session…", "ta-IN": "இன்னைக்கு செஷன் ஆரம்பிக்குது…", "hi-IN": "आज का सेशन शुरू हो रहा है…" },
   first_done: {
     "en-IN": "That’s your first 5. Now a plan that fits you.",
     "ta-IN": "முதல் 5 முடிஞ்சது. இப்போ உங்களுக்கு ஏத்த ஒரு பிளான்.",
@@ -218,6 +219,7 @@ const UI = {
   start_set_n: { "en-IN": "▶ Start set {n}", "ta-IN": "▶ செட் {n} ஆரம்பி", "hi-IN": "▶ सेट {n} शुरू करें" },
   done_today: { "en-IN": "Done for today", "ta-IN": "இன்னைக்கு போதும்", "hi-IN": "आज के लिए बस" },
   pain_title: { "en-IN": "Let’s stop here. Take care 🙏", "ta-IN": "இங்க நிறுத்திக்கலாம். உடம்ப பாத்துக்கோங்க 🙏", "hi-IN": "यहीं रुकते हैं। अपना ख़्याल रखिए 🙏" },
+  block_done: { "en-IN": "Done. Next one coming up.", "ta-IN": "முடிஞ்சது. அடுத்தது வருது.", "hi-IN": "हो गया। अगला आ रहा है।" },
   done_title: { "en-IN": "Workout complete! 🎉", "ta-IN": "Workout முடிஞ்சது! 🎉", "hi-IN": "कसरत पूरी! 🎉" },
   done_summary: { "en-IN": "{ex} · {sets} · form {f}", "ta-IN": "{ex} · {sets} · ஃபார்ம் {f}", "hi-IN": "{ex} · {sets} · फ़ॉर्म {f}" },
   set_chip: { "en-IN": "Set {n}: {reps} · form {f}", "ta-IN": "செட் {n}: {reps} · ஃபார்ம் {f}", "hi-IN": "सेट {n}: {reps} · फ़ॉर्म {f}" },

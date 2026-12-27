@@ -35,7 +35,7 @@ export function Welcome({ t, lang }: { t: T; lang: LangCode }) {
           <p className="t-body max-w-xl text-lg sm:text-xl">{t("welcome_body")}</p>
           <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center">
             <Link
-              href={`/workout?ex=squat&reps=5&sets=1&lang=${lang}&go=1&first=1`}
+              href={`/workout?test=1&ex=squat&lang=${lang}&go=1&first=1`}
               className="rounded-full px-10 py-4 text-center text-xl font-semibold text-black"
               style={{ background: "var(--accent)" }}
             >

@@ -322,5 +322,35 @@
     "mayura": "तुमच्याबद्दल थोडे सांगा. तुमचे नाव, तुमचे वय आणि तुमच्याकडे दररोज किती मिनिटे असतात ते सांगा.",
     "anna": "तुमच्याबद्दल थोडे सांगा. तुमचे नाव, तुमचे वय आणि तुमच्याकडे दररोज किती मिनिटे असतात ते सांगा.",
     "chosen": "anna"
+  },
+  "next_squat": {
+    "en": "Good! Next up, squats.",
+    "mayura": "उत्तम! पुढे, स्क्वॅट्स.",
+    "anna": "उत्तम! पुढे, स्क्वॅट्स.",
+    "chosen": "anna"
+  },
+  "next_pushup": {
+    "en": "Good! Next up, push-ups.",
+    "mayura": "उत्तम! पुढे, पुश-अप्स.",
+    "anna": "उत्तम! पुढे, पुश-अप्स.",
+    "chosen": "anna"
+  },
+  "next_chair": {
+    "en": "Good! Next up, chair stands.",
+    "mayura": "उत्तम! पुढे, खुर्ची स्टँड.",
+    "anna": "उत्तम! पुढे, खुर्ची स्टँड.",
+    "chosen": "anna"
+  },
+  "next_jack": {
+    "en": "Good! Next up, jumping jacks.",
+    "mayura": "उत्तम! पुढे, जंपिंग जॅक्स.",
+    "anna": "उत्तम! पुढे, जंपिंग जॅक्स.",
+    "chosen": "anna"
+  },
+  "meal_after": {
+    "en": "One last thing. What did you eat today? Just tell me.",
+    "mayura": "एक शेवटची गोष्ट. आज तू काय खाल्ले? फक्त मला सांग.",
+    "anna": "एक शेवटची गोष्ट. आज तुम्ही काय खाल्लं? फक्त सांगा.",
+    "chosen": "anna"
   }
 }
