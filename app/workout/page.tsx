@@ -32,6 +32,10 @@ import { blockHref } from "@/components/oms/session";
 import type { GreetRequest, GreetResponse } from "@/app/api/greet/route";
 
 const SKELETON_KEY = "oms.skeleton";
+/** Big text at the bottom of the camera view, readable from 2–3 m away over the picture. */
+const CAPTION = "rounded-3xl bg-black/70 px-6 py-3 text-center text-[clamp(26px,4.2vw,48px)] font-bold leading-tight backdrop-blur";
+/** The smaller line under a caption (a hint, or what the coach understood). */
+const CAPTION_SUB = "text-[clamp(16px,2.2vw,24px)] font-semibold text-white/70";
 type Phase = "setup" | "set" | "celebrate" | "rest" | "done";
 
 const EXERCISES: Record<Exercise, { label: UiKey; joints: number[]; engine: () => SquatEngine | PushupEngine | ChairEngine | JacksEngine }> = {
@@ -676,14 +680,14 @@ function WorkoutPage() {
           )}
           {status === "running" && !inView && (
             <div className="pointer-events-none absolute inset-x-4 bottom-8 flex justify-center">
-              <span className="rounded-3xl bg-black/70 px-6 py-3 text-center text-[clamp(26px,4.2vw,48px)] font-bold leading-tight backdrop-blur">
+              <span className={CAPTION}>
               {t("step_back_view")}
               </span>
             </div>
           )}
           {status === "running" && inView && exercise === "pushup" && !positioned && (
             <div className="pointer-events-none absolute inset-x-4 bottom-8 flex justify-center">
-              <span className="rounded-3xl bg-black/70 px-6 py-3 text-center text-[clamp(26px,4.2vw,48px)] font-bold leading-tight backdrop-blur">
+              <span className={CAPTION}>
               {t("pushup_position")}
               </span>
             </div>
@@ -725,7 +729,7 @@ function WorkoutPage() {
 
       {/* REST + PRISM DECISION */}
       {phase === "rest" && (
-        <div className="absolute inset-0 grid place-items-center bg-black/80 p-8 backdrop-blur-md">
+        <div className="absolute inset-0 grid place-items-center overflow-auto bg-black/80 p-8 pb-40 backdrop-blur-md">
           <div className="grid w-full max-w-4xl items-center gap-10 md:grid-cols-2">
             <div className="oms-big-gauge flex flex-col items-center gap-3 text-center">
               {decision ? (
@@ -774,7 +778,7 @@ function WorkoutPage() {
 
       {/* WORKOUT COMPLETE */}
       {phase === "done" && (
-        <div className="absolute inset-0 grid place-items-center overflow-auto bg-black/85 p-8 backdrop-blur-md">
+        <div className="absolute inset-0 grid place-items-center overflow-auto bg-black/85 p-8 pb-40 backdrop-blur-md">
           {heard?.intent !== "pain" && <Confetti />}
           <div className="relative flex flex-col items-center gap-4 text-center">
             <motion.p
@@ -994,37 +998,41 @@ function VoiceReply({
   t: ReturnType<typeof ui>;
 }) {
   return (
-    <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-3 px-6 text-center">
+    <div className="absolute inset-x-4 bottom-8 flex flex-col items-center gap-3 text-center">
       {heard && state === "idle" && (
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-1">
-          <p className="text-xl font-semibold">“{heard.transcript || "…"}”</p>
-          <p className="t-small">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={`${CAPTION} flex flex-col items-center gap-1`}>
+          <p>“{heard.transcript || "…"}”</p>
+          <p className={CAPTION_SUB}>
             → {t(INTENT_LABEL[heard.intent])} · Saaras {heard.ms.stt} ms · Prism {heard.ms.prism} ms
           </p>
         </motion.div>
       )}
       {state === "listening" && (
-        <div className="flex items-center gap-3">
+        <div className={`${CAPTION} flex items-center gap-4`}>
           <motion.span
-            className="block h-12 w-12 rounded-full"
+            className="block h-12 w-12 shrink-0 rounded-full"
             style={{ background: "var(--accent)" }}
             animate={{ scale: 1 + level * 0.8, opacity: 0.6 + level * 0.4 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
           />
           <div className="text-left">
-            <p className="text-lg font-semibold">{t("listening")}</p>
-            <p className="text-sm text-white/60">{t("say_hint", { hint })}</p>
+            <p>{t("listening")}</p>
+            <p className={CAPTION_SUB}>{t("say_hint", { hint })}</p>
           </div>
         </div>
       )}
-      {state === "thinking" && <TextShimmer as="p" className="text-lg">{t("thinking")}</TextShimmer>}
+      {state === "thinking" && (
+        <div className={CAPTION}>
+          <TextShimmer as="p">{t("thinking")}</TextShimmer>
+        </div>
+      )}
       {state === "idle" && canListen && available && (
-        <button onClick={onListen} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-black/50 px-5 py-2.5 text-base font-semibold backdrop-blur hover:bg-white/10">
-          <MicIcon className="text-[var(--accent)]" />
+        <button onClick={onListen} className="inline-flex min-h-14 items-center gap-3 rounded-full border border-white/25 bg-black/70 px-6 py-3 text-[clamp(18px,2.4vw,26px)] font-semibold backdrop-blur hover:bg-white/10">
+          <MicIcon className="shrink-0 text-[var(--accent)]" />
           {t("answer_voice", { hint })}
         </button>
       )}
-      {!available && <p className="text-sm text-white/50">{t("mic_blocked")}</p>}
+      {!available && <p className={`${CAPTION_SUB} rounded-full bg-black/70 px-5 py-2 backdrop-blur`}>{t("mic_blocked")}</p>}
     </div>
   );
 }
