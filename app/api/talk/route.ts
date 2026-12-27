@@ -1,0 +1,128 @@
+import { speechToText } from "@/lib/sarvam/stt";
+import { chat, CHAT_FAST, type ChatMessage } from "@/lib/sarvam/chat";
+import { textToSpeech } from "@/lib/sarvam/tts";
+import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
+import { DEFAULT_VOICE } from "@/lib/coach/voice-config";
+import { EXTRA_STYLE } from "@/lib/coach/style";
+import type { TalkResponse, TalkTurn } from "@/lib/coach/talk";
+
+// "Talk to anna", any time, about anything fitness.
+// Saaras writes down what they said, Sarvam 105B answers as anna (and notes anything worth remembering
+// for later workouts), Bulbul says the answer out loud.
+
+const STYLE: Record<LangCode, string> = {
+  "ta-IN":
+    "Write in Tamil script, spoken Chennai Tamil, respectful plural (நீங்க, பண்ணுங்க). Write English words like squats, protein, set in Tamil script. Style example (not content): 'சூப்பர் கேள்வி! workout முடிஞ்சதும் கொஞ்சம் சுண்டல் சாப்பிடுங்க.'",
+  "hi-IN":
+    "Write in Devanagari, everyday spoken Hindi, respectful (आप, कीजिए). You are their भैया, so never call them भैया. Style example (not content): 'अच्छा सवाल! workout के बाद थोड़ा दाल या दही लीजिए।'",
+  "en-IN": "Write in simple, warm Indian English. Style example (not content): 'Good question! After a workout, have some dal or curd.'",
+  ...EXTRA_STYLE,
+};
+
+const KEYTERMS = ["squats", "push-ups", "protein", "workout", "knee", "back pain", "sleep", "water", "diet", "weight"];
+
+function rules(lang: LangCode, facts: string) {
+  return [
+    "You are 'anna', a warm older-brother fitness coach inside OneMoreSet, a home workout app. The user is talking to you out loud.",
+    STYLE[lang],
+    "You talk about: workouts and form, their plan, squats, push-ups, chair stands, jumping jacks, walking, stretching, food and protein, water, sleep, rest, weight, motivation and habits.",
+    "If they ask about something unrelated, say in a few words that you are their fitness anna, and bring it back to their health. Never write code, news, politics or anything unsafe.",
+    "When they mention pain, worry or feeling low, start with care, never with \"good question\" or \"super\". You are not a doctor. For sharp or lasting pain, chest pain, dizziness, an injury, pregnancy or any medical condition: tell them kindly to stop and see a doctor. Never give medicine or supplement doses.",
+    "Speak, don't write: answer the question first, in 1 or 2 short sentences, at most 30 words. No lists, no emoji, no markdown. Numbers as digits.",
+    "Use only the facts below about the user. Never invent their numbers, meals or history. If you don't know, say so simply.",
+    "The app can count reps with the phone camera, log meals by voice or a photo of the plate, and change today's plan after the morning check-in. Mention one of these only when they ask how to do exactly that; never as an add-on.",
+    'Reply with JSON only, no other text: {"reply": "what you say out loud", "remember": "..."}',
+    '"remember": if the user just told you a lasting fact about themselves that matters for future workouts or food (an injury or pain spot, a food they avoid, their schedule, a goal), write it in a few words, in the same language and script as your reply, about the user, like "Left knee hurts on deep squats", "Doesn’t eat eggs", "Works night shifts". Skip it if the facts below already say it. Otherwise "".',
+    "",
+    "Facts about the user:",
+    facts || "Nothing yet.",
+  ].join("\n");
+}
+
+function parse(raw: string) {
+  const json = raw.match(/\{[\s\S]*\}/)?.[0];
+  if (json) {
+    try {
+      const o = JSON.parse(json) as { reply?: unknown; remember?: unknown };
+      if (typeof o.reply === "string" && o.reply.trim()) {
+        return { reply: o.reply.trim(), remember: typeof o.remember === "string" ? o.remember.trim() : "" };
+      }
+    } catch {
+      /* fall through: treat the whole answer as the reply */
+    }
+  }
+  return { reply: raw.replace(/[{}"]/g, "").replace(/^reply:\s*/i, "").trim(), remember: "" };
+}
+
+/** Keeps whole sentences up to a word budget, so a long answer still ends cleanly when spoken. */
+function trimSpoken(line: string, maxWords: number) {
+  const clean = line.replace(/[*_#`>]/g, "").replace(/\s+/g, " ").trim();
+  const sentences = clean.match(/[^.!?।]+[.!?।]*/g) ?? [clean];
+  let out = "";
+  for (const s of sentences) {
+    const next = (out + " " + s.trim()).trim();
+    if (out && next.split(/\s+/).length > maxWords) break;
+    out = next;
+  }
+  return out;
+}
+
+export async function POST(request: Request) {
+  const form = await request.formData();
+  const lang = String(form.get("lang") ?? "en-IN") as LangCode;
+  if (!(lang in LANGUAGES)) return Response.json({ error: "unsupported lang" }, { status: 400 });
+  const audio = form.get("audio");
+  let history: TalkTurn[] = [];
+  let facts = "";
+  try {
+    history = (JSON.parse(String(form.get("history") ?? "[]")) as TalkTurn[]).slice(-8);
+    facts = (JSON.parse(String(form.get("facts") ?? "[]")) as string[]).slice(0, 30).join("\n").slice(0, 3000);
+  } catch {
+    return Response.json({ error: "bad history or facts" }, { status: 400 });
+  }
+
+  let transcript = String(form.get("text") ?? "").slice(0, 400).trim();
+  if (audio instanceof Blob) {
+    try {
+      const clip = new Blob([await audio.arrayBuffer()], { type: audio.type.split(";")[0] || "audio/webm" });
+      const r = await speechToText({ audio: clip, filename: (audio as File).name || "talk.webm", lang, mode: "codemix", keyterms: KEYTERMS });
+      transcript = r.transcript.trim();
+    } catch (e) {
+      console.error("talk: Saaras failed:", (e as Error).message);
+      return Response.json({ error: "speech-to-text failed" }, { status: 502 });
+    }
+  }
+  if (!transcript) return Response.json({ error: "nothing heard", transcript }, { status: 422 });
+
+  const messages: ChatMessage[] = [
+    { role: "system", content: rules(lang, facts) },
+    ...history.map(h => ({
+      role: h.role === "user" ? ("user" as const) : ("assistant" as const),
+      content: h.role === "user" ? h.text.slice(0, 400) : JSON.stringify({ reply: h.text.slice(0, 400), remember: "" }),
+    })),
+    { role: "user", content: transcript },
+  ];
+
+  let reply = "", remember = "";
+  try {
+    const raw = await chat({ model: CHAT_FAST, messages, maxTokens: 320, temperature: 0.6, reasoningEffort: "none" });
+    ({ reply, remember } = parse(raw));
+    reply = trimSpoken(reply, lang === "en-IN" ? 40 : 48);
+    remember = remember.slice(0, 120);
+  } catch (e) {
+    console.error("talk: 105B failed:", (e as Error).message);
+    return Response.json({ error: "no answer", transcript }, { status: 502 });
+  }
+  if (!reply) return Response.json({ error: "no answer", transcript }, { status: 502 });
+
+  let spoken: string | null = null;
+  try {
+    const mp3 = await textToSpeech({ text: reply, lang, speaker: DEFAULT_VOICE[lang], pace: 1.05 });
+    spoken = `data:audio/mpeg;base64,${mp3.toString("base64")}`;
+  } catch (e) {
+    // The text still shows; anna just doesn't say it this time.
+    console.error("talk: Bulbul failed:", (e as Error).message);
+  }
+  console.log(`[talk] ${lang} "${transcript}" → ${reply}${remember ? ` (remember: ${remember})` : ""}`);
+  return Response.json({ transcript, reply, remember, audio: spoken } satisfies TalkResponse);
+}

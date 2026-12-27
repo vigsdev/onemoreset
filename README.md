@@ -8,6 +8,13 @@ Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hack
 
 ## Updates
 
+**Dec 27, night: talk to anna any time, and a proper app**
+- **Talk to anna, about anything fitness.** The lime button at the bottom of every screen opens a voice chat. Ask about workouts, food, sleep or a sore knee, in your language, and anna answers out loud. After he answers, the mic opens again, so it runs like a conversation. You can type instead if you prefer. Saaras writes down what you said, Sarvam 105B answers as anna, Bulbul speaks it.
+- **Anna remembers what matters.** Tell him “I don’t eat eggs” or “my left knee hurts on deep squats” and he keeps it for next time. It’s all listed under **Me → What anna remembers**, and you can delete any of it.
+- **Four tabs instead of one long page.** **Today** has your check-in, today’s number and session. **Progress** shows 12 weeks of workout days, form scores for your last workouts, reps this week for each exercise, your plan and recent workouts. **Food** shows protein today against your target, each meal as a bar, and the last 7 days. **Me** has your details and what anna remembers.
+- **A landing page that explains itself.** First-time visitors see what anna does, with a live rep counter and meal bars, can hear him in all 11 languages, and can talk to him before setting anything up.
+- Everything still stays on your phone. No account, no sign-up.
+
 **Dec 27: less tapping, more talking**
 - **Your first try is the 30-second check.** The squats you do on the first screen set your plan, so there’s no second test afterwards.
 - **Anna asks, the mic opens.** On the “tell anna about you” step he asks out loud and listens straight away. No tap needed. Tapping through still works.

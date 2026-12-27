@@ -1,20 +1,18 @@
 "use client";
 
 import { InViewTitle } from "@/components/arc/in-view-title/in-view-title";
-import { ActionButton, EditIcon } from "./icons";
-import { NavBar, PAGE } from "./nav";
-import { LangPicker } from "./lang-picker";
-import { InstallBanner } from "./install-banner";
+import { ActionButton, ChartIcon, EditIcon, WaveIcon } from "./icons";
+import { PAGE } from "./nav";
 import { Welcome } from "./welcome";
+import { AppShell, isNewVisitor, useShell } from "./app-shell";
 import type { LangCode } from "@/lib/sarvam/languages";
 import { SessionList, StartSession, blockHref } from "./session";
 import { todaySession } from "@/lib/progress/session";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { use, useEffect, useState } from "react";
-import { browser } from "react-dom";
+import { useEffect, useState } from "react";
 import { basePlan, dayKey, repsByDay, splitTarget, summary, type Challenge, type Exercise } from "@/lib/progress/plan";
-import { loadProgress, saveLang, setChallenge } from "@/lib/progress/store";
+import { loadProgress, setChallenge } from "@/lib/progress/store";
 import { MealLog } from "./meal-log";
 import { suggestPlan } from "@/lib/progress/profile";
 import { ui } from "@/lib/i18n/ui";
@@ -25,29 +23,25 @@ import type { CheckInResponse } from "@/app/api/checkin/route";
 
 type T = ReturnType<typeof ui>;
 const exName = (t: T, e: Exercise) => t(EX[e].plural);
-const setsText = (t: T, n: number) => (n === 1 ? t("sets_one") : t("sets_n", { n }));
 const GOALS = Object.fromEntries(EXERCISE_IDS.map(e => [e, EX[e].goals])) as Record<Exercise, number[]>;
 
 /** Home: today's target, the goal plan, streak and recent workouts. Progress lives in localStorage. */
 export function Home() {
-  // Progress lives in localStorage, outside React. Next keeps visited pages mounted (Activity), so start fresh
-  // on each new visit: otherwise coming back from a workout shows the numbers from before it.
-  const { bfcacheId } = useRouter();
-  return <HomeScreen key={bfcacheId} />;
+  return (
+    <AppShell tabs="auto">
+      <HomeScreen />
+    </AppShell>
+  );
 }
 
 function HomeScreen() {
-  use(browser("Progress is stored in localStorage."));
-  const [now] = useState(() => new Date());
-  const [progress, setProgress] = useState(() => loadProgress());
+  const { progress, refresh, picked, now, openTalk } = useShell();
   const c = progress.challenge;
   const exercise: Exercise = c?.exercise ?? "squat";
   const s = summary(progress, now, exercise);
-  // The language they picked in setup wins; before setup, the last workout's; before anything, English text.
-  const picked = progress.lang ?? progress.profile?.lang ?? progress.workouts.at(-1)?.lang;
+  // Anna's voice before they pick a language: Tamil, as before. Text falls back to English.
   const lang = picked ?? "ta-IN";
   const t = ui(picked ?? "en-IN");
-  const refresh = () => setProgress(loadProgress());
   const [mealOpen, setMealOpen] = useState(false);
   const [pickOwn, setPickOwn] = useState(false);
   const [reply, setReply] = useState<CheckInResponse | null>(null);
@@ -60,32 +54,9 @@ function HomeScreen() {
 
   return (
     <>
-    <NavBar
-      right={
-        <>
-          <LangPicker value={picked ?? "en-IN"} onChange={l => (saveLang(l), refresh())} />
-          {s.streak > 0 && (
-            <span className="whitespace-nowrap rounded-full bg-white/10 px-4 py-2 text-sm font-semibold">{t("streak", { n: s.streak })}</span>
-          )}
-          {profile && (
-            <Link
-              href="/setup?step=plan"
-              aria-label={t("your_plan")}
-              className="flex items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-4 text-sm font-semibold hover:bg-white/15"
-            >
-              <span className="grid h-8 w-8 place-items-center rounded-full font-bold text-black" style={{ background: "var(--accent)" }}>
-                {(profile.name || "?").trim().charAt(0).toUpperCase()}
-              </span>
-              <span className="hidden sm:inline">{t("your_plan")}</span>
-            </Link>
-          )}
-        </>
-      }
-    />
-    <InstallBanner t={t} />
-    {!profile && !c && progress.workouts.length === 0 && !pickOwn ? (
+    {isNewVisitor(progress) && !pickOwn ? (
       <main className={PAGE}>
-        <Welcome t={t} lang={(picked ?? "en-IN") as LangCode} />
+        <Welcome t={t} lang={(picked ?? "en-IN") as LangCode} onTalk={openTalk} />
       </main>
     ) : (
     <main className={`${PAGE} grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start`}>
@@ -162,16 +133,16 @@ function HomeScreen() {
       </div>
 
       <aside className="flex flex-col gap-6">
-      {c && s.challenge && <PlanDays t={t} c={c} s={s} now={now} progress={progress} onReset={() => (setChallenge(undefined), refresh())} />}
+      <WeekCard t={t} progress={progress} now={now} streak={s.streak} />
       <section className="flex flex-col gap-4 rounded-3xl bg-white/5 p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <span className="flex flex-col">
+          <Link href="/food" className="flex flex-col">
             <span className="t-label">{t("protein_today")}</span>
             <span className="mt-1 text-4xl font-bold tabular-nums">
               {s.proteinToday}
               {proteinGoal && <span className="text-2xl text-white/45"> / {proteinGoal}</span>} g
             </span>
-          </span>
+          </Link>
           <button
             onClick={() => setMealOpen(true)}
             className="flex items-center gap-3 rounded-full bg-white/10 px-5 py-3 text-left text-base font-semibold hover:bg-white/15"
@@ -201,25 +172,18 @@ function HomeScreen() {
         <MealLog lang={lang} onClose={() => setMealOpen(false)} onSaved={() => (setMealOpen(false), refresh())} />
       )}
 
-      {progress.workouts.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <p className="t-label">{t("recent")}</p>
-          {[...progress.workouts]
-            .reverse()
-            .slice(0, 4)
-            .map(w => (
-              <div key={w.at} className="flex items-center justify-between rounded-2xl bg-white/5 px-5 py-3">
-                <span className="text-white/70">
-                  {new Date(w.at).toLocaleDateString(picked ?? "en-IN", { weekday: "short", day: "numeric", month: "short" })}
-                </span>
-                <span className="font-semibold">
-                  {t("workout_row", { reps: w.totalReps, ex: exName(t, w.exercise), sets: setsText(t, w.sets.length), f: w.formScore })}
-                  {w.bonusSets > 0 && " 🔥"}
-                </span>
-              </div>
-            ))}
-        </section>
-      )}
+      <button
+        onClick={openTalk}
+        className="flex items-center gap-4 rounded-3xl bg-white/5 p-5 text-left transition-colors hover:bg-white/[.08]"
+      >
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-black" style={{ background: "var(--accent)" }}>
+          <WaveIcon width={24} height={24} strokeWidth={2.4} />
+        </span>
+        <span className="flex flex-col">
+          <span className="t-title text-lg">{t("talk_open")}</span>
+          <span className="t-small">{t("talk_sub")}</span>
+        </span>
+      </button>
 
       <Link href={`/workout?ex=${exercise}&lang=${lang}`} className="text-center text-white/50 underline-offset-4 hover:underline">
         {t("quick_workout")}
@@ -316,7 +280,7 @@ function TodayCard({
 }
 
 /** The build-up plan, day by day. */
-function PlanDays({ t, c, s, now, progress, onReset }: { t: T; c: Challenge; s: ReturnType<typeof summary>; now: Date; progress: ReturnType<typeof loadProgress>; onReset: () => void }) {
+export function PlanDays({ t, c, s, now, progress, onReset }: { t: T; c: Challenge; s: ReturnType<typeof summary>; now: Date; progress: ReturnType<typeof loadProgress>; onReset: () => void }) {
   const ch = s.challenge!;
   const plan = basePlan(c);
   const byDay = repsByDay(progress.workouts, c.exercise);
@@ -413,5 +377,42 @@ function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; chi
     >
       {children}
     </button>
+  );
+}
+
+/** Small card on Today: this week's days and reps, a door into Progress. */
+function WeekCard({ t, progress, now, streak }: { t: T; progress: ReturnType<typeof loadProgress>; now: Date; streak: number }) {
+  const days = Array.from({ length: 7 }, (_, i) => dayKey(new Date(now.getTime() - (6 - i) * 86_400_000)));
+  const reps = new Map<string, number>();
+  for (const w of progress.workouts) reps.set(dayKey(w.at), (reps.get(dayKey(w.at)) ?? 0) + w.totalReps);
+  const week = days.reduce((n, d) => n + (reps.get(d) ?? 0), 0);
+  const max = Math.max(1, ...days.map(d => reps.get(d) ?? 0));
+  return (
+    <Link href="/progress" className="flex flex-col gap-4 rounded-3xl bg-white/5 p-6 transition-colors hover:bg-white/[.08]">
+      <div className="flex items-start justify-between gap-3">
+        <span className="flex flex-col">
+          <span className="t-label">{t("week_reps")}</span>
+          <span className="mt-1 text-4xl font-bold tabular-nums">{week}</span>
+        </span>
+        <span className="flex items-center gap-2 text-sm font-semibold text-white/60">
+          {streak > 0 && t("streak", { n: streak })}
+          <ChartIcon width={18} height={18} className="text-[var(--accent)]" />
+        </span>
+      </div>
+      <div className="flex h-20 items-end gap-2">
+        {days.map(d => {
+          const n = reps.get(d) ?? 0;
+          return (
+            <span key={d} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+              <span
+                className="w-full rounded-md"
+                style={{ height: `${Math.max(8, (n / max) * 75)}%`, background: n ? "var(--accent)" : "rgb(255 255 255 / .08)", opacity: d === dayKey(now) ? 1 : n ? 0.75 : 1 }}
+              />
+              <span className="text-[11px] text-white/45">{new Date(`${d}T12:00:00`).toLocaleDateString("en-IN", { weekday: "narrow" })}</span>
+            </span>
+          );
+        })}
+      </div>
+    </Link>
   );
 }

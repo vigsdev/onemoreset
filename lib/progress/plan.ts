@@ -26,6 +26,11 @@ export type Promise_ = { at: string; exercise: Exercise; lang: string };
 /** A meal the user told the anna about. `day` is the day it was eaten (YYYY-MM-DD). */
 export type MealRecord = { at: string; day: string; meal: MealName; items: MealItem[]; transcript: string; lang: string };
 
+/** Something the user told anna in a chat that matters for later workouts (a sore knee, no eggs, works nights). */
+export type Memory = { at: string; text: string; lang: string };
+/** One turn of the "talk to anna" chat. */
+export type ChatTurn = { role: "user" | "anna"; text: string; at: string };
+
 export type Progress = {
   workouts: WorkoutRecord[];
   meals: MealRecord[];
@@ -37,6 +42,8 @@ export type Progress = {
   lang?: string;
   /** A 30-second check done before there was a profile; setup moves it onto the profile. */
   baseline?: Partial<Record<Exercise, number>>;
+  memories?: Memory[];
+  chat?: ChatTurn[];
 };
 
 export const EMPTY: Progress = { workouts: [], meals: [] };
