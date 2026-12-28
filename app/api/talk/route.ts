@@ -4,6 +4,7 @@ import { textToSpeech } from "@/lib/sarvam/tts";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
 import { DEFAULT_VOICE } from "@/lib/coach/voice-config";
 import { EXTRA_STYLE } from "@/lib/coach/style";
+import { ui } from "@/lib/i18n/ui";
 import { askedLanguage, cleanAction, saidName, type TalkAction, type TalkResponse, type TalkTurn } from "@/lib/coach/talk";
 
 // "Talk to anna", any time, about anything fitness.
@@ -25,6 +26,7 @@ function rules(lang: LangCode, facts: string) {
   return [
     "You are 'anna', a warm older-brother fitness coach inside OneMoreSet, a home workout app. The user is talking to you out loud. You are the anna. Never address the user as anna, bro or sir; use their name now and then if you know it.",
     STYLE[lang],
+    lang === "en-IN" ? "" : `Always write the reply in ${LANGUAGES[lang].english}, in its own script, even when they write in English letters or in English. English words like squats or protein can stay.`,
     "You talk about: workouts and form, their plan, squats, push-ups, chair stands, jumping jacks, walking, stretching, food and protein, water, sleep, rest, weight, motivation and habits.",
     "Questions about food, rice, diet, weight, sleep, energy and daily habits are in your area: just answer them. Only if they ask about something truly unrelated (cricket, films, coding, news), say in a few words that you are their fitness anna, and bring it back to their health. Never write code, news, politics or anything unsafe.",
     "When they mention pain, worry or feeling low, start with care, never with \"good question\" or \"super\". You are not a doctor. For sharp or lasting pain, chest pain, dizziness, an injury, pregnancy or any medical condition: tell them kindly to stop and see a doctor. Never give medicine or supplement doses.",
@@ -78,7 +80,9 @@ function parse(raw: string): { reply: string; remember: string; action: TalkActi
     }
   }
   console.warn("talk: no JSON in answer:", raw.slice(0, 300));
-  return { reply: raw.replace(/[{}"]/g, "").replace(/\b(reply|remember|action)\s*:\s*/gi, "").trim(), remember: "", action: null };
+  // Plain words are fine as the reply; anything that looks like JSON or "key: value" is not something to say out loud.
+  const plain = /[{}]|\b(type|lang|reply|remember|action)\s*:/i.test(raw) ? "" : raw.replace(/"/g, "").trim();
+  return { reply: plain, remember: "", action: null };
 }
 
 /** Keeps whole sentences up to a word budget, so a long answer still ends cleanly when spoken. */
@@ -127,7 +131,7 @@ export async function POST(request: Request) {
   if (switched) lang = wanted!;
 
   const messages: ChatMessage[] = [
-    { role: "system", content: rules(lang, facts) },
+    { role: "system", content: rules(lang, switched ? `${facts}\nUntil now you spoke ${LANGUAGES[String(form.get("lang")) as LangCode].english}. They just asked for ${LANGUAGES[lang].english}, and the app has switched. Say yes warmly in one short sentence.` : facts) },
     ...history.map(h => ({
       role: h.role === "user" ? ("user" as const) : ("assistant" as const),
       content: h.role === "user" ? h.text.slice(0, 400) : JSON.stringify({ reply: h.text.slice(0, 400), remember: "", action: cleanAction(h.action) }),
@@ -141,6 +145,9 @@ export async function POST(request: Request) {
     // Now and then the model sends back nothing: one more try before giving up.
     if (!raw.trim()) raw = await chat({ model: CHAT_FAST, messages, maxTokens: 360, temperature: 0.7, reasoningEffort: "none" });
     ({ reply, remember, action } = parse(raw));
+    if (!reply) ({ reply, remember, action } = parse(await chat({ model: CHAT_FAST, messages, maxTokens: 360, temperature: 0.7, reasoningEffort: "none" })));
+    // Switching language and still no words back: a short, fixed yes in the new language.
+    if (!reply && switched) reply = ui(lang)("talk_lang_ok");
     if (switched) action = switched;
     else if (action?.type === "set_lang") action = null; // only switch when they plainly asked
     if (action?.type === "set_name") {

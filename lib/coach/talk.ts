@@ -72,7 +72,7 @@ const NAME_ASKS = [
   /\bmy name is ([\p{L}][\p{L}.'-]*)/iu,
   /\bcall me ([\p{L}][\p{L}.'-]*)/iu,
   /\b(?:en|enoda|ennoda) per(?:u|ar)? ([\p{L}][\p{L}.'-]*)/iu,
-  /\bmera naam ([\p{L}][\p{L}.'-]*)/iu,
+  /\bme(?:r|l)a naam ([\p{L}][\p{L}.'-]*)/iu,
   /என் பேரு ([\p{L}\p{M}]+)/u,
   /என் பெயர் ([\p{L}\p{M}]+)/u,
   /मेरा नाम ([\p{L}\p{M}]+)/u,

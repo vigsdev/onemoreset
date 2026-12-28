@@ -477,6 +477,7 @@ const UI = {
   act_start: { "en-IN": "Starting {ex} in {n}", "ta-IN": "{n} செகண்ட்ல {ex} ஆரம்பிக்குது", "hi-IN": "{n} सेकंड में {ex} शुरू" },
   act_undo: { "en-IN": "Undo", "ta-IN": "திரும்ப மாத்து", "hi-IN": "वापस करें" },
   act_undone: { "en-IN": "Undone", "ta-IN": "மாத்தியாச்சு", "hi-IN": "वापस कर दिया" },
+  talk_lang_ok: { "en-IN": "Sure, from now on I’ll talk in this language.", "ta-IN": "சரிங்க, இனிமே தமிழ்லயே பேசுறேன்.", "hi-IN": "ठीक है, अब से हिंदी में बात करूँगा।" },
   act_cancel: { "en-IN": "Cancel", "ta-IN": "வேண்டாம்", "hi-IN": "रहने दें" },
 } as const satisfies Record<string, Entry>;
 
