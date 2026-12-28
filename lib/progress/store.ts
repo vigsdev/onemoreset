@@ -2,7 +2,7 @@
 
 import type { Profile } from "./profile";
 import type { CheckIn } from "./checkin";
-import { EMPTY, type Challenge, type Exercise, type MealRecord, type Progress, type WorkoutRecord } from "./plan";
+import { EMPTY, type ChatTurn, type Challenge, type Exercise, type MealRecord, type Memory, type Progress, type WorkoutRecord } from "./plan";
 
 const KEY = "oms:progress";
 const OLD_PROMISE_KEY = "oms:next-session";
@@ -69,4 +69,25 @@ export function saveBaseline(exercise: Exercise, reps: number) {
 export function saveLang(lang: string) {
   const p = loadProgress();
   saveProgress({ ...p, lang, profile: p.profile ? { ...p.profile, lang } : undefined });
+}
+
+/** Keeps a fact from a chat. The same words again only refresh the time. */
+export function saveMemory(m: Memory) {
+  const p = loadProgress();
+  const rest = (p.memories ?? []).filter(x => x.text.trim().toLowerCase() !== m.text.trim().toLowerCase());
+  saveProgress({ ...p, memories: [...rest, m].slice(-30) });
+}
+
+export function forgetMemory(at: string) {
+  const p = loadProgress();
+  saveProgress({ ...p, memories: (p.memories ?? []).filter(x => x.at !== at) });
+}
+
+/** The chat with anna, newest last; only the recent turns are kept. */
+export function saveChat(chat: ChatTurn[]) {
+  saveProgress({ ...loadProgress(), chat: chat.slice(-30) });
+}
+
+export function clearProgress() {
+  localStorage.removeItem(KEY);
 }
