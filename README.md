@@ -14,6 +14,7 @@ Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hack
 - Say “speak in Tamil” or “Hindi mein bolo” and the whole app switches, with anna answering in that language right away. Replies are always in the language’s own script, even if you type it in English letters.
 - If the mic reopens after anna speaks and you say nothing, it just goes quiet. No error.
 - Sheets like the meal log now open above the bottom tab bar.
+- On a phone, the top of the workout screen no longer piles up: the logo, the 30-second clock and the skeleton switch each have their own space.
 
 **Dec 27, night: talk to anna any time, and a proper app**
 - **Anna does things, not just talks.** Say “I only have 10 minutes today” and today’s plan gets shorter. Say what you ate and it’s logged with protein. Say “let’s start” and the workout opens. Every change shows up in the chat with an Undo.
