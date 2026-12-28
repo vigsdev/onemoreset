@@ -143,7 +143,10 @@ export async function POST(request: Request) {
     ({ reply, remember, action } = parse(raw));
     if (switched) action = switched;
     else if (action?.type === "set_lang") action = null; // only switch when they plainly asked
-    if (action?.type === "set_name") ({ name } = action), (action = null);
+    if (action?.type === "set_name") {
+      name = action.name;
+      action = null;
+    }
     name ||= saidName(transcript) ?? "";
     if (name && /name|பேர|पेयर|नाम/i.test(remember)) remember = ""; // the name goes on the profile, not in the list
     reply = trimSpoken(reply, lang === "en-IN" ? 40 : 48);
