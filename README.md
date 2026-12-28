@@ -8,6 +8,13 @@ Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hack
 
 ## Updates
 
+**Dec 28: the chat, tested and tightened**
+- When you open the chat and haven’t checked in yet, anna asks how you’re feeling first. Your answer sets today’s plan.
+- Tell him your name (“my name is…”, “en peru…”, “mera naam…”) and he remembers it.
+- Say “speak in Tamil” or “Hindi mein bolo” and the whole app switches, with anna answering in that language right away. Replies are always in the language’s own script, even if you type it in English letters.
+- If the mic reopens after anna speaks and you say nothing, it just goes quiet. No error.
+- Sheets like the meal log now open above the bottom tab bar.
+
 **Dec 27, night: talk to anna any time, and a proper app**
 - **Anna does things, not just talks.** Say “I only have 10 minutes today” and today’s plan gets shorter. Say what you ate and it’s logged with protein. Say “let’s start” and the workout opens. Every change shows up in the chat with an Undo.
 - **Talk to anna, about anything fitness.** The lime button at the bottom of every screen opens a voice chat. Ask about workouts, food, sleep or a sore knee, in your language, and anna answers out loud. After he answers, the mic opens again, so it runs like a conversation. You can type instead if you prefer. Saaras writes down what you said, Sarvam 105B answers as anna, Bulbul speaks it.
