@@ -613,23 +613,26 @@ function WorkoutPage() {
             localStorage.setItem(SKELETON_KEY, next ? "1" : "0");
           }}
           aria-pressed={showSkeleton}
-          className="absolute right-6 top-6 z-10 flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 text-sm font-semibold backdrop-blur hover:bg-black/80"
+          aria-label={`${t("skeleton")} ${showSkeleton ? t("on") : t("off")}`}
+          className="absolute right-4 top-4 z-10 flex h-11 items-center gap-2 rounded-full bg-black/60 px-3 text-sm font-semibold backdrop-blur hover:bg-black/80 sm:right-6 sm:top-6 sm:px-4"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden style={{ color: showSkeleton ? "var(--accent)" : "rgb(255 255 255 / .5)" }}>
             <circle cx="12" cy="4" r="2" />
             <path d="M12 6v7M7 9l5 1 5-1M12 13l-3 7M12 13l3 7" />
             {!showSkeleton && <path d="M4 4l16 16" />}
           </svg>
-          {t("skeleton")}
-          <span className={showSkeleton ? "text-[var(--accent)]" : "text-white/50"}>{showSkeleton ? t("on") : t("off")}</span>
+          {/* Phones: the icon alone (the slash shows "off"), so the top row fits. */}
+          <span className="hidden sm:inline">{t("skeleton")}</span>
+          <span className={`hidden sm:inline ${showSkeleton ? "text-[var(--accent)]" : "text-white/50"}`}>{showSkeleton ? t("on") : t("off")}</span>
         </button>
       )}
 
       {/* Top bar */}
       {phase !== "setup" && (
-        <div className="pointer-events-none absolute left-6 top-6 flex items-center gap-3 rounded-full bg-black/60 px-4 py-2 backdrop-blur">
-          <span className="text-lg font-semibold"><Logo size={28} /></span>
-          <span className="text-sm text-white/70">
+        <div className="pointer-events-none absolute left-4 top-4 flex h-11 items-center gap-3 rounded-full bg-black/60 px-2 backdrop-blur sm:left-6 sm:top-6 sm:px-4">
+          <span className="text-lg font-semibold sm:hidden"><Logo size={28} name={false} /></span>
+          <span className="hidden text-lg font-semibold sm:inline"><Logo size={28} /></span>
+          <span className={`pr-2 text-sm text-white/70 sm:pr-0 ${test ? "hidden sm:inline" : ""}`}>
             {t(EXERCISES[exercise].label)} · {t("set_of", { i: setNumber, n: totalSets })}
           </span>
           {voice.speaking && <span className="h-2 w-2 animate-pulse rounded-full" style={{ background: "var(--accent)" }} />}
@@ -725,14 +728,14 @@ function WorkoutPage() {
           )}
           {test && (
             // Big enough to read from 2 metres away, lime for the last 10 seconds.
-            <div className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-[2rem] bg-black/70 px-8 py-2 text-center backdrop-blur">
+            <div className="pointer-events-none absolute left-1/2 top-[4.5rem] -translate-x-1/2 rounded-[2rem] bg-black/70 px-8 py-2 text-center backdrop-blur sm:top-4">
               <span
                 className={`block text-[clamp(56px,9vw,120px)] font-bold leading-none tabular-nums ${clockOn && testLeft <= 10 ? "animate-pulse" : ""}`}
                 style={{ color: testLeft <= 10 ? "var(--accent)" : undefined }}
               >
                 0:{String(testLeft).padStart(2, "0")}
               </span>
-              {!clockStarted && <span className="mt-1 block text-[clamp(14px,1.8vw,20px)] font-semibold text-white/70">{t("clock_waits")}</span>}
+              {!clockStarted && <span className="mt-1 block whitespace-nowrap text-[clamp(14px,1.8vw,20px)] font-semibold text-white/70">{t("clock_waits")}</span>}
             </div>
           )}
           <button
