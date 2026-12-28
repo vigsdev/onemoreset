@@ -112,7 +112,7 @@ const TABS: { href: string; key: UiKey; icon: typeof HomeIcon }[] = [
 function BottomBar({ t, tabs, onTalk }: { t: T; tabs: boolean; onTalk: () => void }) {
   const path = usePathname();
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-center justify-center gap-2 px-3 pb-[max(14px,env(safe-area-inset-bottom))] sm:gap-3">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-2 px-3 pb-[max(14px,env(safe-area-inset-bottom))] sm:gap-3">
       {tabs && (
         <nav aria-label="OneMoreSet" className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-white/10 bg-[#121212]/90 p-1.5 shadow-2xl shadow-black backdrop-blur-xl">
           {TABS.map(({ href, key, icon: Icon }) => {
