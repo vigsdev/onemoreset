@@ -4,7 +4,7 @@ import { textToSpeech } from "@/lib/sarvam/tts";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
 import { DEFAULT_VOICE } from "@/lib/coach/voice-config";
 import { EXTRA_STYLE } from "@/lib/coach/style";
-import { cleanAction, type TalkAction, type TalkResponse, type TalkTurn } from "@/lib/coach/talk";
+import { askedLanguage, cleanAction, saidName, type TalkAction, type TalkResponse, type TalkTurn } from "@/lib/coach/talk";
 
 // "Talk to anna", any time, about anything fitness.
 // Saaras writes down what they said, Sarvam 105B answers as anna (and notes anything worth remembering
@@ -29,7 +29,7 @@ function rules(lang: LangCode, facts: string) {
     "Questions about food, rice, diet, weight, sleep, energy and daily habits are in your area: just answer them. Only if they ask about something truly unrelated (cricket, films, coding, news), say in a few words that you are their fitness anna, and bring it back to their health. Never write code, news, politics or anything unsafe.",
     "When they mention pain, worry or feeling low, start with care, never with \"good question\" or \"super\". You are not a doctor. For sharp or lasting pain, chest pain, dizziness, an injury, pregnancy or any medical condition: tell them kindly to stop and see a doctor. Never give medicine or supplement doses.",
     "Speak, don't write: answer the question first, in 1 or 2 short sentences, at most 30 words. No lists, no emoji, no markdown. Numbers as digits.",
-    "Use only the facts below about the user. Never invent their numbers, meals or history. If you don't know, say so simply.",
+    "Use only the facts below about the user. Never invent their numbers, meals or history. If you don't know, say so simply. Mention the time of day only when it matters to the question.",
     "The app can count reps with the phone camera, log meals by voice or a photo of the plate, and change today's plan after the morning check-in. Mention one of these only when they ask how to do exactly that; never as an add-on.",
     'Reply with exactly one JSON object and nothing else: {"reply": "what you say out loud", "remember": "...", "action": null}',
     '"action": something the app should do for them right now, or null. Only when they clearly ask for it, or tell you a fact about today. One of:',
@@ -37,6 +37,9 @@ function rules(lang: LangCode, facts: string) {
     '  {"type": "log_meal", "food": "what they ate, in their own words, with amounts and which meal if they said"}: they tell you what they ate or drank. The app logs it with protein.',
     '  {"type": "start_workout", "exercise": "squat|pushup|chair|jack or null"}: they want to start a workout now. null means today\'s planned session.',
     '  {"type": "set_minutes", "minutes": 5|10|15|20}: ONLY when they say every day or from now on (round to the nearest). Short on time just today is feel/busy, never set_minutes.',
+    '  {"type": "set_lang", "lang": "code"}: they ask you to speak (or the app to switch to) another language. Codes: ta-IN Tamil, hi-IN Hindi, en-IN English, te-IN Telugu, kn-IN Kannada, ml-IN Malayalam, bn-IN Bengali, mr-IN Marathi, gu-IN Gujarati, pa-IN Punjabi, od-IN Odia. Reply in that new language.',
+    '  {"type": "set_name", "name": "their name"}: they tell you their name, or ask you to call them something. Use only their name, in Latin letters as they spell it.',
+    'Examples: "my name is Meena" / "en peru Meena" / "call me Meena" → {"type": "set_name", "name": "Meena"}. "speak in Tamil" / "Hindi mein bolo" → {"type": "set_lang", "lang": "ta-IN"} / {"type": "set_lang", "lang": "hi-IN"}. Use these actions, not "remember", for names and languages.',
     "When you take an action, say in a few words that you did it (\"Done, I've made today short.\", \"Logged it.\", \"Let's go!\"). Never say the new target number; the app shows it. Never take an action they did not ask for.",
     '"remember": if the user just told you a lasting fact about themselves that matters for future workouts or food (an injury or pain spot, a food they avoid, their schedule, a goal), write it in a few words, in the same language and script as your reply, about the user, like "Left knee hurts on deep squats", "Doesn’t eat eggs", "Works night shifts". Skip it if the facts below already say it. Otherwise "".',
     "",
@@ -93,7 +96,7 @@ function trimSpoken(line: string, maxWords: number) {
 
 export async function POST(request: Request) {
   const form = await request.formData();
-  const lang = String(form.get("lang") ?? "en-IN") as LangCode;
+  let lang = String(form.get("lang") ?? "en-IN") as LangCode;
   if (!(lang in LANGUAGES)) return Response.json({ error: "unsupported lang" }, { status: 400 });
   const audio = form.get("audio");
   let history: TalkTurn[] = [];
@@ -118,6 +121,11 @@ export async function POST(request: Request) {
   }
   if (!transcript) return Response.json({ error: "nothing heard", transcript }, { status: 422 });
 
+  // "Speak in Tamil": switch here, so anna answers in the new language with its own voice.
+  const wanted = askedLanguage(transcript);
+  const switched: TalkAction | null = wanted && wanted !== lang ? { type: "set_lang", lang: wanted } : null;
+  if (switched) lang = wanted!;
+
   const messages: ChatMessage[] = [
     { role: "system", content: rules(lang, facts) },
     ...history.map(h => ({
@@ -127,10 +135,17 @@ export async function POST(request: Request) {
     { role: "user", content: transcript },
   ];
 
-  let reply = "", remember = "", action: TalkAction | null = null;
+  let reply = "", remember = "", name = "", action: TalkAction | null = null;
   try {
-    const raw = await chat({ model: CHAT_FAST, messages, maxTokens: 360, temperature: 0.5, reasoningEffort: "none" });
+    let raw = await chat({ model: CHAT_FAST, messages, maxTokens: 360, temperature: 0.5, reasoningEffort: "none" });
+    // Now and then the model sends back nothing: one more try before giving up.
+    if (!raw.trim()) raw = await chat({ model: CHAT_FAST, messages, maxTokens: 360, temperature: 0.7, reasoningEffort: "none" });
     ({ reply, remember, action } = parse(raw));
+    if (switched) action = switched;
+    else if (action?.type === "set_lang") action = null; // only switch when they plainly asked
+    if (action?.type === "set_name") ({ name } = action), (action = null);
+    name ||= saidName(transcript) ?? "";
+    if (name && /name|பேர|पेयर|नाम/i.test(remember)) remember = ""; // the name goes on the profile, not in the list
     reply = trimSpoken(reply, lang === "en-IN" ? 40 : 48);
     remember = remember.slice(0, 120);
   } catch (e) {
@@ -148,5 +163,5 @@ export async function POST(request: Request) {
     console.error("talk: Bulbul failed:", (e as Error).message);
   }
   console.log(`[talk] ${lang} "${transcript}" → ${reply}${remember ? ` (remember: ${remember})` : ""}${action ? ` (action: ${JSON.stringify(action)})` : ""}`);
-  return Response.json({ transcript, reply, remember, action, audio: spoken } satisfies TalkResponse);
+  return Response.json({ transcript, reply, remember, action, ...(name ? { name } : {}), audio: spoken } satisfies TalkResponse);
 }

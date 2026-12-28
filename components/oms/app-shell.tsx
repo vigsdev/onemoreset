@@ -97,7 +97,7 @@ function ShellScreen({ children, tabs }: { children: ReactNode; tabs: boolean | 
       <InstallBanner t={t} />
       <div className="flex flex-1 flex-col pb-32">{children}</div>
       <BottomBar t={t} tabs={showTabs} onTalk={openTalk} />
-      {talking && <Talk t={t} lang={lang} player={player} onClose={() => (setTalking(false), refresh())} />}
+      {talking && <Talk t={t} lang={lang} player={player} onClose={() => (setTalking(false), refresh())} onChange={refresh} />}
     </ShellContext>
   );
 }

@@ -8,7 +8,7 @@ describe("talkFacts", () => {
   it("says there is no workout yet for a new user", () => {
     const f = talkFacts(EMPTY, now);
     expect(f).toContain("They have not done a workout yet.");
-    expect(f.at(-1)).toBe("Time now: evening.");
+    expect(f.at(-1)).toBe("Time now (for meal or sleep timing only): evening.");
   });
 
   it("passes on what the user told anna, and recent workouts with when they happened", () => {
@@ -36,5 +36,26 @@ describe("cleanAction", () => {
     expect(cleanAction({ type: "log_meal", food: "  " })).toBeNull();
     expect(cleanAction({ type: "delete_everything" })).toBeNull();
     expect(cleanAction(null)).toBeNull();
+  });
+});
+
+describe("askedLanguage", () => {
+  it("spots a plain ask to switch language, and nothing else", async () => {
+    const { askedLanguage } = await import("@/lib/coach/talk");
+    expect(askedLanguage("Speak in Tamil please.")).toBe("ta-IN");
+    expect(askedLanguage("Hindi mein baat karo")).toBe("hi-IN");
+    expect(askedLanguage("தமிழ்ல பேசுங்க")).toBe("ta-IN");
+    expect(askedLanguage("is tamil food healthy for weight loss?")).toBeNull();
+    expect(askedLanguage("I had idli for breakfast")).toBeNull();
+  });
+});
+
+describe("saidName", () => {
+  it("picks a plainly said name", async () => {
+    const { saidName } = await import("@/lib/coach/talk");
+    expect(saidName("En peru Vignesh.")).toBe("Vignesh");
+    expect(saidName("my name is meena")).toBe("Meena");
+    expect(saidName("मेरा नाम राहुल है")).toBe("राहुल");
+    expect(saidName("I had idli")).toBeNull();
   });
 });

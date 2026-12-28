@@ -7,7 +7,8 @@ import { CloseIcon, KeyboardIcon, PlusIcon, SendIcon, SpeakerIcon, WaveIcon } fr
 import { blockHref } from "./session";
 import { useVoiceReply } from "@/lib/coach/use-voice-reply";
 import { talkFacts, type TalkAction, type TalkResponse } from "@/lib/coach/talk";
-import { loadProgress, saveChat, saveCheckIn, saveMeal, saveMemory, saveProfile, saveProgress } from "@/lib/progress/store";
+import { loadProgress, saveChat, saveCheckIn, saveLang, saveMeal, saveMemory, saveProfile, saveProgress } from "@/lib/progress/store";
+import { LANGUAGES } from "@/lib/sarvam/languages";
 import { dayKey, summary, type ChatTurn, type Progress } from "@/lib/progress/plan";
 import { todaySession } from "@/lib/progress/session";
 import type { MealItem, MealResult } from "@/lib/meal/types";
@@ -49,7 +50,7 @@ export function silentWav() {
  * Tap the orb and talk; anna answers out loud, then listens again so the chat runs hands-free.
  * `player` is an audio element the opening tap already unlocked.
  */
-export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player: RefObject<HTMLAudioElement | null>; onClose: () => void }) {
+export function Talk({ t, lang, player, onClose, onChange }: { t: T; lang: string; player: RefObject<HTMLAudioElement | null>; onClose: () => void; /** Saved progress changed in a way the screen shows (language, name). */ onChange: () => void }) {
   const [turns, setTurns] = useState<ChatTurn[]>(() => loadProgress().chat ?? []);
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState("");
@@ -96,14 +97,22 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
     a.onended = () => {
       if (!open.current) return;
       setPhase("idle");
-      if (handsFree.current) void listenTurn();
+      if (handsFree.current) void listenTurn(true);
     };
     a.src = url;
     setPhase("speaking");
     a.play().catch(() => setPhase("idle")); // blocked: the replay button on the bubble covers it
   }
 
-  async function send(input: { audio?: Blob; text?: string }) {
+  // No check-in yet today and a plan to change: anna opens by asking how they are.
+  const [askFeel] = useState(() => {
+    const p = loadProgress();
+    return !!p.challenge && !(p.checkins ?? []).some(c => c.day === dayKey(new Date()));
+  });
+  const greeting = askFeel ? t("checkin_q") : t("talk_hello");
+
+  /** `auto`: the mic reopened by itself after anna spoke, so silence or noise just ends the chat quietly. */
+  async function send(input: { audio?: Blob; text?: string; auto?: boolean }) {
     setPhase("thinking");
     setError("");
     setSaved("");
@@ -112,7 +121,8 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
     if (input.text) setTurns([...before, { role: "user", text: input.text, at: now.toISOString() }]);
     const f = new FormData();
     f.append("lang", lang);
-    f.append("history", JSON.stringify(before.slice(-8).map(({ role, text, action }) => ({ role, text, action }))));
+    const history = before.length ? before.slice(-8).map(({ role, text, action }) => ({ role, text, action })) : [{ role: "anna", text: greeting }];
+    f.append("history", JSON.stringify(history));
     f.append("facts", JSON.stringify(talkFacts(loadProgress(), now)));
     if (input.audio) f.append("audio", input.audio, `talk.${input.audio.type.includes("mp4") ? "mp4" : "webm"}`);
     else f.append("text", input.text ?? "");
@@ -121,7 +131,7 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
       if (!open.current) return;
       if (res.status === 422) {
         setTurns(before);
-        setError(t("talk_fail"));
+        if (!input.auto) setError(t("talk_fail"));
         setPhase("idle");
         handsFree.current = false;
         return;
@@ -137,6 +147,12 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
         setSaved(d.remember);
       }
       setLastAudio(d.audio);
+      if (d.name) {
+        const p = loadProgress();
+        if (p.profile) saveProfile({ ...p.profile, name: d.name });
+        else if (!(p.memories ?? []).some(m => m.text.endsWith(d.name!))) saveMemory({ at, text: `Their name: ${d.name}`, lang });
+        onChange();
+      }
       if (d.action) {
         if (d.action.type === "start_workout") handsFree.current = false;
         void act(d.action, at, d.transcript, d.reply);
@@ -170,6 +186,16 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
       if (!before.profile) return;
       saveProfile({ ...before.profile, minutes: a.minutes });
       mark(at, { kind: "ok", before, text: t("act_minutes", { n: a.minutes }) });
+    } else if (a.type === "set_lang") {
+      if (a.lang === lang) return;
+      saveLang(a.lang);
+      onChange();
+      mark(at, { kind: "ok", before, text: LANGUAGES[a.lang].label });
+    } else if (a.type === "set_name") {
+      if (before.profile) saveProfile({ ...before.profile, name: a.name });
+      else saveMemory({ at, text: `Their name: ${a.name}`, lang });
+      onChange();
+      mark(at, { kind: "ok", before, text: a.name });
     } else if (a.type === "log_meal") {
       mark(at, { kind: "busy", text: t("act_meal_busy") });
       try {
@@ -205,6 +231,7 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
     // Back to how things were, keeping the chat and anything anna remembered since.
     const now = loadProgress();
     saveProgress({ ...d.before, chat: now.chat, memories: now.memories });
+    onChange();
     mark(at, { kind: "undone", text: t("act_undone") });
   }
 
@@ -217,7 +244,7 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
     router.push(href);
   }
 
-  async function listenTurn() {
+  async function listenTurn(auto = false) {
     setError("");
     setPhase("listening");
     const clip = await voice.listen({ maxMs: 15000, endSilenceMs: 1100, startTimeoutMs: 6000 });
@@ -230,7 +257,7 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
       return;
     }
     voice.done();
-    await send({ audio: clip });
+    await send({ audio: clip, auto });
   }
 
   function tapOrb() {
@@ -296,7 +323,7 @@ export function Talk({ t, lang, player, onClose }: { t: T; lang: string; player:
 
       <div ref={list} className="relative flex-1 overflow-y-auto">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-5 py-4 sm:px-8">
-          <Bubble who="anna">{t("talk_hello")}</Bubble>
+          <Bubble who="anna">{greeting}</Bubble>
           {turns.length === 0 && (
             <div className="flex flex-wrap gap-2 pt-1">
               {(["talk_s1", "talk_s2", "talk_s3"] as const).map(k => (
