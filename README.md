@@ -9,6 +9,7 @@ Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hack
 ## Updates
 
 **Dec 29: final submission**
+- The OMS logo is now the browser tab icon, and sharing the link on X, WhatsApp or LinkedIn shows a proper preview card. Search engines get a sitemap.
 - Say when you ate (“afternoon”, “மத்தியானம்”, “दोपहर”) and the meal goes under lunch, even if you log it at night. Before, “afternoon” wasn’t understood and the clock decided.
 - The intro below is rewritten for what OneMoreSet does today, and the coach’s name is written Anna everywhere.
 - The how-to and the Sarvam table below now cover everything: the daily check-in, the chat that acts, meal logging, the four tabs and all 11 languages.
