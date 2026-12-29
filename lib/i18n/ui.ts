@@ -449,6 +449,20 @@ const UI = {
   clear_confirm: { "en-IN": "Delete all workouts, meals and memories on this phone? This can’t be undone.", "ta-IN": "இந்த phone-ல இருக்கற workouts, சாப்பாடு, நினைவுகள் எல்லாத்தையும் அழிக்கணுமா? திரும்ப வராது.", "hi-IN": "इस फ़ोन से सारे workouts, खाना और यादें मिटा दें? ये वापस नहीं आएँगे।" },
   on_device: { "en-IN": "Everything stays on this phone. No account, no sign-up.", "ta-IN": "எல்லாமே இந்த phone-லயே இருக்கும். Account வேண்டாம், sign-up வேண்டாம்.", "hi-IN": "सब कुछ इसी फ़ोन पर रहता है। कोई account नहीं, कोई sign-up नहीं।" },
 
+  // Morning reminder (Me)
+  remind_title: { "en-IN": "Morning reminder", "ta-IN": "காலை reminder", "hi-IN": "सुबह का रिमाइंडर" },
+  remind_sub: { "en-IN": "Anna checks in around 7 every morning.", "ta-IN": "தினமும் காலை 7 மணி போல அண்ணா கேப்பாரு.", "hi-IN": "भैया रोज़ सुबह 7 बजे के आसपास हाल पूछेंगे।" },
+  remind_turn_on: { "en-IN": "Turn on", "ta-IN": "On பண்ணுங்க", "hi-IN": "चालू करें" },
+  remind_turn_off: { "en-IN": "Turn off", "ta-IN": "Off பண்ணுங்க", "hi-IN": "बंद करें" },
+  remind_is_on: { "en-IN": "On. See you in the morning.", "ta-IN": "On ஆயிடுச்சு. காலையில பாக்கலாம்.", "hi-IN": "चालू है। सुबह मिलते हैं।" },
+  remind_test: { "en-IN": "Send a test", "ta-IN": "Test அனுப்புங்க", "hi-IN": "टेस्ट भेजें" },
+  remind_ios: { "en-IN": "On iPhone, add OMS to your home screen first, then open it from there.", "ta-IN": "iPhone-ல முதல்ல OMS-ஐ home screen-ல சேருங்க, அப்புறம் அங்க இருந்து திறங்க.", "hi-IN": "iPhone पर पहले OMS को होम स्क्रीन पर जोड़ें, फिर वहीं से खोलें।" },
+  remind_denied: { "en-IN": "Notifications are blocked for this site. Allow them in your browser settings.", "ta-IN": "இந்த site-க்கு notifications block ஆகியிருக்கு. Browser settings-ல allow பண்ணுங்க.", "hi-IN": "इस साइट के notifications बंद हैं। Browser settings में चालू कीजिए।" },
+  remind_no: { "en-IN": "This browser can’t show reminders.", "ta-IN": "இந்த browser-ல reminder வராது.", "hi-IN": "इस browser में रिमाइंडर नहीं आएँगे।" },
+  remind_fail: { "en-IN": "Couldn’t turn it on. Try again.", "ta-IN": "On ஆகல. மறுபடி try பண்ணுங்க.", "hi-IN": "चालू नहीं हुआ। फिर से कोशिश कीजिए।" },
+  remind_push: { "en-IN": "Good morning! How are you feeling today? Tell Anna.", "ta-IN": "காலை வணக்கம்! இன்னைக்கு எப்படி இருக்கீங்க? அண்ணா கிட்ட சொல்லுங்க.", "hi-IN": "सुप्रभात! आज कैसा लग रहा है? भैया को बताइए।" },
+  remind_test_push: { "en-IN": "This is how Anna checks in each morning.", "ta-IN": "தினமும் காலையில அண்ணா இப்படி தான் கேப்பாரு.", "hi-IN": "भैया हर सुबह ऐसे ही हाल पूछेंगे।" },
+
   // Landing page
   land_lang_title: { "en-IN": "Anna speaks your language", "ta-IN": "அண்ணா உங்க மொழியில பேசுவாரு", "hi-IN": "भैया आपकी भाषा बोलते हैं" },
   land_lang_sub: { "en-IN": "11 Indian languages. Tap one to hear him.", "ta-IN": "11 இந்திய மொழிகள். ஒண்ணை தட்டி கேளுங்க.", "hi-IN": "11 भारतीय भाषाएँ। किसी एक को दबाकर सुनिए।" },

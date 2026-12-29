@@ -10,6 +10,7 @@ Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hack
 
 **Dec 29: final submission**
 - The how-to and the Sarvam table above now cover everything: the daily check-in, the chat that acts, meal logging, the four tabs and all 11 languages.
+- Morning reminder: turn it on in the Me tab and Anna sends a notification around 7 every morning, asking how you feel, in your language. Tap it and the check-in opens. On iPhone, add OMS to the home screen first.
 
 **Dec 28: the chat, tested and tightened**
 - When you open the chat and haven’t checked in yet, anna asks how you’re feeling first. Your answer sets today’s plan.
@@ -124,6 +125,11 @@ npx tsx --env-file=.env.local scripts/gen-audio.ts    # re-render coach clips (o
 ## Deploy
 
 Works on Vercel as is: import the repo, add `SARVAM_API_KEY` as an environment variable, deploy. The coach clips are committed in `public/audio`, so the build never calls Sarvam.
+
+For the morning reminder, also:
+- add an Upstash Redis database from the Vercel Marketplace (it sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`),
+- add push keys from `npx web-push generate-vapid-keys` as `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`,
+- add a `CRON_SECRET`. The daily job is in `vercel.json`.
 
 ## Stack
 

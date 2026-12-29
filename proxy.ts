@@ -9,6 +9,8 @@ const hits = new Map<string, { n: number; since: number }>();
 
 export function proxy(req: NextRequest) {
   if (process.env.NODE_ENV !== "production") return NextResponse.next();
+  // The morning reminder job is called by Vercel, not a page; it checks its own secret.
+  if (req.nextUrl.pathname.startsWith("/api/cron/")) return NextResponse.next();
 
   // Browsers send this on fetch(); "same-origin" means the call came from our own pages.
   if (req.headers.get("sec-fetch-site") !== "same-origin") {

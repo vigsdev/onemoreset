@@ -8,6 +8,7 @@ import { PAGE } from "./nav";
 import { AppShell, useShell } from "./app-shell";
 import { PlanDays } from "./home";
 import { MealLog } from "./meal-log";
+import { ReminderCard } from "./reminder";
 import { CameraIcon, EditIcon, MicIcon, TrashIcon, WaveIcon } from "./icons";
 import { dayKey, summary, type Progress } from "@/lib/progress/plan";
 import { clearProgress, forgetMemory, setChallenge } from "@/lib/progress/store";
@@ -384,6 +385,8 @@ function MeScreen() {
           </button>
         </Card>
       </div>
+
+      <ReminderCard t={t} lang={lang} />
 
       <Card className="sm:flex-row sm:items-center sm:justify-between">
         <p className="t-body flex items-center gap-2">
