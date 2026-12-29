@@ -1,7 +1,7 @@
 import { chat, CHAT_SMART } from "@/lib/sarvam/chat";
 import { transliterate } from "@/lib/sarvam/translate";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
-import { MEALS, mealForHour, type MealItem, type MealName } from "@/lib/meal/types";
+import { MEALS, mealForHour, saidMeals, type MealItem, type MealName } from "@/lib/meal/types";
 
 // Shared by /api/meal (what you said) and /api/scan (what's on your plate).
 
@@ -34,7 +34,7 @@ function prompt(lang: LangCode, hour: number) {
     '"meal":"breakfast|lunch|snack|dinner","day":"today|yesterday"}],"note":""}\n' +
     "List each food once; quantity 1 if not said. \"Two eggs\" is 2 boiled eggs unless they say omelette. kcal and protein (grams) are totals for the whole quantity, " +
     "estimated from these typical portions (use similar foods for anything not listed):\n" + PORTIONS + "\n" +
-    `The meal is "${mealForHour(hour)}" unless they name a meal word (breakfast, lunch, dinner, tiffin, night). "Night", "raathiri", "raat" mean dinner. ` +
+    `The meal is "${mealForHour(hour)}" unless they name a meal or time of day. "Afternoon", "madhiyam", "दोपहर" mean lunch; "evening" means snack; "night", "raathiri", "raat" mean dinner. ` +
     'day is "yesterday" only if they say yesterday (nethu, kal raat). Never invent foods. ' +
     "Cooked rice is சாதம் in Tamil and चावल in Hindi, never அரிசி (raw rice). " +
     "If they mention no food, return no items and a short English note."
@@ -65,8 +65,18 @@ export async function parseMeal(transcript: string, lang: LangCode, hour: number
   throw new Error("no valid JSON from the model");
 }
 
-/** Clean the model's items: numbers sane, names in the user's script, meal from the clock unless they said one. */
-export async function toItems(parsed: Parsed, lang: LangCode, hour: number, saidMeal: boolean): Promise<MealItem[]> {
+/**
+ * Clean the model's items: numbers sane, names in the user's script, and the meal from what they said.
+ * One meal named ("afternoon ku saadham") → every item is that meal, whatever the clock says.
+ * Several named ("idli for breakfast, rice for lunch") → the model's choice per item. None → the clock.
+ */
+export async function toItems(parsed: Parsed, lang: LangCode, hour: number, transcript: string): Promise<MealItem[]> {
+  const said = saidMeals(transcript);
+  const mealOf = (m: unknown): MealName => {
+    if (said.length === 1) return said[0];
+    if (said.length > 1 && (MEALS as readonly string[]).includes(String(m))) return m as MealName;
+    return said[0] ?? mealForHour(hour);
+  };
   return Promise.all(
     parsed.items.slice(0, 12).map(async (it) => {
       // "two eggs" → "eggs": the quantity has its own field.
@@ -83,7 +93,7 @@ export async function toItems(parsed: Parsed, lang: LangCode, hour: number, said
         unit: String(it.unit ?? "serving"),
         kcal: Math.round(n(it.kcal)),
         protein: Math.round(n(it.protein) * 10) / 10,
-        meal: saidMeal && (MEALS as readonly string[]).includes(it.meal) ? (it.meal as MealName) : mealForHour(hour),
+        meal: mealOf(it.meal),
         daysAgo: it.day === "yesterday" ? 1 : 0,
       };
     }),

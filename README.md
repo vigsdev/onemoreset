@@ -9,6 +9,7 @@ Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hack
 ## Updates
 
 **Dec 29: final submission**
+- Say when you ate (“afternoon”, “மத்தியானம்”, “दोपहर”) and the meal goes under lunch, even if you log it at night. Before, “afternoon” wasn’t understood and the clock decided.
 - The how-to and the Sarvam table above now cover everything: the daily check-in, the chat that acts, meal logging, the four tabs and all 11 languages.
 - Morning reminder: turn it on in the Me tab and Anna sends a notification around 7 every morning, asking how you feel, in your language. Tap it and the check-in opens. On iPhone, add OMS to the home screen first.
 

@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     try {
       const t0 = Date.now();
       const parsed = await parseMeal(text, lang, hour);
-      const items = await toItems(parsed, lang, hour, false);
+      const items = await toItems(parsed, lang, hour, "");
       console.log(`[scan] plate "${text}" → ${items.map(i => `${i.quantity} ${i.name}`).join(", ")} | ${Date.now() - t0} ms`);
       if (!items.length) return Response.json({ error: "no food found" }, { status: 422 });
       return Response.json({ kind: "plate", dishes: text, items, ms: x.ms });

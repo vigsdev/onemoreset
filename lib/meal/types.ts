@@ -39,8 +39,15 @@ export function mealForHour(h: number): MealName {
   return "dinner";
 }
 
-/** Words that name a meal or time of day, in English, Tamil, Hindi and their romanised forms. */
-const MEAL_WORDS =
-  /breakfast|lunch|dinner|supper|tiffin|snack|morning|evening|night|காலை|மதிய|சாயங்கால|ராத்திரி|இரவு|நைட்|டிபன்|ப்ரேக்ஃபாஸ்ட்|லஞ்ச்|டின்னர்|नाश्ता|नाश्ते|सुबह|दोपहर|शाम|रात|डिनर|लंच|kaalai|kalai|madhiyam|raathiri|rathiri|iravu|nashta|subah|dopahar|shaam|raat/i;
+/** Words that name a meal or a time of day, in English, Tamil, Hindi and their romanised forms, by the meal they mean. */
+const MEAL_WORDS: Record<MealName, RegExp> = {
+  breakfast: /breakfast|morning|tiffin|காலை|டிபன்|ப்ரேக்ஃபாஸ்ட்|மார்னிங்|नाश्ता|नाश्ते|सुबह|kaalai|kalai|nashta|subah/i,
+  lunch: /lunch|afternoon|noon|மதிய|மத்தியான|மத்தியம்|லஞ்ச்|ஆஃப்டர்நூன்|நூன்|दोपहर|लंच|madhiyam|mathiyam|madhyanam|mathiyanam|dopahar/i,
+  snack: /snack|evening|சாயங்கால|சாயந்திர|ஈவினிங்|ஸ்நாக்ஸ்|शाम|स्नैक|saayangalam|sayangalam|shaam/i,
+  dinner: /dinner|supper|night|ராத்திரி|இரவு|நைட்|டின்னர்|रात|डिनर|raathiri|rathiri|iravu|raat/i,
+};
 
-export const mentionsMeal = (transcript: string) => MEAL_WORDS.test(transcript);
+/** The meals the user named, in order of the list ("for lunch" → ["lunch"]). Empty when they named none. */
+export const saidMeals = (transcript: string) => MEALS.filter(m => MEAL_WORDS[m].test(transcript));
+
+export const mentionsMeal = (transcript: string) => saidMeals(transcript).length > 0;

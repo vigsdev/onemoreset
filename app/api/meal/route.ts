@@ -1,6 +1,6 @@
 import { speechToText } from "@/lib/sarvam/stt";
 import { LANGUAGES, type LangCode } from "@/lib/sarvam/languages";
-import { mentionsMeal, type MealResult } from "@/lib/meal/types";
+import type { MealResult } from "@/lib/meal/types";
 import { parseMeal, toItems, type Parsed } from "@/lib/meal/parse";
 
 /** Food words Saaras should expect (helps Tanglish/Hinglish like "rendu idli, konjam sambar"). */
@@ -48,8 +48,8 @@ export async function POST(request: Request) {
   }
   const t2 = Date.now();
 
-  // No meal word said: the clock decides (the model tends to call roti and dal "lunch" at 9 AM).
-  const items = await toItems(parsed, lang, hour, mentionsMeal(transcript));
+  // The meal you name wins; with none named, the clock decides (the model tends to call roti and dal "lunch" at 9 AM).
+  const items = await toItems(parsed, lang, hour, transcript);
 
   const result: MealResult = { transcript, items, note: parsed.note ?? "", ms: { stt: t1 - t0, parse: t2 - t1, transliterate: Date.now() - t2 } };
   console.log(`[meal] ${lang}: "${transcript}" → ${items.map(i => `${i.quantity} ${i.name} (${i.native})`).join(", ") || "nothing"} | ${JSON.stringify(result.ms)}`);

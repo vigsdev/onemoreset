@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mealForHour, mentionsMeal, totals } from "@/lib/meal/types";
+import { mealForHour, mentionsMeal, saidMeals, totals } from "@/lib/meal/types";
 import { summary, type MealRecord } from "@/lib/progress/plan";
 
 describe("meals", () => {
@@ -11,6 +11,16 @@ describe("meals", () => {
     for (const t of ["lunch curd rice", "நேத்து ராத்திரி சப்பாத்தி", "रात को दाल चावल", "kaalai idli", "breakfast two eggs"])
       expect(mentionsMeal(t), t).toBe(true);
     for (const t of ["ரெண்டு இட்லி, சாம்பார்", "दो रोटी, दाल", "rendu dosa, oru coffee"]) expect(mentionsMeal(t), t).toBe(false);
+  });
+
+  it("knows which meal a time of day means", () => {
+    expect(saidMeals("afternoon ku naan sadham sapten")).toEqual(["lunch"]);
+    expect(saidMeals("ஆஃப்டர்நூன் சாதம் சாப்டேன்")).toEqual(["lunch"]);
+    expect(saidMeals("மத்தியானம் சாதம் சாப்டேன்")).toEqual(["lunch"]);
+    expect(saidMeals("दोपहर में दाल चावल")).toEqual(["lunch"]);
+    expect(saidMeals("evening sundal")).toEqual(["snack"]);
+    expect(saidMeals("idli for breakfast, rice for lunch")).toEqual(["breakfast", "lunch"]);
+    expect(saidMeals("rendu chapati")).toEqual([]);
   });
 
   it("adds up protein and calories", () => {
