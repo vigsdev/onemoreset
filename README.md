@@ -1,12 +1,15 @@
 # OneMoreSet
 
-**A workout coach in your browser. It watches you, counts your reps and talks to you in 10 Indian languages or English.**
+**A workout coach in your browser that helps a daily workout habit stick. It watches you, counts your reps, and talks with you in 10 Indian languages or English: it asks how you feel each morning, changes today’s plan to match, and remembers you tomorrow.**
 
 Built for the [Sarvam AI Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon) · Track: **Resolution 02 · Hit the Gym**
 
 **Try it:** [oms.vigs.dev](https://oms.vigs.dev) (laptop or phone, Chrome works best)
 
 ## Updates
+
+**Dec 29: final submission**
+- The how-to and the Sarvam table above now cover everything: the daily check-in, the chat that acts, meal logging, the four tabs and all 11 languages.
 
 **Dec 28: the chat, tested and tightened**
 - When you open the chat and haven’t checked in yet, anna asks how you’re feeling first. Your answer sets today’s plan.
@@ -73,10 +76,14 @@ OneMoreSet is an older brother, an *anna* (भैया in Hindi), who coaches y
 
 ## How to use it
 
-1. Open the site on a laptop, or on a phone propped up in landscape, about 2 m away.
-2. Pick a goal, then your language and sets on the setup screen.
-3. Step back until the camera sees your whole body. Anna tells you when you’re in the right spot.
-4. Work out. Answer anna when he asks.
+1. Open the site on a laptop, or on a phone propped up about 2 m away. Pick your language at the top right.
+2. Try the 30-second check, or tell anna about yourself (age, why you want to work out, minutes a day) to get a plan.
+3. Each day anna asks how you’re feeling. Say it out loud; today’s workout changes with your answer.
+4. Step back until the camera sees your whole body. Anna counts your reps, checks your form and asks for one more set when you’ve got it in you.
+5. Tap the lime button any time to talk to anna about workouts, food or sleep. He can also act on what you say: “I only have 10 minutes today”, “I had 2 idli for breakfast”, “let’s start”, “speak in Tamil”.
+6. Log meals by voice or with a photo of your plate. **Progress**, **Food** and **Me** show your streak, form, protein and what anna remembers.
+
+No account needed. Everything is saved on your device.
 
 Your camera never leaves your device. Rep counting runs in the browser with MediaPipe.
 
@@ -85,11 +92,11 @@ Your camera never leaves your device. Rep counting runs in the browser with Medi
 | Product | Job in OneMoreSet |
 |---|---|
 | **Bulbul** (`bulbul:v4-flash`) | Anna’s voice. Rep counts and cues are pre-rendered; greetings and wrap-ups are spoken live. |
-| **Saaras** (`saaras:v4`, codemix) | Hears your replies, including Tanglish and Hinglish. |
-| **Sarvam 105B** | Writes the greeting and wrap-up from your real numbers (today’s target, yesterday, your streak), and rewrites the coach’s lines in a warm, spoken register. |
+| **Saaras** (`saaras:v4`, codemix) | Hears everything you say: setup, the morning check-in, “one more set?”, meals and the chat, including Tanglish and Hinglish. |
+| **Sarvam 105B** | Writes the greeting and wrap-up from your real numbers, builds your plan, turns a spoken meal into dishes with protein, and is anna in the chat: it answers, remembers what matters (“left knee hurts”) and picks the action to take (change today’s plan, log a meal, start a workout). |
 | **Sarvam Prism** | Decides “one more set?” from how the set went, and reads what you meant when you answer. |
 | **Mayura** | First-draft translation of the coach’s lines into colloquial Tamil and Hindi. |
-| **Sarvam Translate** (`sarvam-translate:v1`) | Every screen in Telugu, Kannada and Malayalam, and the first draft of anna’s lines in them. |
+| **Sarvam Translate** (`sarvam-translate:v1`) | Every screen in Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi and Odia, and the first draft of anna’s lines in them. |
 | **Sarvam Document AI** (`sarvam-vision-v1`) | Reads a photo of your plate (which dishes, how much) or a pack’s nutrition table (exact protein per serving). |
 
 ## Run it locally
