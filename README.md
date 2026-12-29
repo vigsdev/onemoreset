@@ -127,7 +127,7 @@ npx tsx --env-file=.env.local scripts/gen-audio.ts    # re-render coach clips (o
 Works on Vercel as is: import the repo, add `SARVAM_API_KEY` as an environment variable, deploy. The coach clips are committed in `public/audio`, so the build never calls Sarvam.
 
 For the morning reminder, also:
-- add an Upstash Redis database from the Vercel Marketplace (it sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`),
+- add a Redis database from the Vercel Marketplace (it sets `REDIS_URL`; Upstash's `KV_REST_API_URL` and `KV_REST_API_TOKEN` work too),
 - add push keys from `npx web-push generate-vapid-keys` as `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`,
 - add a `CRON_SECRET`. The daily job is in `vercel.json`.
 
